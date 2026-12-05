@@ -3,7 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Οικονομική Διαχείριση — Θάνος &amp; Παρασκευή</title>
+  <title>Σπιτάκι ❤️ - Θάνος &amp; Παρασκευή</title>
+  <!-- Mobile Home Screen / PWA Meta Tags -->
+  <meta name="application-name" content="Σπιτάκι ❤️" />
+  <meta name="apple-mobile-web-app-title" content="Σπιτάκι ❤️" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0f172a" />
+  <!-- Immediate SVG Favicon Fallback -->
+  <link id="dynamicFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23f43f5e'/%3E%3Cstop offset='50%25' stop-color='%2310b981'/%3E%3Cstop offset='100%25' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Cpath d='M256 105L116 225h36v135h208V225h36L256 105z' fill='%23ffffff' fill-opacity='0.95'/%3E%3Cpath d='M256 322s-56-34-56-74c0-20 15-34 33-34 11 0 20 6 23 15 3-9 12-15 23-15 18 0 33 14 33 34 0 40-56 74-56 74z' fill='%23f43f5e'/%3E%3C/svg%3E" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="512x512" href="" />
+  <link id="pwaManifest" rel="manifest" href="" />
   <!-- Google Font: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -42,12 +53,12 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
       <!-- Brand -->
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-emerald-500/20 text-white font-bold text-lg">
-          €
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 via-emerald-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-emerald-500/20 text-white font-bold text-lg">
+          ❤️
         </div>
         <div>
           <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
-            Οικονομική Διαχείριση — Θάνος &amp; Παρασκευή
+            Σπιτάκι ❤️ - Θάνος &amp; Παρασκευή
           </h1>
           <p class="text-xs text-slate-500 dark:text-slate-400">
             Κοινά &amp; Ατομικά Οικονομικά • Πολλαπλά Έτη • Αυτόματη Αποθήκευση
@@ -131,7 +142,7 @@
     // =========================================================================
     // CONSTANTS & DEFAULTS
     // =========================================================================
-    const STORAGE_KEY = 'finance_tp_v2';
+    const STORAGE_KEY = 'spitaki_finance_v4';
     const FREE_CAT_VALUE = '__FREE__';
 
     const MONTHS = [
@@ -143,7 +154,7 @@
     const DEFAULT_CATEGORIES = [
       'Σούπερ Μάρκετ', 'Κρέας', 'Μανάβης', 'Ψάρια', 'Ρεύμα', 'Νερό',
       'Ίντερνετ', 'Κοινόχρηστα', 'Φαγητό', 'Καφές-Ποτό-Κρασί',
-      'Καθαρίστρια', 'Εξοπλισμός Σπιτιού', 'Δώρα', 'Μετακινήσεις'
+      'Καθαρίστρια', 'Εξοπλισμός Σπιτιού', 'Δώρα', 'Μετακινήσεις', 'Λοιπά'
     ];
 
     const TABS = [
@@ -206,6 +217,17 @@
     // =========================================================================
     // INITIAL PRE-LOADED DATA
     // =========================================================================
+    function mapRawShared(resT, resP, items) {
+      return {
+        ratioThanos: 75,
+        reserveThanos: resT,
+        reserveParaskevi: resP,
+        expenses: items.map(([desc, amount, payer, category]) => ({
+          id: uid(), desc, amount, payer, category, freeLabel: ''
+        }))
+      };
+    }
+
     function createInitialState() {
       const sharedYears = {
         2025: createEmptySharedYear(),
@@ -213,105 +235,25 @@
         2027: createEmptySharedYear()
       };
 
-      // 2025 Sample Data (Sep - Dec)
-      sharedYears[2025][8].expenses = [
-        { id: uid(), desc: 'Σούπερ', amount: 200.8, payer: 'Θάνος', category: 'Σούπερ Μάρκετ', freeLabel: '' },
-        { id: uid(), desc: 'Κρέας', amount: 67, payer: 'Θάνος', category: 'Κρέας', freeLabel: '' },
-        { id: uid(), desc: 'Μανάβης', amount: 95.6, payer: 'Παρασκευή', category: 'Μανάβης', freeLabel: '' },
-        { id: uid(), desc: 'Ψάρια', amount: 42, payer: 'Παρασκευή', category: 'Ψάρια', freeLabel: '' },
-        { id: uid(), desc: 'Κοινόχρηστα', amount: 35, payer: 'Θάνος', category: 'Κοινόχρηστα', freeLabel: '' },
-        { id: uid(), desc: 'Ίντερνετ', amount: 48, payer: 'Θάνος', category: 'Ίντερνετ', freeLabel: '' },
-        { id: uid(), desc: 'Φαγητό', amount: 61, payer: 'Θάνος', category: 'Φαγητό', freeLabel: '' },
-        { id: uid(), desc: 'Εξοπλισμός Σπιτιού', amount: 114, payer: 'Θάνος', category: 'Εξοπλισμός Σπιτιού', freeLabel: '' }
-      ];
-      sharedYears[2025][9].expenses = [
-        { id: uid(), desc: 'Σούπερ', amount: 277, payer: 'Θάνος', category: 'Σούπερ Μάρκετ', freeLabel: '' },
-        { id: uid(), desc: 'Κρέας', amount: 62, payer: 'Θάνος', category: 'Κρέας', freeLabel: '' },
-        { id: uid(), desc: 'Μανάβης', amount: 81.9, payer: 'Παρασκευή', category: 'Μανάβης', freeLabel: '' },
-        { id: uid(), desc: 'Ψάρια', amount: 19, payer: 'Θάνος', category: 'Ψάρια', freeLabel: '' },
-        { id: uid(), desc: 'Ρεύμα', amount: 68, payer: 'Θάνος', category: 'Ρεύμα', freeLabel: '' },
-        { id: uid(), desc: 'Κοινόχρηστα', amount: 43, payer: 'Θάνος', category: 'Κοινόχρηστα', freeLabel: '' },
-        { id: uid(), desc: 'Φαγητό', amount: 243, payer: 'Θάνος', category: 'Φαγητό', freeLabel: '' },
-        { id: uid(), desc: 'Εξοπλισμός Σπιτιού', amount: 202.26, payer: 'Θάνος', category: 'Εξοπλισμός Σπιτιού', freeLabel: '' }
-      ];
-      sharedYears[2025][10].expenses = [
-        { id: uid(), desc: 'Σούπερ', amount: 320, payer: 'Θάνος', category: 'Σούπερ Μάρκετ', freeLabel: '' },
-        { id: uid(), desc: 'Κρέας', amount: 45, payer: 'Παρασκευή', category: 'Κρέας', freeLabel: '' },
-        { id: uid(), desc: 'Μανάβης', amount: 58, payer: 'Παρασκευή', category: 'Μανάβης', freeLabel: '' },
-        { id: uid(), desc: 'Ρεύμα', amount: 61, payer: 'Θάνος', category: 'Ρεύμα', freeLabel: '' },
-        { id: uid(), desc: 'Ίντερνετ', amount: 70, payer: 'Θάνος', category: 'Ίντερνετ', freeLabel: '' },
-        { id: uid(), desc: 'Κοινόχρηστα', amount: 50, payer: 'Θάνος', category: 'Κοινόχρηστα', freeLabel: '' },
-        { id: uid(), desc: 'Φαγητό', amount: 144, payer: 'Θάνος', category: 'Φαγητό', freeLabel: '' },
-        { id: uid(), desc: 'Εξοπλισμός Σπιτιού', amount: 460, payer: 'Θάνος', category: 'Εξοπλισμός Σπιτιού', freeLabel: '' }
-      ];
-      sharedYears[2025][11].expenses = [
-        { id: uid(), desc: 'Σούπερ', amount: 374, payer: 'Θάνος', category: 'Σούπερ Μάρκετ', freeLabel: '' },
-        { id: uid(), desc: 'Μανάβης', amount: 47, payer: 'Παρασκευή', category: 'Μανάβης', freeLabel: '' },
-        { id: uid(), desc: 'Ρεύμα', amount: 59, payer: 'Θάνος', category: 'Ρεύμα', freeLabel: '' },
-        { id: uid(), desc: 'Νερό', amount: 17, payer: 'Θάνος', category: 'Νερό', freeLabel: '' },
-        { id: uid(), desc: 'Φαγητό', amount: 175, payer: 'Θάνος', category: 'Φαγητό', freeLabel: '' },
-        { id: uid(), desc: 'Εξοπλισμός Σπιτιού', amount: 202, payer: 'Θάνος', category: 'Εξοπλισμός Σπιτιού', freeLabel: '' }
-      ];
+      // 2025 Data (Sep - Dec: 4 filled months)
+      sharedYears[2025][8] = mapRawShared(0, 50, [["ΒΙΤΣΑΞΗΣ",47.6,"Θάνος","Μανάβης"],["ΤΑΤΕΛΟΣ",22,"Παρασκευή","Εξοπλισμός Σπιτιού"],["ΣΟΥΠΕΡ",90.8,"Θάνος","Σούπερ Μάρκετ"],["ΚΡΕΑΣ",25,"Παρασκευή","Κρέας"],["ΥΔΡΑΥΛΙΚΟΣ",50,"Θάνος","Εξοπλισμός Σπιτιού"],["ΒΡΑΣΤΗΡΑΣ ΝΤΟΥΛΑΠΑ",45,"Θάνος","Εξοπλισμός Σπιτιού"],["ΦΑΓΗΤΟ",23,"Παρασκευή","Φαγητό"],["ΦΑΓΗΤΟ",23,"Θάνος","Φαγητό"],["ΚΟΙΝΟΧΡΗΣΤΑ",35,"Θάνος","Κοινόχρηστα"],["ΑΒ",12,"Θάνος","Σούπερ Μάρκετ"],["SPITISHOP",19,"Θάνος","Εξοπλισμός Σπιτιού"],["ΙΝΤΕΡΝΕΤ 2 ΜΗΝ",48,"Θάνος","Ίντερνετ"],["ΣΚΛΑΒΕΝΙΤΗΣ",6,"Παρασκευή","Σούπερ Μάρκετ"],["ΣΟΥΒΛΑΚΙΑ",15,"Θάνος","Φαγητό"],["ΨΑΡΙΑ",20,"Παρασκευή","Ψάρια"],["ΒΙΤΣΑΞΗΣ",48,"Παρασκευή","Μανάβης"],["ΣΟΥΠΕΡ",98,"Θάνος","Σούπερ Μάρκετ"],["ΚΡΕΟΠΩΛΗΣ",42,"Θάνος","Κρέας"]]);
+      sharedYears[2025][9] = mapRawShared(0, 26.65, [["ΔΕΗ ΣΕΠ",68,"Θάνος","Ρεύμα"],["Λεκάνη",22,"Θάνος","Εξοπλισμός Σπιτιού"],["Velcro",10,"Θάνος","Εξοπλισμός Σπιτιού"],["ΚΡΕΟΠΩΛΕΙΟ",62,"Θάνος","Κρέας"],["85Μ2",35,"Παρασκευή","Εξοπλισμός Σπιτιού"],["ΒΙΤΣΑΞΗΣ",45.9,"Παρασκευή","Μανάβης"],["ΣΟΥΠΕΡ",190,"Θάνος","Σούπερ Μάρκετ"],["ΠΑΠΟΥΤΣΟΘΗΚΗ",78.26,"Θάνος","Εξοπλισμός Σπιτιού"],["ΔΩΡΟ ΓΙΑΝΝΗ",50,"Παρασκευή","Δώρα"],["ΚΑΦΕΔΕΣ",10,"Παρασκευή","Καφές-Ποτό-Κρασί"],["ΚΑΦΕΔΕΣ",10,"Θάνος","Καφές-Ποτό-Κρασί"],["ΓΛΥΚΟ ΠΕΣΚΙΕΣΙ",18,"Παρασκευή","Φαγητό"],["ΣΟΥΠΕΡ",12,"Θάνος","Σούπερ Μάρκετ"],["ΒΙΤΣΑΞΗΣ",11,"Θάνος","Μανάβης"],["ΠΑΝΤΟΦΛΕΣ",32,"Παρασκευή","Εξοπλισμός Σπιτιού"],["ΦΑΓΗΤΟ ΣΠΙΤΙ",23,"Θάνος","Φαγητό"],["ΣΟΥΠΕΡ",75,"Θάνος","Σούπερ Μάρκετ"],["ΒΙΤΣΑΞΗΣ",25,"Θάνος","Μανάβης"],["ΨΑΡΙΑ",19,"Θάνος","Ψάρια"],["ΔΩΡΟ ΑΝΤΡΙΑΝΝΑΣ",45,"Θάνος","Δώρα"],["ΔΩΡΟ ΑΝΤΡΙΑΝΝΑΣ",15,"Παρασκευή","Δώρα"],["ΚΟΙΝΟΧΡΗΣΤΑ",43,"Θάνος","Κοινόχρηστα"],["ΤΑΞΙ",15,"Παρασκευή","Λοιπά"],["ΦΑΓΗΤΌ",40,"Θάνος","Φαγητό"],["ΧΑΛΙΑ",60,"Θάνος","Εξοπλισμός Σπιτιού"],["ΦΑΓΗΤΟ",47,"Θάνος","Φαγητό"]]);
+      sharedYears[2025][10] = mapRawShared(0, 0, [["ΒΙΤΣΑΞΗΣ",33,"Παρασκευή","Μανάβης"],["ΣΟΥΠΕΡ",88,"Θάνος","Σούπερ Μάρκετ"],["ΚΡΕΟΠΩΛΗΣ",15,"Θάνος","Κρέας"],["ΦΑΓΗΤΟ",46,"Θάνος","Φαγητό"],["ΠΟΤΟ",15,"Παρασκευή","Καφές-Ποτό-Κρασί"],["ΚΑΦΕΣ",8,"Θάνος","Καφές-Ποτό-Κρασί"],["ΔΕΗ",61,"Θάνος","Ρεύμα"],["ΚΟΥΤΣΗ ΚΑΤΣΙΚΑ",20,"Θάνος","Λοιπά"],["ΣΟΥΠΕΡ",17,"Θάνος","Σούπερ Μάρκετ"],["ΝΟΝΑ",20,"Παρασκευή","Δώρα"],["ΔΕΝΤΡΟ",345,"Θάνος","Εξοπλισμός Σπιτιού"],["ΣΤΟΛΙΔΙΑ",115,"Παρασκευή","Εξοπλισμός Σπιτιού"],["ΣΟΥΠΕΡ",30,"Παρασκευή","Σούπερ Μάρκετ"],["ΦΑΓΗΤΟ",35,"Θάνος","Φαγητό"],["ΙΝΤΕΡΝΕΤ",70,"Θάνος","Ίντερνετ"],["ΒΙΤΣΑΞΗΣ",25,"Παρασκευή","Μανάβης"],["ΣΟΥΠΕΡ",100,"Θάνος","Σούπερ Μάρκετ"],["ΚΡΕΟΠΩΛΕΊΟ",30,"Παρασκευή","Κρέας"],["ΚΟΙΝΟΧΡΗΣΤΑ",50,"Θάνος","Κοινόχρηστα"],["ΔΟΣΗ ΣΥΣΚΕΥΕΣ",122,"Θάνος","Εξοπλισμός Σπιτιού"],["ΣΟΥΠΕΡ",25,"Παρασκευή","Σούπερ Μάρκετ"],["ΦΑΓΗΤΟ",15,"Παρασκευή","Φαγητό"],["ΦΑΓΗΤΟ",25,"Θάνος","Φαγητό"],["ΣΟΥΒΛΑΚΙΑ",22,"Θάνος","Φαγητό"],["ΔΩΡΟ ΑΝΔΡΙΑΝΝΑΣ",26,"Παρασκευή","Δώρα"]]);
+      sharedYears[2025][11] = mapRawShared(0, 0, [["ΔΕΗ",59,"Θάνος","Ρεύμα"],["ΝΕΡΟ",17,"Θάνος","Νερό"],["ΒΙΤΣΑΞΗΣ",22,"Παρασκευή","Μανάβης"],["ΣΟΥΠΕΡ",28,"Παρασκευή","Σούπερ Μάρκετ"],["ΣΟΥΠΕΡ",109,"Θάνος","Σούπερ Μάρκετ"],["ΦΑΓΗΤΟ",60,"Θάνος","Φαγητό"],["ΚΑΦΕΣ",15,"Παρασκευή","Καφές-Ποτό-Κρασί"],["ΦΑΓΗΤΟ",28,"Θάνος","Φαγητό"],["ΤΖΑΚΙ",15,"Θάνος","Εξοπλισμός Σπιτιού"],["ΒΙΤΣΑΞΗΣ",25,"Θάνος","Μανάβης"],["ΣΟΥΠΕΡ",32,"Θάνος","Σούπερ Μάρκετ"],["ΤΖΑΚΙ",20,"Παρασκευή","Εξοπλισμός Σπιτιού"],["ΔΩΡΟ ΜΑΜΑΣ",24,"Παρασκευή","Δώρα"],["ΦΑΓΗΤΟ",50,"Παρασκευή","Φαγητό"],["ΚΑΦΕΣ",5.3,"Παρασκευή","Καφές-Ποτό-Κρασί"],["ΞΗΡΟΙ ΚΑΡΠΟΙ",29,"Παρασκευή","Σούπερ Μάρκετ"],["ΣΥΝΤΗΡΗΣΗ ΤΖΑΚΙ",45,"Θάνος","Εξοπλισμός Σπιτιού"],["ΣΟΥΠΕΡ",157,"Θάνος","Σούπερ Μάρκετ"],["ΓΛΥΚΟ Γ",23,"Παρασκευή","Φαγητό"],["ΣΟΥΠΕΡ",25,"Θάνος","Σούπερ Μάρκετ"],["ΣΥΣΚΕΥΕΣ ΔΟΣΗ",122,"Θάνος","Εξοπλισμός Σπιτιού"],["ΣΟΥΠΕΡ",23,"Θάνος","Σούπερ Μάρκετ"],["ΣΙΝΕΜΑ",17,"Θάνος","Καφές-Ποτό-Κρασί"],["ΔΩΡΑ ΑΡΕΟΠΟΛΗ",18,"Παρασκευή","Δώρα"]]);
 
-      // 2026 Data (Oct, Nov, Dec)
-      sharedYears[2026][9] = {
-        ratioThanos: 75, reserveThanos: 220, reserveParaskevi: 0,
-        expenses: [
-          { id: uid(), desc: 'Σούπερ', amount: 16, payer: 'Παρασκευή', category: 'Σούπερ Μάρκετ', freeLabel: '' },
-          { id: uid(), desc: 'Γλυκό Γιάννη', amount: 12, payer: 'Παρασκευή', category: 'Δώρα', freeLabel: '' },
-          { id: uid(), desc: 'Ταξί', amount: 20, payer: 'Παρασκευή', category: 'Μετακινήσεις', freeLabel: '' },
-          { id: uid(), desc: 'Σούπερ', amount: 50, payer: 'Παρασκευή', category: 'Σούπερ Μάρκετ', freeLabel: '' },
-          { id: uid(), desc: 'Δώρο Ανδριάνα', amount: 50, payer: 'Παρασκευή', category: 'Δώρα', freeLabel: '' },
-          { id: uid(), desc: 'Σούπερ', amount: 20, payer: 'Παρασκευή', category: 'Σούπερ Μάρκετ', freeLabel: '' },
-          { id: uid(), desc: 'Κοινόχρηστα', amount: 38.19, payer: 'Παρασκευή', category: 'Κοινόχρηστα', freeLabel: '' },
-          { id: uid(), desc: 'Ρεύμα', amount: 63.92, payer: 'Παρασκευή', category: 'Ρεύμα', freeLabel: '' },
-          { id: uid(), desc: 'Σούπερ', amount: 68, payer: 'Θάνος', category: 'Σούπερ Μάρκετ', freeLabel: '' },
-          { id: uid(), desc: 'Μανάβης', amount: 43, payer: 'Θάνος', category: 'Μανάβης', freeLabel: '' },
-          { id: uid(), desc: 'Ποτό', amount: 20, payer: 'Παρασκευή', category: 'Καφές-Ποτό-Κρασί', freeLabel: '' },
-          { id: uid(), desc: 'Σάντουιτς', amount: 12, payer: 'Παρασκευή', category: 'Φαγητό', freeLabel: '' },
-          { id: uid(), desc: 'Parking', amount: 15, payer: 'Παρασκευή', category: 'Μετακινήσεις', freeLabel: '' },
-          { id: uid(), desc: 'Καθαρίστρια', amount: 50, payer: 'Παρασκευή', category: 'Καθαρίστρια', freeLabel: '' },
-          { id: uid(), desc: 'Κεράσματα', amount: 45, payer: 'Παρασκευή', category: 'Φαγητό', freeLabel: '' },
-          { id: uid(), desc: 'Ποτό', amount: 60, payer: 'Θάνος', category: 'Καφές-Ποτό-Κρασί', freeLabel: '' },
-          { id: uid(), desc: 'Φαγητό', amount: 42, payer: 'Παρασκευή', category: 'Φαγητό', freeLabel: '' },
-          { id: uid(), desc: 'Φαγητό', amount: 50, payer: 'Θάνος', category: 'Φαγητό', freeLabel: '' }
-        ]
-      };
-      sharedYears[2026][10] = {
-        ratioThanos: 75, reserveThanos: 0, reserveParaskevi: 95,
-        expenses: [
-          { id: uid(), desc: 'Σούπερ', amount: 117, payer: 'Θάνος', category: 'Σούπερ Μάρκετ', freeLabel: '' },
-          { id: uid(), desc: 'Σούπερ', amount: 17, payer: 'Θάνος', category: 'Σούπερ Μάρκετ', freeLabel: '' },
-          { id: uid(), desc: 'Φαγητό', amount: 45, payer: 'Θάνος', category: 'Φαγητό', freeLabel: '' },
-          { id: uid(), desc: 'Δώρο Ζέφης', amount: 42, payer: 'Παρασκευή', category: 'Δώρα', freeLabel: '' },
-          { id: uid(), desc: 'Αρωματικά', amount: 25, payer: 'Παρασκευή', category: 'Εξοπλισμός Σπιτιού', freeLabel: '' },
-          { id: uid(), desc: 'Καθαρίστρια', amount: 10, payer: 'Παρασκευή', category: 'Καθαρίστρια', freeLabel: '' },
-          { id: uid(), desc: 'Καθαρίστρια', amount: 10, payer: 'Θάνος', category: 'Καθαρίστρια', freeLabel: '' },
-          { id: uid(), desc: 'Σούπερ', amount: 6, payer: 'Θάνος', category: 'Σούπερ Μάρκετ', freeLabel: '' },
-          { id: uid(), desc: 'Φαγητό', amount: 30, payer: 'Θάνος', category: 'Φαγητό', freeLabel: '' },
-          { id: uid(), desc: 'Φαγητό', amount: 10, payer: 'Παρασκευή', category: 'Φαγητό', freeLabel: '' },
-          { id: uid(), desc: 'Φαγητό', amount: 40, payer: 'Θάνος', category: 'Φαγητό', freeLabel: '' },
-          { id: uid(), desc: 'Σούπερ', amount: 140, payer: 'Θάνος', category: 'Σούπερ Μάρκετ', freeLabel: '' },
-          { id: uid(), desc: 'Ίντερνετ', amount: 96, payer: 'Θάνος', category: 'Ίντερνετ', freeLabel: '' },
-          { id: uid(), desc: 'Ρεύμα', amount: 63.22, payer: 'Θάνος', category: 'Ρεύμα', freeLabel: '' },
-          { id: uid(), desc: 'Φαγητό', amount: 27, payer: 'Θάνος', category: 'Φαγητό', freeLabel: '' },
-          { id: uid(), desc: 'Δόση Έπιπλα', amount: 62, payer: 'Θάνος', category: 'Εξοπλισμός Σπιτιού', freeLabel: '' },
-          { id: uid(), desc: 'Φαγητό', amount: 45, payer: 'Θάνος', category: 'Φαγητό', freeLabel: '' },
-          { id: uid(), desc: 'Φαγητό', amount: 19, payer: 'Παρασκευή', category: 'Φαγητό', freeLabel: '' },
-          { id: uid(), desc: 'Σούπερ', amount: 49, payer: 'Θάνος', category: 'Σούπερ Μάρκετ', freeLabel: '' },
-          { id: uid(), desc: 'Φαρμακείο', amount: 30, payer: 'Θάνος', category: FREE_CAT_VALUE, freeLabel: 'Φαρμακείο' },
-          { id: uid(), desc: 'Νερό', amount: 20, payer: 'Θάνος', category: 'Νερό', freeLabel: '' },
-          { id: uid(), desc: 'Σούπερ', amount: 10, payer: 'Παρασκευή', category: 'Σούπερ Μάρκετ', freeLabel: '' }
-        ]
-      };
-      sharedYears[2026][11] = {
-        ratioThanos: 75, reserveThanos: 0, reserveParaskevi: 0,
-        expenses: [
-          { id: uid(), desc: 'Σούπερ', amount: 26, payer: 'Παρασκευή', category: 'Σούπερ Μάρκετ', freeLabel: '' },
-          { id: uid(), desc: 'Εισιτήρια Ρίζου', amount: 52, payer: 'Παρασκευή', category: 'Καφές-Ποτό-Κρασί', freeLabel: '' },
-          { id: uid(), desc: 'Κοινόχρηστα', amount: 62, payer: 'Θάνος', category: 'Κοινόχρηστα', freeLabel: '' }
-        ]
-      };
+      // 2026 Data (Jan - Dec: 12 filled months)
+      sharedYears[2026][0] = mapRawShared(0, 0, [["ΚΟΙΝΟΧΡΗΣΤΑ",80,"Θάνος","Κοινόχρηστα"],["ΖΥΜΑΡΙΚΑ ΜΑΝΗ",18,"Παρασκευή","Σούπερ Μάρκετ"],["ΜΑΝΑΒΗΣ",19,"Θάνος","Μανάβης"],["ΣΟΥΠΕΡ",48,"Θάνος","Σούπερ Μάρκετ"],["ΚΡΕΑΣ",35,"Παρασκευή","Κρέας"],["ΓΛΥΚΟ",25,"Θάνος","Φαγητό"],["ΠΟΤΟ",15,"Θάνος","Καφές-Ποτό-Κρασί"],["ΦΥΣΤΙΚΟΒΟΥΤΥΡΟ",38,"Θάνος","Σούπερ Μάρκετ"],["ΣΥΝΤΗΡΗΣΗ ΗΛΙΑΚΟΥ",25,"Παρασκευή","Εξοπλισμός Σπιτιού"],["ΣΟΥΠΕΡ",40,"Θάνος","Σούπερ Μάρκετ"],["ΘΕΡΜΟΣΤΑΤΗΣ",40,"Θάνος","Εξοπλισμός Σπιτιού"],["ΤΖΑΜΠΟ",10,"Παρασκευή","Εξοπλισμός Σπιτιού"],["ΡΕΥΜΑ",74,"Θάνος","Ρεύμα"],["ΘΕΑΤΡΟ",36,"Παρασκευή","Καφές-Ποτό-Κρασί"],["ΦΑΓΗΤΟ",15,"Παρασκευή","Φαγητό"],["ΤΟΠΟΘΕΤΗΣΗ ΗΛΙΑΚΟΥ",135,"Θάνος","Εξοπλισμός Σπιτιού"],["ΜΑΝΑΒΗΣ",20,"Παρασκευή","Μανάβης"],["ΜΑΝΑΒΗΣ",10,"Θάνος","Μανάβης"],["ΣΟΥΠΕΡ",20,"Παρασκευή","Σούπερ Μάρκετ"],["ΣΟΥΠΕΡ",41,"Θάνος","Σούπερ Μάρκετ"],["ΦΑΓΗΤΟ",52,"Θάνος","Φαγητό"],["ΙΝΤΕΡΝΕΤ",75,"Θάνος","Ίντερνετ"],["ΟΜΠΡΕΛΕΣ",29,"Θάνος","Εξοπλισμός Σπιτιού"],["ΣΟΥΒΛΑΚΙΑ",20,"Παρασκευή","Φαγητό"],["ΣΟΥΠΕΡ",94,"Παρασκευή","Σούπερ Μάρκετ"],["ΔΟΣΗ ΣΥΣΚΕΥΕΣ",122,"Θάνος","Εξοπλισμός Σπιτιού"],["LUNCH BOX",19,"Θάνος","Εξοπλισμός Σπιτιού"]]);
+      sharedYears[2026][1] = mapRawShared(0, 0, [["ΚΟΙΝΟΧΡΗΣΤΑ",110.28,"Θάνος","Κοινόχρηστα"],["ΡΕΥΜΑ",98,"Θάνος","Ρεύμα"],["ΦΑΓΗΤΟ",30,"Παρασκευή","Φαγητό"],["ΦΑΓΗΤΟ",25,"Θάνος","Φαγητό"],["ΑΛΛΑΓΗ ΑΣΦΑΛΙΣΤΙΚΟΥ",40,"Παρασκευή","Λοιπά"],["ΜΠΙΣΚΟΤΑ",5,"Παρασκευή","Σούπερ Μάρκετ"],["ΣΟΥΠΕΡ",40,"Θάνος","Σούπερ Μάρκετ"],["ΘΕΑΤΡΟ",35,"Παρασκευή","Καφές-Ποτό-Κρασί"],["ΣΟΥΠΕΡ",11,"Θάνος","Σούπερ Μάρκετ"],["ΚΡΕΑΣ",24,"Θάνος","Κρέας"],["ΣΟΥΠΕΡ",97,"Θάνος","Σούπερ Μάρκετ"],["ΜΑΝΑΒΗΣ",38,"Θάνος","Μανάβης"],["ΦΑΓΗΤΟ",37,"Παρασκευή","Φαγητό"],["ΜΠΟΥΖΟΥΚΙΑ",150,"Θάνος","Καφές-Ποτό-Κρασί"],["ΤΑΞΙ",24,"Παρασκευή","Λοιπά"],["ΦΥΣΤΙΚΟΒΟΥΤΥΡΑ",50,"Θάνος","Σούπερ Μάρκετ"],["ΓΛΥΚΟ",16,"Παρασκευή","Φαγητό"],["ΚΑΦΕΣ",10,"Παρασκευή","Καφές-Ποτό-Κρασί"],["ΧΑΛΒΑΣ",24,"Παρασκευή","Σούπερ Μάρκετ"],["ΦΑΓΗΤΟ",22,"Θάνος","Φαγητό"],["ΣΟΥΠΕΡ",96,"Θάνος","Σούπερ Μάρκετ"],["ΔΩΡΟ ΚΟΙ",29,"Παρασκευή","Δώρα"],["ΜΑΝΑΒΗΣ",16,"Θάνος","Μανάβης"],["ΚΡΕΑΣ",17,"Θάνος","Κρέας"],["ΦΑΓΗΤΟ",10,"Παρασκευή","Φαγητό"]]);
+      sharedYears[2026][2] = mapRawShared(0, 0, [["ΔΕΗ",56,"Θάνος","Ρεύμα"],["ΝΕΡΟ",24,"Θάνος","Νερό"],["ΚΟΙΝΟΧΡΗΣΤΑ",138,"Θάνος","Κοινόχρηστα"],["ΔΩΡΟ ΗΛΕΚΤΡΑΣ",30,"Παρασκευή","Δώρα"],["ΜΑΝΑΒΗΣ",30,"Θάνος","Μανάβης"],["ΣΟΥΠΕΡ",66,"Παρασκευή","Σούπερ Μάρκετ"],["Δώρο ΓΡΗΓΟΡΗ",40,"Θάνος","Δώρα"],["ΔΟΣΗ ΘΕΡΜΟΣΙΦΩΝΑ",61,"Θάνος","Εξοπλισμός Σπιτιού"],["ΚΡΑΣΙΑ",37,"Θάνος","Καφές-Ποτό-Κρασί"],["ΛΟΥΛΟΥΔΙΑ",12,"Παρασκευή","Λοιπά"],["ΚΑΦΕΣ",7,"Παρασκευή","Καφές-Ποτό-Κρασί"],["ΠΆΡΚΙΝΓΚ",10,"Παρασκευή","Λοιπά"],["ΡΕΥΜΑ",11.6,"Θάνος","Ρεύμα"],["ΙΝΤΕΡΝΕΤ",60,"Θάνος","Ίντερνετ"],["ΣΟΥΠΕΡ",5,"Παρασκευή","Σούπερ Μάρκετ"],["ΜΑΝΑΒΗΣ",10,"Παρασκευή","Μανάβης"],["ΚΑΦΕΣ",5.5,"Θάνος","Καφές-Ποτό-Κρασί"],["ΜΑΝΑΒΗΣ",39,"Παρασκευή","Μανάβης"],["ΚΡΕΑΣ",10,"Θάνος","Κρέας"],["ΣΟΥΠΕΡ",49,"Θάνος","Σούπερ Μάρκετ"],["ΚΟΙΝΟΧΡΗΣΤΑ",110,"Θάνος","Κοινόχρηστα"],["ΚΡΑΣΙ",40,"Παρασκευή","Καφές-Ποτό-Κρασί"],["ΦΑΓΗΤΟ",47,"Θάνος","Φαγητό"],["ΚΑΦΕΣ",6,"Θάνος","Καφές-Ποτό-Κρασί"]]);
+      sharedYears[2026][3] = mapRawShared(0, 0, [["ΜΑΝΑΒΗΣ",22,"Παρασκευή","Μανάβης"],["ΣΟΥΠΕΡ",11,"Παρασκευή","Σούπερ Μάρκετ"],["ΣΟΥΠΕΡ",41,"Θάνος","Σούπερ Μάρκετ"],["ΚΡΑΣΙ",46,"Θάνος","Καφές-Ποτό-Κρασί"],["ΤΑΙΝΙΑ",19,"Θάνος","Καφές-Ποτό-Κρασί"],["ΔΟΣΗ ΗΛΙΑΚΟΥ",62,"Θάνος","Εξοπλισμός Σπιτιού"],["ΣΟΥΠΕΡ",47,"Παρασκευή","Σούπερ Μάρκετ"],["ΦΑΓΗΤΟ",46,"Θάνος","Φαγητό"],["ΨΗΣΤΑΡΙΑ ΠΙΕΣΤΙΚΟ",98,"Θάνος","Εξοπλισμός Σπιτιού"],["ΤΡΑΠΕΖΙ",60,"Θάνος","Εξοπλισμός Σπιτιού"],["ΜΑΝΑΒΗΣ",10,"Θάνος","Μανάβης"],["ΜΑΝΑΒΗΣ",20,"Παρασκευή","Μανάβης"],["ΦΑΓΗΤΟ",75,"Θάνος","Φαγητό"],["ΡΕΥΜΑ",70,"Θάνος","Ρεύμα"],["ΓΡΑΦΕΙΟ",80,"Θάνος","Εξοπλισμός Σπιτιού"],["ΔΩΡΟ ΜΠΑΜΠΑ",55,"Παρασκευή","Δώρα"],["ΜΑΝΑΒΗΣ",37,"Παρασκευή","Μανάβης"],["ΚΡΕΑΣ",33,"Παρασκευή","Κρέας"],["ΚΡΕΑΣ",12,"Θάνος","Κρέας"],["ΣΟΥΠΕΡ",77,"Θάνος","Σούπερ Μάρκετ"],["ΚΟΙΝΟΧΡΗΣΤΑ",58,"Θάνος","Κοινόχρηστα"],["ΦΑΓΗΤΟ",22,"Παρασκευή","Φαγητό"]]);
+      sharedYears[2026][4] = mapRawShared(0, 0, [["ΦΟΥΡΝΟΣ",10,"Παρασκευή","Λοιπά"],["ΣΟΥΠΕΡ",13,"Θάνος","Σούπερ Μάρκετ"],["ΦΑΓΗΤΟ",43,"Θάνος","Φαγητό"],["ΜΕΛΙΑ",20,"Θάνος","Λοιπά"],["ΚΑΦΕΔΕΣ",15,"Παρασκευή","Καφές-Ποτό-Κρασί"],["ΓΛΥΚΑ",20,"Θάνος","Φαγητό"],["ΠΙΕΣΟΜΕΤΡΟ",64,"Θάνος","Λοιπά"],["ΜΑΝΑΒΗΣ",39,"Θάνος","Μανάβης"],["ΣΟΥΠΕΡ",8,"Θάνος","Σούπερ Μάρκετ"],["ΣΟΥΠΕΡ",40,"Θάνος","Σούπερ Μάρκετ"],["ΣΟΥΠΕΡ",50,"Παρασκευή","Σούπερ Μάρκετ"],["ΦΑΓΗΤΟ",9,"Θάνος","Φαγητό"],["ΦΑΓΗΤΟ",82,"Θάνος","Φαγητό"],["ΣΚΑΛΑ",30,"Θάνος","Εξοπλισμός Σπιτιού"],["ΣΚΑΛΑ",56,"Παρασκευή","Εξοπλισμός Σπιτιού"],["ΚΑΦΕΣ",10,"Θάνος","Καφές-Ποτό-Κρασί"],["ΛΟΥΛΟΥΔΙΑ",12.5,"Παρασκευή","Λοιπά"],["ΨΗΣΤΑΡΙΑ ΠΙΕΣΤΙΚΟ",98,"Θάνος","Εξοπλισμός Σπιτιού"],["ΤΡΑΠΕΖΙ",60,"Θάνος","Εξοπλισμός Σπιτιού"],["ΙΝΤΕΡΝΕΤ",84,"Θάνος","Ίντερνετ"],["ΣΟΥΠΕΡ",30,"Θάνος","Σούπερ Μάρκετ"],["ΡΕΥΜΑ",62,"Θάνος","Ρεύμα"],["ΣΟΥΠΕΡ",7,"Παρασκευή","Σούπερ Μάρκετ"],["ΣΟΥΠΕΡ",60,"Παρασκευή","Σούπερ Μάρκετ"],["ΣΟΥΠΕΡ",7,"Θάνος","Σούπερ Μάρκετ"],["ΚΑΦΕΣ",10,"Παρασκευή","Καφές-Ποτό-Κρασί"],["ΦΑΓΗΤΟ",52,"Θάνος","Φαγητό"],["ΚΑΦΕΣ",20,"Παρασκευή","Καφές-Ποτό-Κρασί"]]);
+      sharedYears[2026][5] = mapRawShared(0, 0, [["ΜΑΝΑΒΗΣ",51,"Θάνος","Μανάβης"],["ΚΡΕΑΣ",40,"Παρασκευή","Κρέας"],["ΦΑΓΗΤΟ",20,"Παρασκευή","Φαγητό"],["ΝΕΡΟ",23.5,"Θάνος","Νερό"],["ΚΟΙΝΟΧΡΗΣΤΑ",43.5,"Θάνος","Κοινόχρηστα"],["ΦΥΣΤΙΚΟΒΟΥΤΥΡΑ",38.6,"Θάνος","Σούπερ Μάρκετ"],["ΦΙΛΤΡΟ ΝΕΡΟΥ",29,"Θάνος","Εξοπλισμός Σπιτιού"],["ΣΟΥΠΕΡ",50,"Παρασκευή","Σούπερ Μάρκετ"],["ΣΟΥΠΕΡ",48,"Θάνος","Σούπερ Μάρκετ"],["ΘΥΡΟΤΗΛΕΟΡΑΣΗ",45,"Θάνος","Εξοπλισμός Σπιτιού"],["ΔΟΣΗ ΣΥΣΚΕΥΩΝ",98,"Θάνος","Εξοπλισμός Σπιτιού"],["ΣΟΥΠΕΡ",51,"Θάνος","Σούπερ Μάρκετ"],["ΚΡΑΣΙ",40,"Παρασκευή","Καφές-Ποτό-Κρασί"],["ΜΑΝΑΒΗΣ",39,"Θάνος","Μανάβης"],["ΦΑΓΗΤΟ",65,"Θάνος","Φαγητό"],["ΦΥΣΤΙΚΟΒΟΥΤΥΡΑ",38,"Θάνος","Σούπερ Μάρκετ"],["ΑΝΤΙΚΟΥΝΟΥΠΙΚΟ",8,"Παρασκευή","Λοιπά"],["ΦΑΓΗΤΟ",5,"Θάνος","Φαγητό"],["ΦΑΓΗΤΟ",20,"Παρασκευή","Φαγητό"],["ΣΟΥΠΕΡ",15,"Παρασκευή","Σούπερ Μάρκετ"],["ΜΑΝΑΒΗΣ",29,"Θάνος","Μανάβης"],["ΦΑΓΗΤΟ",55,"Θάνος","Φαγητό"],["ΡΕΥΜΑ",64,"Θάνος","Ρεύμα"],["ΦΑΓΗΤΟ",36,"Θάνος","Φαγητό"],["ΦΑΓΗΤΟ",50,"Θάνος","Φαγητό"],["ΔΩΡΟ ΔΗΜΗΤΡΗ",50,"Παρασκευή","Δώρα"],["ΕΙΣΙΤΗΡΙΑ",44,"Θάνος","Καφές-Ποτό-Κρασί"],["ΣΟΥΠΕΡ",86,"Θάνος","Σούπερ Μάρκετ"],["ΜΑΝΑΒΗΣ",30,"Παρασκευή","Μανάβης"],["ΨΑΡΙΑ",38,"Παρασκευή","Ψάρια"],["ΓΛΥΚΑ",10,"Παρασκευή","Φαγητό"]]);
+      sharedYears[2026][6] = mapRawShared(0, 0, [["ΤΑΞΙ",15,"Παρασκευή","Λοιπά"],["ΣΟΥΠΕΡ",23,"Παρασκευή","Σούπερ Μάρκετ"],["ΚΟΙΝΟΧΡΗΣΤΑ",42,"Θάνος","Κοινόχρηστα"],["ΦΑΓΗΤΟ",57,"Θάνος","Φαγητό"],["ΣΟΥΠΕΡ",134,"Θάνος","Σούπερ Μάρκετ"],["ΜΑΝΑΒΗΣ",41,"Παρασκευή","Μανάβης"],["ΦΑΓΗΤΟ",27,"Θάνος","Φαγητό"],["ΠΑΝΗΓΥΡΙ",10,"Θάνος","Καφές-Ποτό-Κρασί"],["ΠΑΤΑΤΕΣ",16,"Παρασκευή","Μανάβης"],["ΚΟΡΝΙΖΕΣ",30,"Θάνος","Εξοπλισμός Σπιτιού"],["ΚΑΘΑΡΙΣΤΡΙΑ",35,"Παρασκευή","Καθαρίστρια"],["ΚΡΕΑΣ",73,"Θάνος","Κρέας"],["ΚΑΘΑΡΙΣΤΡΙΑ",20,"Παρασκευή","Καθαρίστρια"],["ΚΑΦΕΔΕΣ",14,"Θάνος","Καφές-Ποτό-Κρασί"],["ΦΑΓΗΤΟ",39,"Θάνος","Φαγητό"],["ΚΑΦΕΔΕΣ",13,"Θάνος","Καφές-Ποτό-Κρασί"],["ΔΙΟΔΙΑ",10,"Θάνος","Λοιπά"],["ΔΩΡΟ ΓΙΑΝΝΗ",50,"Θάνος","Δώρα"],["ΙΝΤΕΡΝΕΤ",94,"Θάνος","Ίντερνετ"],["ΚΟΙΝΟΧΡΗΣΤΑ",40,"Θάνος","Κοινόχρηστα"],["ΡΕΥΜΑ",63,"Θάνος","Ρεύμα"],["ΚΑΘΑΡΙΣΤΡΙΑ",20,"Θάνος","Καθαρίστρια"],["ΦΑΓΗΤΟ",68,"Παρασκευή","Φαγητό"],["ΣΟΥΠΕΡ",27,"Παρασκευή","Σούπερ Μάρκετ"],["ΜΑΝΑΒΗΣ",12,"Θάνος","Μανάβης"],["ΔΩΡΟ ΒΑΣΙΛΗ",30,"Παρασκευή","Δώρα"],["ΔΩΡΟ ΒΑΣΙΛΗ",70,"Θάνος","Δώρα"]]);
+      sharedYears[2026][7] = mapRawShared(0, 6.7, [["ΣΟΥΠΕΡ",31,"Θάνος","Σούπερ Μάρκετ"],["ΜΑΝΑΒΗΣ",12,"Θάνος","Μανάβης"],["ΗΛΕΚΤΡΟΛΟΓΟΣ",100,"Θάνος","Εξοπλισμός Σπιτιού"],["ΔΩΡΕΑ",32,"Παρασκευή","Δώρα"],["ΦΑΓΗΤΟ",54,"Θάνος","Φαγητό"],["ΔΩΡΟ",25,"Παρασκευή","Δώρα"],["ΚΡΗΤΗ",41,"Παρασκευή","Λοιπά"],["ΡΕΥΜΑ",63,"Θάνος","Ρεύμα"],["ΣΟΥΠΕΡ",190,"Παρασκευή","Σούπερ Μάρκετ"],["ΜΑΝΑΒΗΣ",43,"Θάνος","Μανάβης"],["ΚΡΕΑΣ",43,"Θάνος","Κρέας"],["ΔΩΡΟ ΚΩΝΣΤΑΝΤΙΝΟΥ",40,"Θάνος","Δώρα"],["ΚΑΘΑΡΙΣΤΡΙΑ",25,"Θάνος","Καθαρίστρια"],["ΠΟΤΟ",22,"Θάνος","Καφές-Ποτό-Κρασί"],["ΦΑΓΗΤΟ",38,"Θάνος","Φαγητό"],["ΚΟΙΝΟΧΡΗΣΤΑ",38.5,"Θάνος","Κοινόχρηστα"],["ΣΟΥΠΕΡ",46,"Θάνος","Σούπερ Μάρκετ"]]);
+      sharedYears[2026][8] = mapRawShared(15, 83.82, [["ΔΩΡΟ ΤΣΑΝΤΑ",51,"Παρασκευή","Δώρα"],["ΔΩΡΟ ΑΝΙΨΙΑ",45,"Θάνος","Δώρα"],["ΠΕΖΟΠΟΡΙΑ",70,"Θάνος","Καφές-Ποτό-Κρασί"],["ΚΡΑΣΙΑ",43,"Θάνος","Καφές-Ποτό-Κρασί"],["ΦΑΓΗΤΟ",20,"Θάνος","Φαγητό"],["ΝΕΡΟ",22,"Θάνος","Νερό"],["ΠΟΤΟ",60,"Θάνος","Καφές-Ποτό-Κρασί"],["ΣΟΥΠΕΡ",47,"Θάνος","Σούπερ Μάρκετ"],["ΦΑΓΗΤΟ",10,"Θάνος","Φαγητό"],["ΦΑΓΗΤΟ",73,"Θάνος","Φαγητό"],["ΣΟΥΠΕΡ",20,"Θάνος","Σούπερ Μάρκετ"],["ΕΙΔΗ ΠΕΖΟΠΟΡΙΑΣ",162,"Θάνος","Λοιπά"],["ΣΟΥΠΕΡ",15,"Παρασκευή","Σούπερ Μάρκετ"],["ΚΑΘΑΡΙΣΤΡΙΑ",45,"Παρασκευή","Καθαρίστρια"],["ΡΕΥΜΑ",63,"Θάνος","Ρεύμα"],["ΙΝΤΕΡΝΕΤ",94,"Θάνος","Ίντερνετ"],["ΣΟΥΠΕΡ",57,"Θάνος","Σούπερ Μάρκετ"],["ΜΑΝΑΒΗΣ",35,"Θάνος","Μανάβης"],["ΚΟΙΝΟΧΡΗΣΤΑ",39,"Παρασκευή","Κοινόχρηστα"],["ΚΑΦΕΣ",6,"Παρασκευή","Καφές-Ποτό-Κρασί"],["ΚΑΦΕΣ",20,"Θάνος","Καφές-Ποτό-Κρασί"]]);
+      sharedYears[2026][9] = mapRawShared(220, 0, [["ΣΟΥΠΕΡ",16,"Παρασκευή","Σούπερ Μάρκετ"],["ΓΛΥΚΟ ΓΙΑΝΝΗ",12,"Παρασκευή","Φαγητό"],["ΤΑΞΙ",20,"Παρασκευή","Λοιπά"],["ΣΟΥΠΕΡ",50,"Παρασκευή","Σούπερ Μάρκετ"],["ΔΩΡΟ ΑΝΔΡΙΆΝΑ",50,"Παρασκευή","Δώρα"],["ΣΟΥΠΕΡ",20,"Παρασκευή","Σούπερ Μάρκετ"],["ΚΟΙΝΟΧΡΗΣΤΑ",38.19,"Παρασκευή","Κοινόχρηστα"],["ΡΕΥΜΑ",63.92,"Παρασκευή","Ρεύμα"],["ΣΟΥΠΕΡ",68,"Θάνος","Σούπερ Μάρκετ"],["ΜΑΝΑΒΗΣ",43,"Θάνος","Μανάβης"],["ΠΟΤΟ",20,"Παρασκευή","Καφές-Ποτό-Κρασί"],["ΣΑΝΤΟΥΙΤΣ",12,"Παρασκευή","Φαγητό"],["PARKING",15,"Παρασκευή","Λοιπά"],["ΚΑΘΑΡΙΣΤΡΙΑ",50,"Παρασκευή","Καθαρίστρια"],["ΚΕΡΑΣΜΑΤΑ",45,"Παρασκευή","Φαγητό"],["ΠΟΤΟ",60,"Θάνος","Καφές-Ποτό-Κρασί"],["ΦΑΓΗΤΟ",42,"Παρασκευή","Φαγητό"],["ΦΑΓΗΤΟ",50,"Θάνος","Φαγητό"]]);
+      sharedYears[2026][10] = mapRawShared(0, 95, [["ΣΟΥΠΕΡ",117,"Θάνος","Σούπερ Μάρκετ"],["ΣΟΥΠΕΡ",17,"Θάνος","Σούπερ Μάρκετ"],["ΦΑΓΗΤΟ",45,"Θάνος","Φαγητό"],["ΔΩΡΟ ΖΕΦΗΣ",42,"Παρασκευή","Δώρα"],["ΑΡΩΜΑΤΙΚΑ",25,"Παρασκευή","Εξοπλισμός Σπιτιού"],["ΚΑΘΑΡΙΣΤΡΙΑ",10,"Παρασκευή","Καθαρίστρια"],["ΚΑΘΑΡΙΣΤΡΙΑ",10,"Θάνος","Καθαρίστρια"],["ΣΟΥΠΕΡ",6,"Θάνος","Σούπερ Μάρκετ"],["ΦΑΓΗΤΟ",30,"Θάνος","Φαγητό"],["ΦΑΓΗΤΟ",10,"Παρασκευή","Φαγητό"],["ΦΑΓΗΤΟ",40,"Θάνος","Φαγητό"],["ΣΟΥΠΕΡ",140,"Θάνος","Σούπερ Μάρκετ"],["ΙΝΤΕΡΝΕΤ",96,"Θάνος","Ίντερνετ"],["ΡΕΥΜΑ",63.22,"Θάνος","Ρεύμα"],["ΦΑΓΗΤΟ",27,"Θάνος","Φαγητό"],["ΔΟΣΗ ΕΠΙΠΛΑ",62,"Θάνος","Εξοπλισμός Σπιτιού"],["ΦΑΓΗΤΟ",45,"Θάνος","Φαγητό"],["ΦΑΓΗΤΟ",19,"Παρασκευή","Φαγητό"],["ΣΟΥΠΕΡ",49,"Θάνος","Σούπερ Μάρκετ"],["ΦΑΡΜΑΚΕΙΟ",30,"Θάνος","Λοιπά"],["ΝΕΡΟ",20,"Θάνος","Νερό"],["ΣΟΥΠΕΡ",10,"Παρασκευή","Σούπερ Μάρκετ"]]);
+      sharedYears[2026][11] = mapRawShared(0, 0, [["ΣΟΥΠΕΡ",26,"Παρασκευή","Σούπερ Μάρκετ"],["ΕΙΣΙΤΗΡΙΑ ΡΙΖΟΥ",52,"Παρασκευή","Καφές-Ποτό-Κρασί"],["ΚΟΙΝΟΧΡΗΣΤΑ",62,"Θάνος","Κοινόχρηστα"]]);
 
       // Thanos 2026
       const thanos2026 = {
@@ -605,7 +547,7 @@
 
       for (let m = 0; m < 12; m++) {
         const exps = yearData[m]?.expenses || [];
-        if (exps.length > 0) activeMonthsCount++;
+        let mSum = 0;
         exps.forEach(e => {
           const amt = Number(e.amount) || 0;
           const catKey = (e.category && e.category !== FREE_CAT_VALUE && rows[e.category])
@@ -614,8 +556,10 @@
           rows[catKey].months[m] += amt;
           rows[catKey].total += amt;
           monthTotals[m] += amt;
+          mSum += amt;
           grandTotal += amt;
         });
+        if (exps.length > 0 || mSum > 0) activeMonthsCount++;
       }
       return { rows, monthTotals, activeMonthsCount, grandTotal };
     }
@@ -849,64 +793,69 @@
               <select onchange="selectSharedMonth(this.value)" class="px-3 py-2 rounded-xl text-sm font-bold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
                 ${MONTHS.map((name, idx) => `<option value="${idx}" ${idx === mIdx ? 'selected' : ''}>${name} (${state.sharedYears[yr][idx].expenses.length})</option>`).join('')}
               </select>
+              <button onclick="addNextSharedMonth()" class="px-2.5 py-2 rounded-xl text-xs font-bold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-600 dark:text-cyan-400 border border-cyan-500/30 transition cursor-pointer">
+                + Νέος Μήνας
+              </button>
             </div>
 
-            <!-- Split Ratio -->
-            <div class="flex flex-wrap items-center gap-2.5">
-              <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Αναλογία Θάνου (%):</span>
-              <input type="number" min="0" max="100" value="${mData.ratioThanos}" onchange="updateSharedRatio(this.value)" class="w-16 text-center px-2 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-              <span class="text-xs font-bold text-cyan-500">Παρ. ${100 - mData.ratioThanos}%</span>
-              <div class="flex gap-1">
-                <button onclick="updateSharedRatio(75)" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 cursor-pointer">75/25</button>
-                <button onclick="updateSharedRatio(50)" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 cursor-pointer">50/50</button>
+            <!-- Split Ratio Controls -->
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Αναλογία (Θάνος / Παρασκευή):</span>
+              <button onclick="updateSharedRatio(75)" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${mData.ratioThanos === 75 ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">75/25</button>
+              <button onclick="updateSharedRatio(50)" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${mData.ratioThanos === 50 ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">50/50</button>
+              <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 rounded-lg px-2 py-1 border border-slate-200 dark:border-slate-700">
+                <input type="number" min="0" max="100" value="${mData.ratioThanos}" onchange="updateSharedRatio(this.value)" class="w-10 text-center text-xs font-bold bg-transparent focus:outline-none" />
+                <span class="text-xs text-slate-400">% / ${100 - mData.ratioThanos}%</span>
               </div>
             </div>
           </div>
 
-          <!-- Settlement KPIs -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-1">
-            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/50">
-              <div class="text-[11px] font-semibold uppercase text-slate-500 dark:text-slate-400">Σύνολο Μήνα</div>
-              <div class="text-xl font-extrabold mt-1">${fmtEuro(calc.total)}</div>
+          <!-- Settlement KPIs & Reserves -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
+              <div class="text-[11px] font-semibold uppercase text-slate-500">Σύνολο ${MONTHS[mIdx]} ${yr}</div>
+              <div class="text-xl font-extrabold text-slate-900 dark:text-white mt-0.5">${fmtEuro(calc.total)}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">${mData.expenses.length} καταχωρήσεις</div>
             </div>
-            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/50">
-              <div class="text-[11px] font-semibold uppercase text-emerald-600 dark:text-emerald-400">Έδωσε ο Θάνος</div>
-              <div class="text-xl font-extrabold mt-1">${fmtEuro(calc.paidThanos)}</div>
-              <div class="text-[11px] text-slate-500">Μερίδιο (${mData.ratioThanos}%): ${fmtEuro(calc.total * calc.ratioT)}</div>
-            </div>
-            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/50">
-              <div class="text-[11px] font-semibold uppercase text-cyan-600 dark:text-cyan-400">Έδωσε η Παρασκευή</div>
-              <div class="text-xl font-extrabold mt-1">${fmtEuro(calc.paidParaskevi)}</div>
-              <div class="text-[11px] text-slate-500">Μερίδιο (${100 - mData.ratioThanos}%): ${fmtEuro(calc.total * calc.ratioP)}</div>
-            </div>
-            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/50">
-              <label class="text-[11px] font-semibold uppercase text-slate-500 dark:text-slate-400 block">Αποθεματικό Θάνου (€)</label>
-              <input type="number" step="0.01" value="${mData.reserveThanos}" onchange="updateSharedReserve('reserveThanos', this.value)" class="mt-1 w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            </div>
-            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/50">
-              <label class="text-[11px] font-semibold uppercase text-slate-500 dark:text-slate-400 block">Αποθεματικό Παρ. (€)</label>
-              <input type="number" step="0.01" value="${mData.reserveParaskevi}" onchange="updateSharedReserve('reserveParaskevi', this.value)" class="mt-1 w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-cyan-500" />
-            </div>
-          </div>
 
-          <!-- Settlement Banner -->
-          <div class="p-4 rounded-xl bg-gradient-to-r from-emerald-500/10 via-cyan-500/10 to-amber-500/10 border border-emerald-500/25 flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Αποτέλεσμα Εκκαθάρισης — ${MONTHS[mIdx]} ${yr}</div>
-              ${settlementBadge}
+            <div class="p-3.5 rounded-xl bg-emerald-500/5 border border-emerald-500/20">
+              <div class="text-[11px] font-semibold uppercase text-emerald-600 dark:text-emerald-400">Έδωσε ο Θάνος (${mData.ratioThanos}%)</div>
+              <div class="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">${fmtEuro(calc.paidThanos)}</div>
+              <div class="flex items-center gap-1.5 mt-1">
+                <span class="text-[11px] text-slate-500">Αποθεμ.:</span>
+                <input type="number" step="0.01" value="${mData.reserveThanos}" onchange="updateSharedReserve('reserveThanos', this.value)" class="w-20 px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-right" />
+                <span class="text-[11px] text-slate-400">€</span>
+              </div>
             </div>
-            <button onclick="carryOverSettlement()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-200 text-white dark:text-slate-900 shadow-sm transition cursor-pointer">
-              Μεταφορά Οφειλής στον Επόμενο Μήνα (${MONTHS[nextMonthIdx]} ${nextYear}) →
-            </button>
+
+            <div class="p-3.5 rounded-xl bg-cyan-500/5 border border-cyan-500/20">
+              <div class="text-[11px] font-semibold uppercase text-cyan-600 dark:text-cyan-400">Έδωσε η Παρασκευή (${100 - mData.ratioThanos}%)</div>
+              <div class="text-xl font-extrabold text-cyan-600 dark:text-cyan-400 mt-0.5">${fmtEuro(calc.paidParaskevi)}</div>
+              <div class="flex items-center gap-1.5 mt-1">
+                <span class="text-[11px] text-slate-500">Αποθεμ.:</span>
+                <input type="number" step="0.01" value="${mData.reserveParaskevi}" onchange="updateSharedReserve('reserveParaskevi', this.value)" class="w-20 px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-right" />
+                <span class="text-[11px] text-slate-400">€</span>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-amber-500/5 border border-amber-500/20 flex flex-col justify-between">
+              <div>
+                <div class="text-[11px] font-semibold uppercase text-amber-600 dark:text-amber-400">Εκκαθάριση Μήνα</div>
+                <div class="mt-0.5">${settlementBadge}</div>
+              </div>
+              <button onclick="carryOverSettlement()" class="mt-2 w-full px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-amber-500/15 hover:bg-amber-500/25 text-amber-600 dark:text-amber-400 transition cursor-pointer">
+                Μεταφορά στον ${MONTHS[nextMonthIdx]} ${nextYear} →
+              </button>
+            </div>
           </div>
         </div>
 
-        <!-- Add Expense Form + Month Doughnut Chart -->
+        <!-- Add Expense Form + Category Chart -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div class="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="text-sm font-bold text-slate-900 dark:text-white">Προσθήκη Κοινού Εξόδου (${MONTHS[mIdx]} ${yr})</h3>
-              <button type="button" onclick="promptAddCategory()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-600 dark:text-cyan-400 border border-cyan-500/30 transition cursor-pointer">
+              <button type="button" onclick="promptAddCategory()" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition cursor-pointer">
                 + Νέα Κατηγορία
               </button>
             </div>
@@ -1028,7 +977,7 @@
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 class="text-sm font-bold text-slate-900 dark:text-white">Ετήσιος Συνοπτικός Πίνακας Κοινών Εξόδων — ${sumYr}</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Μέσος Όρος βάσει ${summary.activeMonthsCount} ενεργών μηνών • Σύνολο Έτους: <strong class="text-slate-900 dark:text-white">${fmtEuro(summary.grandTotal)}</strong></p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Μέσος Όρος βάσει <strong class="text-emerald-500">${summary.activeMonthsCount}</strong> συμπληρωμένων μηνών • Σύνολο Έτους: <strong class="text-slate-900 dark:text-white">${fmtEuro(summary.grandTotal)}</strong></p>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
               ${availableYears.map(y => `
@@ -1069,7 +1018,7 @@
               </tbody>
               <tfoot>
                 <tr class="border-t-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 font-extrabold">
-                  <td class="py-2.5 px-2 sticky left-0 bg-slate-50 dark:bg-slate-800/60">ΣΥΝΟΛΟ</td>
+                  <td class="py-2.5 px-2 sticky left-0 bg-slate-50 dark:bg-slate-800/60">ΓΕΝΙΚΟ ΣΥΝΟΛΟ</td>
                   ${summary.monthTotals.map(v => `<td class="py-2.5 px-1.5 text-right">${v > 0 ? fmtNum(v) : '-'}</td>`).join('')}
                   <td class="py-2.5 px-2 text-right text-emerald-600 dark:text-emerald-400">${fmtEuro(summary.grandTotal)}</td>
                   <td class="py-2.5 px-2 text-right text-cyan-600 dark:text-cyan-400">${fmtEuro(summary.activeMonthsCount > 0 ? summary.grandTotal / summary.activeMonthsCount : 0)}</td>
@@ -1118,6 +1067,17 @@
       ensureYearExists(state, state.summarySharedYear);
       saveState();
       renderApp();
+    }
+
+    function addNextSharedMonth() {
+      const nextMonthIdx = (state.selectedSharedMonth + 1) % 12;
+      const nextYear = state.selectedSharedMonth === 11 ? state.selectedSharedYear + 1 : state.selectedSharedYear;
+      ensureYearExists(state, nextYear);
+      state.selectedSharedYear = nextYear;
+      state.selectedSharedMonth = nextMonthIdx;
+      saveState();
+      renderApp();
+      showToast(`Μετάβαση στον ${MONTHS[nextMonthIdx]} ${nextYear}.`);
     }
 
     function updateSharedRatio(val) {
@@ -1766,12 +1726,18 @@
         const summary = calcSharedYearSummary(sumYr);
 
         // 1. Shared Annual Summary
-        const sumRows = [['Κατηγορία', ...MONTHS, 'Σύνολο', 'Μ.Ο./Μήνα']];
+        const sumRows = [['Κατηγορία', ...MONTHS, 'Σύνολο', `Μ.Ο./Μήνα (${summary.activeMonthsCount} μήνες)`]];
         Object.keys(summary.rows).forEach(cat => {
           const r = summary.rows[cat];
           const avg = summary.activeMonthsCount > 0 ? +(r.total / summary.activeMonthsCount).toFixed(2) : 0;
           sumRows.push([cat, ...r.months.map(v => +v.toFixed(2)), +r.total.toFixed(2), avg]);
         });
+        sumRows.push([
+          'ΓΕΝΙΚΟ ΣΥΝΟΛΟ',
+          ...summary.monthTotals.map(v => +v.toFixed(2)),
+          +summary.grandTotal.toFixed(2),
+          summary.activeMonthsCount > 0 ? +(summary.grandTotal / summary.activeMonthsCount).toFixed(2) : 0
+        ]);
         XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sumRows), `Κοινά_${sumYr}`);
 
         // 2. Thanos & Paraskevi Bank Projections
@@ -1791,7 +1757,7 @@
         state.home.projects.forEach(p => homeData.push([p.priority, p.name, p.status, p.minCost, p.maxCost]));
         XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(homeData), 'Εργασίες_Σπιτιού');
 
-        XLSX.writeFile(wb, `Oikonomiki_Diaxeirisi_${CURRENT_YEAR}.xlsx`);
+        XLSX.writeFile(wb, 'Spitaki_Thanos_Paraskevi.xlsx');
         showToast('Το αρχείο Excel εξήχθη επιτυχώς!');
       } catch (e) {
         console.error(e);
@@ -1842,11 +1808,97 @@
           saveState();
           renderApp();
           showToast('Έγινε επαναφορά των αρχικών δεδομένων.', 'info');
-        }
-      );
+      }
+    );
+  }
+
+    // =========================================================================
+    // MOBILE HOME SCREEN LOGO ("Σπιτάκι ❤️") & PWA MANIFEST GENERATOR
+    // =========================================================================
+    function initMobileAppIconAndManifest() {
+      try {
+        const size = 512;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+
+        // Background Gradient
+        const grad = ctx.createLinearGradient(0, 0, size, size);
+        grad.addColorStop(0, '#0f172a');
+        grad.addColorStop(0.5, '#065f46');
+        grad.addColorStop(1, '#0e7490');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, size, size);
+
+        // Subtle inner glow circle
+        const glow = ctx.createRadialGradient(256, 200, 20, 256, 200, 220);
+        glow.addColorStop(0, 'rgba(244, 63, 94, 0.25)');
+        glow.addColorStop(1, 'rgba(15, 23, 42, 0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, size, size);
+
+        // House Silhouette
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(256, 78);
+        ctx.lineTo(118, 196);
+        ctx.lineTo(154, 196);
+        ctx.lineTo(154, 326);
+        ctx.lineTo(358, 326);
+        ctx.lineTo(358, 196);
+        ctx.lineTo(394, 196);
+        ctx.closePath();
+        ctx.fill();
+
+        // Red Heart inside the House
+        ctx.fillStyle = '#f43f5e';
+        ctx.beginPath();
+        ctx.moveTo(256, 294);
+        ctx.bezierCurveTo(256, 294, 194, 254, 194, 214);
+        ctx.bezierCurveTo(194, 190, 212, 174, 232, 174);
+        ctx.bezierCurveTo(245, 174, 253, 182, 256, 190);
+        ctx.bezierCurveTo(259, 182, 267, 174, 280, 174);
+        ctx.bezierCurveTo(300, 174, 318, 190, 318, 214);
+        ctx.bezierCurveTo(318, 254, 256, 294, 256, 294);
+        ctx.closePath();
+        ctx.fill();
+
+        // Label "Σπιτάκι ❤️" at the bottom of the logo
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 58px Inter, system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Σπιτάκι ❤️', 256, 418);
+
+        const pngDataUrl = canvas.toDataURL('image/png');
+
+        // Set iOS Apple Touch Icon & Favicon
+        const appleIcon = document.getElementById('appleTouchIcon');
+        if (appleIcon) appleIcon.href = pngDataUrl;
+
+        // Build Web App Manifest for Android / Chrome "Add to Home Screen"
+        const manifest = {
+          name: 'Σπιτάκι ❤️ - Θάνος & Παρασκευή',
+          short_name: 'Σπιτάκι ❤️',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#0f172a',
+          theme_color: '#0f172a',
+          icons: [
+            { src: pngDataUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const manifestEl = document.getElementById('pwaManifest');
+        if (manifestEl) manifestEl.href = URL.createObjectURL(manifestBlob);
+      } catch (e) {
+        console.error('Failed to generate mobile icon/manifest:', e);
+      }
     }
 
     // Boot Application
+    initMobileAppIconAndManifest();
     renderApp();
   </script>
 </body>
