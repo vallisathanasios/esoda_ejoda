@@ -1,0 +1,1651 @@
+<!DOCTYPE html>
+<html lang="el" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Οικονομική Διαχείριση — Θάνος &amp; Παρασκευή</title>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+        }
+      }
+    };
+  </script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <!-- SheetJS (xlsx) CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.55); }
+    /* Hide number input arrows for cleaner inline editing */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type=number] { -moz-appearance: textfield; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 selection:bg-emerald-500/30">
+
+  <!-- Top Executive Header -->
+  <header class="sticky top-0 z-30 backdrop-blur-xl bg-white/85 dark:bg-slate-950/85 border-b border-slate-200 dark:border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-emerald-500/20 text-white font-bold text-lg">
+          €
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
+            Οικονομική Διαχείριση — Θάνος &amp; Παρασκευή
+          </h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Προσωπικός &amp; Κοινός Προϋπολογισμός 2026 • Αυτόματη Αποθήκευση
+          </p>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="exportToExcel()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm shadow-emerald-600/20 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M4 8V6a2 2 0 012-2h6l2 2h4a2 2 0 012 2v2"/></svg>
+          <span>Εξαγωγή Excel (.xlsx)</span>
+        </button>
+
+        <button onclick="exportJSON()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+          <span>Backup JSON</span>
+        </button>
+
+        <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M17 8l-5-5-5 5M12 3v12"/></svg>
+          <span>Επαναφορά JSON</span>
+          <input type="file" id="jsonImportInput" accept=".json" class="hidden" onchange="importJSON(event)" />
+        </label>
+
+        <button onclick="requestResetData()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/20 transition cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M5.07 19A9 9 0 1119 5.07"/></svg>
+          <span>Επαναφορά Αρχικών</span>
+        </button>
+
+        <button onclick="toggleTheme()" id="themeToggleBtn" title="Εναλλαγή Θέματος" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-400 border border-slate-200 dark:border-slate-700 transition cursor-pointer">
+          <svg id="iconSun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path stroke-linecap="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          <svg id="iconMoon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 overflow-x-auto">
+      <nav class="flex items-center gap-1.5 pb-2.5 pt-1 min-w-max" id="mainNav">
+        <!-- Populated by JS -->
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main id="appContent" class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- Dynamic tab content rendered here -->
+  </main>
+
+  <!-- Custom Confirmation Modal (replaces confirm()) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-500 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+        </div>
+        <div>
+          <h3 id="confirmTitle" class="text-base font-bold text-slate-900 dark:text-white">Επιβεβαίωση</h3>
+          <p id="confirmMessage" class="text-sm text-slate-600 dark:text-slate-400 mt-0.5"></p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition cursor-pointer">Ακύρωση</button>
+        <button id="confirmOkBtn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white transition cursor-pointer">Επιβεβαίωση</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container (replaces alert()) -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // CONSTANTS & INITIAL PRE-LOADED 2026 DATA (FROM EXCEL)
+    // =========================================================================
+    const STORAGE_KEY = 'thanos_paraskevi_finance_2026_v1';
+
+    const MONTHS = [
+      'Ιανουάριος', 'Φεβρουάριος', 'Μάρτιος', 'Απρίλιος',
+      'Μάιος', 'Ιούνιος', 'Ιούλιος', 'Αύγουστος',
+      'Σεπτέμβριος', 'Οκτώβριος', 'Νοέμβριος', 'Δεκέμβριος'
+    ];
+
+    const SHARED_CATEGORIES = [
+      'Σούπερ', 'Κρέας', 'Μανάβης', 'Ψάρια', 'Ρεύμα', 'Νερό',
+      'Ίντερνετ', 'Κοινόχρηστα', 'Φαγητό', 'Καφές-Ποτό-Κρασί',
+      'Καθαρίστρια', 'Εξοπλισμός Σπιτιού', 'Δώρα', 'Λοιπά'
+    ];
+
+    const TABS = [
+      { id: 'dashboard', label: 'Επισκόπηση', icon: 'M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z' },
+      { id: 'shared', label: 'Κοινά Έξοδα & Εκκαθάριση', icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z' },
+      { id: 'thanos', label: 'Ατομικά Θάνου (2026)', icon: 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z' },
+      { id: 'paraskevi', label: 'Ατομικά Παρασκευής (2026)', icon: 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z' },
+      { id: 'home', label: 'Εργασίες Σπιτιού & Προσεχή', icon: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6' }
+    ];
+
+    function uid() {
+      return 'id_' + Math.random().toString(36).slice(2, 10);
+    }
+
+    function createInitialState() {
+      // Build 12 shared months (0=Jan .. 11=Dec)
+      const sharedMonths = {};
+      for (let i = 0; i < 12; i++) {
+        sharedMonths[i] = {
+          ratioThanos: 75,
+          reserveThanos: 0,
+          reserveParaskevi: 0,
+          expenses: []
+        };
+      }
+
+      // Οκτώβριος 2026 (index 9) - Αποθεματικό Θάνου: 220€
+      sharedMonths[9].reserveThanos = 220;
+      sharedMonths[9].expenses = [
+        { id: uid(), desc: 'Σούπερ', amount: 16, category: 'Σούπερ', payer: 'Παρασκευή' },
+        { id: uid(), desc: 'Γλυκό Γιάννη', amount: 12, category: 'Φαγητό', payer: 'Παρασκευή' },
+        { id: uid(), desc: 'Ταξί', amount: 20, category: 'Λοιπά', payer: 'Παρασκευή' },
+        { id: uid(), desc: 'Σούπερ', amount: 50, category: 'Σούπερ', payer: 'Παρασκευή' },
+        { id: uid(), desc: 'Δώρο Ανδριάνα', amount: 50, category: 'Δώρα', payer: 'Παρασκευή' },
+        { id: uid(), desc: 'Σούπερ', amount: 20, category: 'Σούπερ', payer: 'Παρασκευή' },
+        { id: uid(), desc: 'Κοινόχρηστα', amount: 38.19, category: 'Κοινόχρηστα', payer: 'Παρασκευή' },
+        { id: uid(), desc: 'Ρεύμα', amount: 63.92, category: 'Ρεύμα', payer: 'Παρασκευή' },
+        { id: uid(), desc: 'Σούπερ', amount: 68, category: 'Σούπερ', payer: 'Θάνος' },
+        { id: uid(), desc: 'Μανάβης', amount: 43, category: 'Μανάβης', payer: 'Θάνος' },
+        { id: uid(), desc: 'Ποτό', amount: 20, category: 'Καφές-Ποτό-Κρασί', payer: 'Παρασκευή' },
+        { id: uid(), desc: 'Σάντουιτς', amount: 12, category: 'Φαγητό', payer: 'Παρασκευή' },
+        { id: uid(), desc: 'Parking', amount: 15, category: 'Λοιπά', payer: 'Παρασκευή' },
+        { id: uid(), desc: 'Καθαρίστρια', amount: 50, category: 'Καθαρίστρια', payer: 'Παρασκευή' },
+        { id: uid(), desc: 'Κεράσματα', amount: 45, category: 'Φαγητό', payer: 'Παρασκευή' },
+        { id: uid(), desc: 'Ποτό', amount: 60, category: 'Καφές-Ποτό-Κρασί', payer: 'Θάνος' },
+        { id: uid(), desc: 'Φαγητό', amount: 42, category: 'Φαγητό', payer: 'Παρασκευή' },
+        { id: uid(), desc: 'Φαγητό', amount: 50, category: 'Φαγητό', payer: 'Θάνος' }
+      ];
+
+      // Νοέμβριος 2026 (index 10) - Αποθεματικό Παρασκευής: 95€
+      sharedMonths[10].reserveParaskevi = 95;
+      sharedMonths[10].expenses = [
+        { id: uid(), desc: 'Σούπερ', amount: 117, category: 'Σούπερ', payer: 'Θάνος' },
+        { id: uid(), desc: 'Σούπερ', amount: 17, category: 'Σούπερ', payer: 'Θάνος' },
+        { id: uid(), desc: 'Φαγητό', amount: 45, category: 'Φαγητό', payer: 'Θάνος' },
+        { id: uid(), desc: 'Δώρο Ζέφης', amount: 42, category: 'Δώρα', payer: 'Παρασκευή' },
+        { id: uid(), desc: 'Αρωματικά', amount: 25, category: 'Εξοπλισμός Σπιτιού', payer: 'Παρασκευή' },
+        { id: uid(), desc: 'Καθαρίστρια', amount: 10, category: 'Καθαρίστρια', payer: 'Παρασκευή' },
+        { id: uid(), desc: 'Καθαρίστρια', amount: 10, category: 'Καθαρίστρια', payer: 'Θάνος' },
+        { id: uid(), desc: 'Σούπερ', amount: 6, category: 'Σούπερ', payer: 'Θάνος' },
+        { id: uid(), desc: 'Φαγητό', amount: 30, category: 'Φαγητό', payer: 'Θάνος' },
+        { id: uid(), desc: 'Φαγητό', amount: 10, category: 'Φαγητό', payer: 'Παρασκευή' },
+        { id: uid(), desc: 'Φαγητό', amount: 40, category: 'Φαγητό', payer: 'Θάνος' },
+        { id: uid(), desc: 'Σούπερ', amount: 140, category: 'Σούπερ', payer: 'Θάνος' },
+        { id: uid(), desc: 'Ίντερνετ', amount: 96, category: 'Ίντερνετ', payer: 'Θάνος' },
+        { id: uid(), desc: 'Ρεύμα', amount: 63.22, category: 'Ρεύμα', payer: 'Θάνος' },
+        { id: uid(), desc: 'Φαγητό', amount: 27, category: 'Φαγητό', payer: 'Θάνος' },
+        { id: uid(), desc: 'Δόση Έπιπλα', amount: 62, category: 'Εξοπλισμός Σπιτιού', payer: 'Θάνος' },
+        { id: uid(), desc: 'Φαγητό', amount: 45, category: 'Φαγητό', payer: 'Θάνος' },
+        { id: uid(), desc: 'Φαγητό', amount: 19, category: 'Φαγητό', payer: 'Παρασκευή' },
+        { id: uid(), desc: 'Σούπερ', amount: 49, category: 'Σούπερ', payer: 'Θάνος' },
+        { id: uid(), desc: 'Φαρμακείο', amount: 30, category: 'Λοιπά', payer: 'Θάνος' },
+        { id: uid(), desc: 'Νερό', amount: 20, category: 'Νερό', payer: 'Θάνος' },
+        { id: uid(), desc: 'Σούπερ', amount: 10, category: 'Σούπερ', payer: 'Παρασκευή' }
+      ];
+
+      // Δεκέμβριος 2026 (index 11)
+      sharedMonths[11].expenses = [
+        { id: uid(), desc: 'Σούπερ', amount: 26, category: 'Σούπερ', payer: 'Παρασκευή' },
+        { id: uid(), desc: 'Εισιτήρια Ρίζου', amount: 52, category: 'Λοιπά', payer: 'Παρασκευή' },
+        { id: uid(), desc: 'Κοινόχρηστα', amount: 62, category: 'Κοινόχρηστα', payer: 'Θάνος' }
+      ];
+
+      // Thanos 2026 Bank Projection Incomes
+      const thanosBankIncomes = [2000, 2050, 1650, 2805, 2450, 2450, 2805, 3150, 1650, 3950, 2600, 4950];
+      const thanosBankNotes = [
+        'Μισθός', 'Μισθός', 'Μισθός', 'Ερευνητικό / Πλεύσιμα',
+        'Μισθός + Πρόωση', 'Μισθός + Πρόωση', 'Ερευνητικό / Επίδομα', 'Επίδομα Στόλου',
+        'Μισθός', 'Πρόωση + Ερευνητικό', 'Μισθός + Πλεύσιμα', 'Δώρο + Ερευνητικό'
+      ];
+
+      // Paraskevi 2026 Bank Projection (default 1550/month)
+      const paraskeviBank = MONTHS.map((_, idx) => ({
+        monthIndex: idx,
+        income: 1550,
+        expenses: null, // null means auto-use calculated monthly expenses
+        notes: 'Δουλειά + Κατ\' οίκον'
+      }));
+
+      const thanosBank = MONTHS.map((_, idx) => ({
+        monthIndex: idx,
+        income: thanosBankIncomes[idx],
+        expenses: null, // null means auto-use calculated monthly expenses (2003.75)
+        notes: thanosBankNotes[idx]
+      }));
+
+      return {
+        activeTab: 'dashboard',
+        selectedSharedMonth: 10, // Νοέμβριος 2026
+        sharedSearch: '',
+        sharedFilterPayer: 'ALL',
+        sharedFilterCategory: 'ALL',
+        sharedMonths,
+        thanos: {
+          incomes: [
+            { id: uid(), name: 'Δουλειά', annual: 24000 },
+            { id: uid(), name: 'Ερευνητικό', annual: 4680 },
+            { id: uid(), name: 'Πρόωση', annual: 2200 },
+            { id: uid(), name: 'Πρόωση Operation', annual: 1800 }
+          ],
+          monthlyExpenses: [
+            { id: uid(), name: 'Βενζίνη', amount: 160 },
+            { id: uid(), name: 'Κινητό', amount: 35 },
+            { id: uid(), name: 'Συνδρομές', amount: 25 },
+            { id: uid(), name: 'Χρύσα', amount: 160 },
+            { id: uid(), name: 'Μπουζούκι', amount: 80 },
+            { id: uid(), name: 'Ίντερνετ/Σπίτι', amount: 450 },
+            { id: uid(), name: 'Διασκέδαση', amount: 300 },
+            { id: uid(), name: 'Λοιπά', amount: 150 }
+          ],
+          annualExpenses: [
+            { id: uid(), name: 'Service αμάξι', amount: 450 },
+            { id: uid(), name: 'Ασφάλεια αμάξι', amount: 420 },
+            { id: uid(), name: 'Γυμναστήριο', amount: 600 },
+            { id: uid(), name: 'ΕΝΦΙΑ', amount: 175 },
+            { id: uid(), name: 'Ασφάλεια σπίτι', amount: 160 },
+            { id: uid(), name: 'Μετοχές', amount: 0 },
+            { id: uid(), name: 'Διακοπές', amount: 2500 },
+            { id: uid(), name: 'Ρούχα-Παπούτσια', amount: 800 },
+            { id: uid(), name: 'Εξετάσεις-Γιατρός', amount: 300 }
+          ],
+          extraExpenses: [
+            { id: uid(), name: 'Ηλιακός', amount: 270 },
+            { id: uid(), name: 'Φόρος 2025', amount: 725 },
+            { id: uid(), name: 'STEM', amount: 175 },
+            { id: uid(), name: 'D', amount: 800 },
+            { id: uid(), name: 'Ρούχα δουλειάς', amount: 350 }
+          ],
+          startingBalance: 5000,
+          bankProjection: thanosBank
+        },
+        paraskevi: {
+          incomes: [
+            { id: uid(), name: 'Δουλειά', annual: 14400 },
+            { id: uid(), name: 'Κατ\' οίκον', annual: 4200 }
+          ],
+          monthlyExpenses: [
+            { id: uid(), name: 'Νύχια', amount: 12 },
+            { id: uid(), name: 'Κινητό', amount: 15 },
+            { id: uid(), name: 'Ψυχολόγος', amount: 160 },
+            { id: uid(), name: 'Διασκέδαση', amount: 70 },
+            { id: uid(), name: 'Λοιπά', amount: 100 },
+            { id: uid(), name: 'Ίντερνετ/Σπίτι', amount: 150 },
+            { id: uid(), name: 'Διασκέδαση με Θάνο', amount: 100 }
+          ],
+          annualExpenses: [
+            { id: uid(), name: 'Λογιστής', amount: 360 },
+            { id: uid(), name: 'Κρατήσεις', amount: 1920 },
+            { id: uid(), name: 'Ψώνια', amount: 600 },
+            { id: uid(), name: 'Διακοπές', amount: 2500 },
+            { id: uid(), name: 'Εξετάσεις και Γιατροί', amount: 200 },
+            { id: uid(), name: 'Βαφτιστήρια', amount: 250 }
+          ],
+          extraExpenses: [
+            { id: uid(), name: 'Φόρος 2025', amount: 450 }
+          ],
+          startingBalance: 2000,
+          bankProjection: paraskeviBank
+        },
+        home: {
+          upcoming: [
+            { id: uid(), name: 'Εξωτερική ντουλάπα', cost: 130, done: false },
+            { id: uid(), name: 'Καθρέφτης', cost: 100, done: false },
+            { id: uid(), name: 'Ρολόι', cost: 40, done: false },
+            { id: uid(), name: 'Πόστερ', cost: 50, done: false }
+          ],
+          projects: [
+            { id: uid(), name: 'Αλλαγή νεροχύτη', priority: 1, status: 'Προγραμματισμένο', minCost: 250, maxCost: 300 },
+            { id: uid(), name: 'Αλλαγή πορτών δωματίων', priority: 2, status: 'Προγραμματισμένο', minCost: 1500, maxCost: 2000 },
+            { id: uid(), name: 'Αλλαγή ντουλαπών', priority: 3, status: 'Προγραμματισμένο', minCost: 2000, maxCost: 2500 },
+            { id: uid(), name: 'Συναγερμός', priority: 4, status: 'Προγραμματισμένο', minCost: 500, maxCost: 800 },
+            { id: uid(), name: 'Ανακαίνιση μπάνιου', priority: 5, status: 'Προγραμματισμένο', minCost: 4000, maxCost: 6000 },
+            { id: uid(), name: 'Ενεργειακό τζάκι', priority: 6, status: 'Προγραμματισμένο', minCost: 3000, maxCost: 4000 }
+          ]
+        }
+      };
+    }
+
+    // =========================================================================
+    // STATE MANAGEMENT & PERSISTENCE
+    // =========================================================================
+    let state = loadState();
+    let chartInstances = {};
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.thanos && parsed.paraskevi && parsed.sharedMonths && parsed.home) {
+            return parsed;
+          }
+        }
+      } catch (e) {
+        console.error('Error loading state:', e);
+      }
+      return createInitialState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Error saving state:', e);
+      }
+    }
+
+    // =========================================================================
+    // FORMATTING & CALCULATIONS
+    // =========================================================================
+    const euroFmt = new Intl.NumberFormat('el-GR', {
+      style: 'currency',
+      currency: 'EUR',
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+
+    function fmtEuro(val) {
+      const num = Number(val) || 0;
+      return euroFmt.format(num);
+    }
+
+    function fmtNum(val) {
+      return (Number(val) || 0).toLocaleString('el-GR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    }
+
+    function calcPersonMetrics(personData) {
+      const annualIncome = personData.incomes.reduce((s, x) => s + (Number(x.annual) || 0), 0);
+      const monthlyIncome = annualIncome / 12;
+
+      const monthlyFixed = personData.monthlyExpenses.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+      const annualExpTotal = personData.annualExpenses.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+      const extraExpTotal = personData.extraExpenses.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+
+      const monthlyExpenses = monthlyFixed + (annualExpTotal / 12) + (extraExpTotal / 12);
+      const monthlySavings = monthlyIncome - monthlyExpenses;
+      const annualSavings = monthlySavings * 12;
+
+      return {
+        annualIncome,
+        monthlyIncome,
+        monthlyFixed,
+        annualExpTotal,
+        extraExpTotal,
+        monthlyExpenses,
+        monthlySavings,
+        annualSavings
+      };
+    }
+
+    function calcSharedMonth(monthIdx) {
+      const m = state.sharedMonths[monthIdx];
+      const total = m.expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const paidThanos = m.expenses.filter(e => e.payer === 'Θάνος').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const paidParaskevi = m.expenses.filter(e => e.payer === 'Παρασκευή').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+
+      const ratioT = (Number(m.ratioThanos) || 0) / 100;
+      const ratioP = 1 - ratioT;
+      const resT = Number(m.reserveThanos) || 0;
+      const resP = Number(m.reserveParaskevi) || 0;
+
+      // Exact Excel settlement formula
+      const owedByThanos = Math.max(0, (ratioT * total) - paidThanos - resT + resP);
+      const owedByParaskevi = Math.max(0, (ratioP * total) - paidParaskevi - resP + resT);
+
+      return {
+        total,
+        paidThanos,
+        paidParaskevi,
+        ratioT,
+        ratioP,
+        resT,
+        resP,
+        owedByThanos,
+        owedByParaskevi
+      };
+    }
+
+    function calcSharedAnnualSummary() {
+      const byCategory = {};
+      SHARED_CATEGORIES.forEach(c => {
+        byCategory[c] = { months: Array(12).fill(0), total: 0 };
+      });
+      let activeMonthsCount = 0;
+      let grandTotal = 0;
+
+      for (let i = 0; i < 12; i++) {
+        const exps = state.sharedMonths[i].expenses;
+        if (exps.length > 0) activeMonthsCount++;
+        exps.forEach(e => {
+          const cat = SHARED_CATEGORIES.includes(e.category) ? e.category : 'Λοιπά';
+          const amt = Number(e.amount) || 0;
+          byCategory[cat].months[i] += amt;
+          byCategory[cat].total += amt;
+          grandTotal += amt;
+        });
+      }
+
+      const avgMonthlyShared = activeMonthsCount > 0 ? grandTotal / activeMonthsCount : 0;
+      return { byCategory, activeMonthsCount, grandTotal, avgMonthlyShared };
+    }
+
+    function calcBankProjection(personKey) {
+      const p = state[personKey];
+      const metrics = calcPersonMetrics(p);
+      let balance = Number(p.startingBalance) || 0;
+
+      return p.bankProjection.map((row, idx) => {
+        const inc = Number(row.income) || 0;
+        const exp = (row.expenses !== null && row.expenses !== '' && !isNaN(Number(row.expenses)))
+          ? Number(row.expenses)
+          : metrics.monthlyExpenses;
+        balance = balance + inc - exp;
+        return {
+          monthIndex: idx,
+          monthName: MONTHS[idx],
+          income: inc,
+          expenses: exp,
+          isCustomExpense: row.expenses !== null && row.expenses !== '',
+          notes: row.notes || '',
+          balance
+        };
+      });
+    }
+
+    // =========================================================================
+    // UI HELPERS (TOAST, MODAL, THEME)
+    // =========================================================================
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        info: 'bg-cyan-600 text-white border-cyan-500',
+        error: 'bg-rose-600 text-white border-rose-500'
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-xl border text-xs font-semibold flex items-center gap-2 transition-all duration-300 translate-y-2 opacity-0 ${colors[type] || colors.success}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    let confirmCallback = null;
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      confirmCallback = onConfirm;
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      confirmCallback = null;
+    }
+
+    document.getElementById('confirmOkBtn').addEventListener('click', () => {
+      if (typeof confirmCallback === 'function') confirmCallback();
+      closeConfirmModal();
+    });
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      html.classList.toggle('dark');
+      localStorage.setItem('theme_pref', html.classList.contains('dark') ? 'dark' : 'light');
+      if (state.activeTab === 'dashboard') {
+        renderDashboardCharts();
+      }
+    }
+
+    (function initTheme() {
+      const pref = localStorage.getItem('theme_pref');
+      if (pref === 'light') document.documentElement.classList.remove('dark');
+      else document.documentElement.classList.add('dark');
+    })();
+
+    // =========================================================================
+    // EXPORT / IMPORT / RESET
+    // =========================================================================
+    function exportToExcel() {
+      try {
+        const wb = XLSX.utils.book_new();
+
+        // 1. Ατομικά Θάνου
+        const tMetrics = calcPersonMetrics(state.thanos);
+        const tRows = [
+          ['ΑΤΟΜΙΚΑ ΘΑΝΟΥ 2026', '', ''],
+          ['Έσοδα/Μήνα', tMetrics.monthlyIncome.toFixed(2), '€'],
+          ['Έξοδα/Μήνα', tMetrics.monthlyExpenses.toFixed(2), '€'],
+          ['Αποταμίευση/Μήνα', tMetrics.monthlySavings.toFixed(2), '€'],
+          ['Ετήσια Αποταμίευση', tMetrics.annualSavings.toFixed(2), '€'],
+          [],
+          ['ΕΣΟΔΑ', 'Ετήσιο (€)', 'Μηνιαίο (€)'],
+          ...state.thanos.incomes.map(i => [i.name, i.annual, +(i.annual / 12).toFixed(2)]),
+          [],
+          ['ΜΗΝΙΑΙΑ ΕΞΟΔΑ', 'Μηνιαίο (€)', ''],
+          ...state.thanos.monthlyExpenses.map(e => [e.name, e.amount, '']),
+          [],
+          ['ΕΤΗΣΙΑ ΕΞΟΔΑ', 'Ετήσιο (€)', 'Μηνιαίο (/12)'],
+          ...state.thanos.annualExpenses.map(e => [e.name, e.amount, +(e.amount / 12).toFixed(2)]),
+          [],
+          ['ΕΚΤΑΚΤΑ ΕΞΟΔΑ', 'Ποσό (€)', 'Μηνιαίο (/12)'],
+          ...state.thanos.extraExpenses.map(e => [e.name, e.amount, +(e.amount / 12).toFixed(2)]),
+          [],
+          ['ΜΗΝΙΑΙΑ ΠΡΟΒΟΛΗ ΤΡΑΠΕΖΑΣ 2026 (Αρχικό: ' + state.thanos.startingBalance + '€)', 'Έσοδα (€)', 'Έξοδα (€)', 'Υπόλοιπο (€)', 'Σημειώσεις'],
+          ...calcBankProjection('thanos').map(r => [r.monthName, r.income, +r.expenses.toFixed(2), +r.balance.toFixed(2), r.notes])
+        ];
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(tRows), 'Ατομικά Θάνου');
+
+        // 2. Ατομικά Παρασκευής
+        const pMetrics = calcPersonMetrics(state.paraskevi);
+        const pRows = [
+          ['ΑΤΟΜΙΚΑ ΠΑΡΑΣΚΕΥΗΣ 2026', '', ''],
+          ['Έσοδα/Μήνα', pMetrics.monthlyIncome.toFixed(2), '€'],
+          ['Έξοδα/Μήνα', pMetrics.monthlyExpenses.toFixed(2), '€'],
+          ['Αποταμίευση/Μήνα', pMetrics.monthlySavings.toFixed(2), '€'],
+          ['Ετήσια Αποταμίευση', pMetrics.annualSavings.toFixed(2), '€'],
+          [],
+          ['ΕΣΟΔΑ', 'Ετήσιο (€)', 'Μηνιαίο (€)'],
+          ...state.paraskevi.incomes.map(i => [i.name, i.annual, +(i.annual / 12).toFixed(2)]),
+          [],
+          ['ΜΗΝΙΑΙΑ ΕΞΟΔΑ', 'Μηνιαίο (€)', ''],
+          ...state.paraskevi.monthlyExpenses.map(e => [e.name, e.amount, '']),
+          [],
+          ['ΕΤΗΣΙΑ ΕΞΟΔΑ', 'Ετήσιο (€)', 'Μηνιαίο (/12)'],
+          ...state.paraskevi.annualExpenses.map(e => [e.name, e.amount, +(e.amount / 12).toFixed(2)]),
+          [],
+          ['ΕΚΤΑΚΤΑ ΕΞΟΔΑ', 'Ποσό (€)', 'Μηνιαίο (/12)'],
+          ...state.paraskevi.extraExpenses.map(e => [e.name, e.amount, +(e.amount / 12).toFixed(2)]),
+          [],
+          ['ΜΗΝΙΑΙΑ ΠΡΟΒΟΛΗ ΤΡΑΠΕΖΑΣ 2026 (Αρχικό: ' + state.paraskevi.startingBalance + '€)', 'Έσοδα (€)', 'Έξοδα (€)', 'Υπόλοιπο (€)', 'Σημειώσεις'],
+          ...calcBankProjection('paraskevi').map(r => [r.monthName, r.income, +r.expenses.toFixed(2), +r.balance.toFixed(2), r.notes])
+        ];
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(pRows), 'Ατομικά Παρασκευής');
+
+        // 3. Κοινά Έξοδα
+        const sRows = [['Μήνας', 'Περιγραφή', 'Κατηγορία', 'Ποσό (€)', 'Ποιος Πλήρωσε']];
+        for (let i = 0; i < 12; i++) {
+          state.sharedMonths[i].expenses.forEach(e => {
+            sRows.push([MONTHS[i] + ' 2026', e.desc, e.category, e.amount, e.payer]);
+          });
+        }
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sRows), 'Κοινά Έξοδα');
+
+        // 4. Εργασίες Σπιτιού
+        const hRows = [
+          ['ΠΡΟΣΕΧΗ ΕΞΟΔΑ (ΜΙΚΡΟΕΞΟΔΑ)', 'Κόστος (€)', 'Κατάσταση'],
+          ...state.home.upcoming.map(u => [u.name, u.cost, u.done ? 'Ολοκληρώθηκε' : 'Εκκρεμεί']),
+          [],
+          ['ΕΡΓΑΣΙΕΣ ΣΠΙΤΙΟΥ', 'Προτεραιότητα', 'Κατάσταση', 'Ελάχιστο (€)', 'Μέγιστο (€)'],
+          ...state.home.projects.map(p => [p.name, p.priority, p.status, p.minCost, p.maxCost])
+        ];
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(hRows), 'Εργασίες Σπιτιού');
+
+        XLSX.writeFile(wb, 'Οικονομική_Διαχείριση_Θάνος_Παρασκευή_2026.xlsx');
+        showToast('Η εξαγωγή Excel (.xlsx) ολοκληρώθηκε!');
+      } catch (err) {
+        console.error(err);
+        showToast('Σφάλμα κατά την εξαγωγή Excel.', 'error');
+      }
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `backup_oikonomika_2026_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Το αρχείο Backup JSON κατέβηκε!');
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed.thanos || !parsed.paraskevi || !parsed.sharedMonths || !parsed.home) {
+            throw new Error('Μη έγκυρη δομή αρχείου.');
+          }
+          state = parsed;
+          saveState();
+          renderApp();
+          showToast('Η επαναφορά από JSON ολοκληρώθηκε!');
+        } catch (err) {
+          showToast('Μη έγκυρο αρχείο JSON.', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function requestResetData() {
+      openConfirmModal(
+        'Επαναφορά Αρχικών Δεδομένων',
+        'Θέλετε σίγουρα να επαναφέρετε όλα τα δεδομένα στις αρχικές τιμές του Excel 2026; Όλες οι τρέχουσες αλλαγές θα χαθούν.',
+        () => {
+          state = createInitialState();
+          saveState();
+          renderApp();
+          showToast('Έγινε επαναφορά στα αρχικά δεδομένα.', 'info');
+        }
+      );
+    }
+
+    // =========================================================================
+    // NAVIGATION & MAIN RENDER
+    // =========================================================================
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      saveState();
+      renderApp();
+    }
+
+    function renderNav() {
+      const nav = document.getElementById('mainNav');
+      nav.innerHTML = TABS.map(t => {
+        const active = state.activeTab === t.id;
+        return `
+          <button onclick="switchTab('${t.id}')" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer ${
+            active
+              ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 shadow-sm'
+              : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-slate-200 border border-transparent'
+          }">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="${t.icon}"/></svg>
+            <span>${t.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function destroyCharts() {
+      Object.values(chartInstances).forEach(ch => {
+        if (ch && typeof ch.destroy === 'function') ch.destroy();
+      });
+      chartInstances = {};
+    }
+
+    function renderApp() {
+      renderNav();
+      destroyCharts();
+      const container = document.getElementById('appContent');
+
+      if (state.activeTab === 'dashboard') {
+        container.innerHTML = buildDashboardHTML();
+        renderDashboardCharts();
+      } else if (state.activeTab === 'shared') {
+        container.innerHTML = buildSharedHTML();
+      } else if (state.activeTab === 'thanos') {
+        container.innerHTML = buildPersonHTML('thanos', 'Θάνος');
+      } else if (state.activeTab === 'paraskevi') {
+        container.innerHTML = buildPersonHTML('paraskevi', 'Παρασκευή');
+      } else if (state.activeTab === 'home') {
+        container.innerHTML = buildHomeHTML();
+      }
+    }
+
+    // =========================================================================
+    // TAB 1: ΕΠΙΣΚΟΠΗΣΗ (DASHBOARD)
+    // =========================================================================
+    function buildDashboardHTML() {
+      const tM = calcPersonMetrics(state.thanos);
+      const pM = calcPersonMetrics(state.paraskevi);
+      const sharedAnn = calcSharedAnnualSummary();
+      const currShared = calcSharedMonth(state.selectedSharedMonth);
+
+      const totalCoupleIncome = tM.monthlyIncome + pM.monthlyIncome;
+      const totalCoupleExpenses = tM.monthlyExpenses + pM.monthlyExpenses + sharedAnn.avgMonthlyShared;
+      const totalMonthlySavings = tM.monthlySavings + pM.monthlySavings;
+      const totalAnnualSavings = tM.annualSavings + pM.annualSavings;
+
+      let settlementText = 'Ισοσκελισμένα (0,00 €)';
+      let settlementSub = `${MONTHS[state.selectedSharedMonth]} 2026`;
+      let settlementColor = 'text-emerald-500';
+      if (currShared.owedByThanos > 0.01) {
+        settlementText = `Θάνος → Παρασκευή: ${fmtEuro(currShared.owedByThanos)}`;
+        settlementColor = 'text-amber-500';
+      } else if (currShared.owedByParaskevi > 0.01) {
+        settlementText = `Παρασκευή → Θάνος: ${fmtEuro(currShared.owedByParaskevi)}`;
+        settlementColor = 'text-cyan-500';
+      }
+
+      return `
+        <!-- Top KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Μηνιαία Έσοδα Ζευγαριού</span>
+              <span class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-500 flex items-center justify-center font-bold text-sm">↑</span>
+            </div>
+            <div class="text-2xl font-extrabold mt-2 text-slate-900 dark:text-white">${fmtEuro(totalCoupleIncome)}</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 flex justify-between">
+              <span>Θάνος: ${fmtEuro(tM.monthlyIncome)}</span>
+              <span>Παρ.: ${fmtEuro(pM.monthlyIncome)}</span>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Μηνιαία Έξοδα (Ατομ. + Μ.Ο. Κοιν.)</span>
+              <span class="w-8 h-8 rounded-lg bg-rose-500/15 text-rose-500 flex items-center justify-center font-bold text-sm">↓</span>
+            </div>
+            <div class="text-2xl font-extrabold mt-2 text-slate-900 dark:text-white">${fmtEuro(totalCoupleExpenses)}</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 flex justify-between">
+              <span>Ατομικά: ${fmtEuro(tM.monthlyExpenses + pM.monthlyExpenses)}</span>
+              <span>Κοινά Μ.Ο.: ${fmtEuro(sharedAnn.avgMonthlyShared)}</span>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Αποταμίευση (Μήνας / Έτος)</span>
+              <span class="w-8 h-8 rounded-lg bg-cyan-500/15 text-cyan-500 flex items-center justify-center font-bold text-sm">★</span>
+            </div>
+            <div class="text-2xl font-extrabold mt-2 text-emerald-600 dark:text-emerald-400">${fmtEuro(totalMonthlySavings)}</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 flex justify-between">
+              <span>Ετήσια: <strong class="text-slate-700 dark:text-slate-200">${fmtEuro(totalAnnualSavings)}</strong></span>
+              <span>Θ: ${fmtEuro(tM.monthlySavings)} | Π: ${fmtEuro(pM.monthlySavings)}</span>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm cursor-pointer hover:border-emerald-500/40 transition" onclick="switchTab('shared')">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Εκκαθάριση Κοινών</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${settlementSub}</span>
+            </div>
+            <div class="text-lg sm:text-xl font-extrabold mt-2 ${settlementColor}">${settlementText}</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
+              Σύνολο μήνα: ${fmtEuro(currShared.total)} • Κλικ για ανάλυση →
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Line/Bar Combo: Thanos Bank Projection -->
+          <div class="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h2 class="text-base font-bold text-slate-900 dark:text-white">Μηνιαία Προβολή Τράπεζας Θάνου 2026</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Έσοδα vs Έξοδα (μπάρες) &amp; Υπόλοιπο Τράπεζας (γραμμή)</p>
+              </div>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-500">Αρχικό: ${fmtEuro(state.thanos.startingBalance)}</span>
+            </div>
+            <div class="h-72 w-full">
+              <canvas id="chartThanosBank"></canvas>
+            </div>
+          </div>
+
+          <!-- Doughnut: Shared Expenses by Category -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+            <div class="mb-4">
+              <h2 class="text-base font-bold text-slate-900 dark:text-white">Κατανομή Κοινών Εξόδων 2026</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Σύνολο καταχωρημένων: ${fmtEuro(sharedAnn.grandTotal)}</p>
+            </div>
+            <div class="h-72 w-full flex items-center justify-center">
+              <canvas id="chartSharedCat"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Grouped Bar: Thanos vs Paraskevi -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+          <div class="mb-4">
+            <h2 class="text-base font-bold text-slate-900 dark:text-white">Σύγκριση Μηνιαίων Εσόδων, Εξόδων &amp; Αποταμίευσης</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Θάνος vs Παρασκευή (Μηνιαίος Μέσος Όρος 2026)</p>
+          </div>
+          <div class="h-64 w-full">
+            <canvas id="chartComparison"></canvas>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDashboardCharts() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const gridColor = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(15, 23, 42, 0.08)';
+      const textColor = isDark ? '#94a3b8' : '#475569';
+
+      // 1. Thanos Bank Projection Combo Chart
+      const bankRows = calcBankProjection('thanos');
+      const ctx1 = document.getElementById('chartThanosBank');
+      if (ctx1) {
+        chartInstances.bank = new Chart(ctx1, {
+          type: 'bar',
+          data: {
+            labels: bankRows.map(r => r.monthName.slice(0, 3)),
+            datasets: [
+              {
+                type: 'line',
+                label: 'Υπόλοιπο Τράπεζας (€)',
+                data: bankRows.map(r => +r.balance.toFixed(2)),
+                borderColor: '#06b6d4',
+                backgroundColor: 'rgba(6, 182, 212, 0.15)',
+                borderWidth: 2.5,
+                tension: 0.35,
+                fill: true,
+                yAxisID: 'y1'
+              },
+              {
+                type: 'bar',
+                label: 'Έσοδα (€)',
+                data: bankRows.map(r => +r.income.toFixed(2)),
+                backgroundColor: 'rgba(16, 185, 129, 0.75)',
+                borderRadius: 6,
+                yAxisID: 'y'
+              },
+              {
+                type: 'bar',
+                label: 'Έξοδα (€)',
+                data: bankRows.map(r => +r.expenses.toFixed(2)),
+                backgroundColor: 'rgba(244, 63, 94, 0.7)',
+                borderRadius: 6,
+                yAxisID: 'y'
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: { legend: { labels: { color: textColor, font: { size: 11 } } } },
+            scales: {
+              x: { ticks: { color: textColor }, grid: { display: false } },
+              y: { position: 'left', ticks: { color: textColor }, grid: { color: gridColor } },
+              y1: { position: 'right', ticks: { color: '#06b6d4' }, grid: { display: false } }
+            }
+          }
+        });
+      }
+
+      // 2. Doughnut: Shared Categories
+      const sharedAnn = calcSharedAnnualSummary();
+      const catEntries = Object.entries(sharedAnn.byCategory)
+        .filter(([_, v]) => v.total > 0)
+        .sort((a, b) => b[1].total - a[1].total);
+      const palette = ['#10b981', '#06b6d4', '#f59e0b', '#f43f5e', '#8b5cf6', '#ec4899', '#14b8a6', '#3b82f6', '#eab308', '#6366f1', '#84cc16', '#f97316'];
+      const ctx2 = document.getElementById('chartSharedCat');
+      if (ctx2) {
+        chartInstances.shared = new Chart(ctx2, {
+          type: 'doughnut',
+          data: {
+            labels: catEntries.map(e => e[0]),
+            datasets: [{
+              data: catEntries.map(e => +e[1].total.toFixed(2)),
+              backgroundColor: palette.slice(0, catEntries.length),
+              borderWidth: 0,
+              hoverOffset: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '62%',
+            plugins: {
+              legend: { position: 'bottom', labels: { color: textColor, boxWidth: 10, font: { size: 11 } } }
+            }
+          }
+        });
+      }
+
+      // 3. Grouped Bar: Thanos vs Paraskevi
+      const tM = calcPersonMetrics(state.thanos);
+      const pM = calcPersonMetrics(state.paraskevi);
+      const ctx3 = document.getElementById('chartComparison');
+      if (ctx3) {
+        chartInstances.comp = new Chart(ctx3, {
+          type: 'bar',
+          data: {
+            labels: ['Μηνιαία Έσοδα', 'Μηνιαία Έξοδα', 'Μηνιαία Αποταμίευση'],
+            datasets: [
+              {
+                label: 'Θάνος (€)',
+                data: [+tM.monthlyIncome.toFixed(2), +tM.monthlyExpenses.toFixed(2), +tM.monthlySavings.toFixed(2)],
+                backgroundColor: 'rgba(16, 185, 129, 0.85)',
+                borderRadius: 8
+              },
+              {
+                label: 'Παρασκευή (€)',
+                data: [+pM.monthlyIncome.toFixed(2), +pM.monthlyExpenses.toFixed(2), +pM.monthlySavings.toFixed(2)],
+                backgroundColor: 'rgba(6, 182, 212, 0.85)',
+                borderRadius: 8
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: textColor } } },
+            scales: {
+              x: { ticks: { color: textColor }, grid: { display: false } },
+              y: { ticks: { color: textColor }, grid: { color: gridColor } }
+            }
+          }
+        });
+      }
+    }
+
+    // =========================================================================
+    // TAB 2: ΚΟΙΝΑ ΕΞΟΔΑ & ΕΚΚΑΘΑΡΙΣΗ
+    // =========================================================================
+    function buildSharedHTML() {
+      const mIdx = state.selectedSharedMonth;
+      const mData = state.sharedMonths[mIdx];
+      const calc = calcSharedMonth(mIdx);
+      const ann = calcSharedAnnualSummary();
+
+      // Filtered expenses
+      const q = (state.sharedSearch || '').toLowerCase();
+      const filtered = mData.expenses.filter(e => {
+        if (state.sharedFilterPayer !== 'ALL' && e.payer !== state.sharedFilterPayer) return false;
+        if (state.sharedFilterCategory !== 'ALL' && e.category !== state.sharedFilterCategory) return false;
+        if (q && !e.desc.toLowerCase().includes(q) && !e.category.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      let settlementBadge = `<div class="text-lg font-extrabold text-emerald-500">Ισοσκελισμένα (0,00 €)</div>`;
+      if (calc.owedByThanos > 0.01) {
+        settlementBadge = `<div class="text-lg sm:text-xl font-extrabold text-amber-500">Ο Θάνος οφείλει στην Παρασκευή: ${fmtEuro(calc.owedByThanos)}</div>`;
+      } else if (calc.owedByParaskevi > 0.01) {
+        settlementBadge = `<div class="text-lg sm:text-xl font-extrabold text-cyan-500">Η Παρασκευή οφείλει στον Θάνο: ${fmtEuro(calc.owedByParaskevi)}</div>`;
+      }
+
+      return `
+        <!-- Month Selector & Split Ratio Controls -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <label class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Μήνας 2026:</label>
+              <select onchange="selectSharedMonth(this.value)" class="px-3.5 py-2 rounded-xl text-sm font-bold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                ${MONTHS.map((name, idx) => `<option value="${idx}" ${idx === mIdx ? 'selected' : ''}>${name} 2026 (${state.sharedMonths[idx].expenses.length} εγγραφές)</option>`).join('')}
+              </select>
+            </div>
+
+            <!-- Split Ratio Slider & Presets -->
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Αναλογία:</span>
+              <span class="text-xs font-bold text-emerald-500">Θάνος ${mData.ratioThanos}%</span>
+              <input type="range" min="0" max="100" step="5" value="${mData.ratioThanos}" oninput="updateSharedRatio(this.value)" class="w-28 accent-emerald-500 cursor-pointer" />
+              <span class="text-xs font-bold text-cyan-500">Παρ. ${100 - mData.ratioThanos}%</span>
+              <div class="flex gap-1">
+                <button onclick="updateSharedRatio(75)" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 cursor-pointer">75/25</button>
+                <button onclick="updateSharedRatio(50)" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 cursor-pointer">50/50</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Settlement KPI Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-2">
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/50">
+              <div class="text-[11px] font-semibold uppercase text-slate-500 dark:text-slate-400">Σύνολο Μήνα</div>
+              <div class="text-xl font-extrabold mt-1">${fmtEuro(calc.total)}</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/50">
+              <div class="text-[11px] font-semibold uppercase text-emerald-600 dark:text-emerald-400">Έδωσε ο Θάνος</div>
+              <div class="text-xl font-extrabold mt-1">${fmtEuro(calc.paidThanos)}</div>
+              <div class="text-[11px] text-slate-500">Μερίδιο (${mData.ratioThanos}%): ${fmtEuro(calc.total * calc.ratioT)}</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/50">
+              <div class="text-[11px] font-semibold uppercase text-cyan-600 dark:text-cyan-400">Έδωσε η Παρασκευή</div>
+              <div class="text-xl font-extrabold mt-1">${fmtEuro(calc.paidParaskevi)}</div>
+              <div class="text-[11px] text-slate-500">Μερίδιο (${100 - mData.ratioThanos}%): ${fmtEuro(calc.total * calc.ratioP)}</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/50">
+              <label class="text-[11px] font-semibold uppercase text-slate-500 dark:text-slate-400 block">Αποθεματικό Θάνου (€)</label>
+              <input type="number" step="0.01" value="${mData.reserveThanos}" onchange="updateSharedReserve('reserveThanos', this.value)" class="mt-1 w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/50">
+              <label class="text-[11px] font-semibold uppercase text-slate-500 dark:text-slate-400 block">Αποθεματικό Παρ. (€)</label>
+              <input type="number" step="0.01" value="${mData.reserveParaskevi}" onchange="updateSharedReserve('reserveParaskevi', this.value)" class="mt-1 w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+            </div>
+          </div>
+
+          <!-- Highlighted Settlement Box -->
+          <div class="p-4 rounded-xl bg-gradient-to-r from-emerald-500/10 via-cyan-500/10 to-amber-500/10 border border-emerald-500/25 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Αποτέλεσμα Εκκαθάρισης — ${MONTHS[mIdx]} 2026</div>
+              ${settlementBadge}
+            </div>
+            ${mIdx < 11 ? `
+              <button onclick="carryOverSettlement()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-200 text-white dark:text-slate-900 shadow-sm transition cursor-pointer">
+                Μεταφορά Οφειλής στον Επόμενο Μήνα (${MONTHS[mIdx + 1]}) →
+              </button>
+            ` : ''}
+          </div>
+        </div>
+
+        <!-- Quick Add Expense Form -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+          <h3 class="text-sm font-bold mb-3 text-slate-900 dark:text-white">Προσθήκη Νέου Κοινού Εξόδου (${MONTHS[mIdx]} 2026)</h3>
+          <form onsubmit="addSharedExpense(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <input type="text" id="newExpDesc" required placeholder="Περιγραφή (π.χ. Σούπερ)" class="px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <input type="number" id="newExpAmount" step="0.01" min="0.01" required placeholder="Ποσό (€)" class="px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <select id="newExpCat" class="px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              ${SHARED_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('')}
+            </select>
+            <select id="newExpPayer" class="px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="Θάνος">Θάνος</option>
+              <option value="Παρασκευή">Παρασκευή</option>
+            </select>
+            <button type="submit" class="px-4 py-2 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition cursor-pointer">
+              + Προσθήκη
+            </button>
+          </form>
+        </div>
+
+        <!-- Expense List with Search & Filters -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Αναλυτική Λίστα Εξόδων (${filtered.length})</h3>
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="text" value="${state.sharedSearch || ''}" oninput="updateSharedFilter('sharedSearch', this.value)" placeholder="Αναζήτηση..." class="px-3 py-1.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <select onchange="updateSharedFilter('sharedFilterPayer', this.value)" class="px-3 py-1.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                <option value="ALL" ${state.sharedFilterPayer === 'ALL' ? 'selected' : ''}>Όλοι οι Πληρωτές</option>
+                <option value="Θάνος" ${state.sharedFilterPayer === 'Θάνος' ? 'selected' : ''}>Θάνος</option>
+                <option value="Παρασκευή" ${state.sharedFilterPayer === 'Παρασκευή' ? 'selected' : ''}>Παρασκευή</option>
+              </select>
+              <select onchange="updateSharedFilter('sharedFilterCategory', this.value)" class="px-3 py-1.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                <option value="ALL" ${state.sharedFilterCategory === 'ALL' ? 'selected' : ''}>Όλες οι Κατηγορίες</option>
+                ${SHARED_CATEGORIES.map(c => `<option value="${c}" ${state.sharedFilterCategory === c ? 'selected' : ''}>${c}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-800 text-xs uppercase text-slate-500 dark:text-slate-400">
+                  <th class="py-2.5 px-2">Περιγραφή</th>
+                  <th class="py-2.5 px-2">Κατηγορία</th>
+                  <th class="py-2.5 px-2">Ποιος Πλήρωσε</th>
+                  <th class="py-2.5 px-2 text-right">Ποσό (€)</th>
+                  <th class="py-2.5 px-2 text-center">Ενέργεια</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-800/70">
+                ${filtered.length === 0 ? `
+                  <tr><td colspan="5" class="py-8 text-center text-slate-400 text-xs">Δεν υπάρχουν καταχωρημένα έξοδα για τα επιλεγμένα κριτήρια.</td></tr>
+                ` : filtered.map(e => `
+                  <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+                    <td class="py-2 px-2">
+                      <input type="text" value="${e.desc}" onchange="editSharedExpense('${e.id}', 'desc', this.value)" class="w-full bg-transparent font-medium focus:bg-slate-100 dark:focus:bg-slate-800 px-2 py-1 rounded-lg focus:outline-none" />
+                    </td>
+                    <td class="py-2 px-2">
+                      <select onchange="editSharedExpense('${e.id}', 'category', this.value)" class="bg-slate-100 dark:bg-slate-800 text-xs font-medium px-2 py-1 rounded-lg border-none focus:outline-none">
+                        ${SHARED_CATEGORIES.map(c => `<option value="${c}" ${e.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+                      </select>
+                    </td>
+                    <td class="py-2 px-2">
+                      <select onchange="editSharedExpense('${e.id}', 'payer', this.value)" class="text-xs font-bold px-2.5 py-1 rounded-lg border-none focus:outline-none ${e.payer === 'Θάνος' ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-400'}">
+                        <option value="Θάνος" ${e.payer === 'Θάνος' ? 'selected' : ''}>Θάνος</option>
+                        <option value="Παρασκευή" ${e.payer === 'Παρασκευή' ? 'selected' : ''}>Παρασκευή</option>
+                      </select>
+                    </td>
+                    <td class="py-2 px-2 text-right">
+                      <input type="number" step="0.01" value="${e.amount}" onchange="editSharedExpense('${e.id}', 'amount', this.value)" class="w-24 text-right font-bold bg-transparent focus:bg-slate-100 dark:focus:bg-slate-800 px-2 py-1 rounded-lg focus:outline-none" />
+                    </td>
+                    <td class="py-2 px-2 text-center">
+                      <button onclick="deleteSharedExpense('${e.id}')" class="text-rose-500 hover:text-rose-400 p-1.5 rounded-lg hover:bg-rose-500/10 transition cursor-pointer" title="Διαγραφή">✕</button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Annual Category Summary Table -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Συνοπτικός Πίνακας Κοινών Εξόδων 2026 ανά Κατηγορία</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Μέσος Όρος υπολογισμένος στους ${ann.activeMonthsCount} ενεργούς μήνες • Σύνολο: ${fmtEuro(ann.grandTotal)}</p>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+                  <th class="py-2 px-2 sticky left-0 bg-white dark:bg-slate-900">Κατηγορία</th>
+                  ${MONTHS.map(m => `<th class="py-2 px-1.5 text-right">${m.slice(0, 3)}</th>`).join('')}
+                  <th class="py-2 px-2 text-right font-bold text-slate-900 dark:text-white">Σύνολο</th>
+                  <th class="py-2 px-2 text-right font-bold text-emerald-500">Μ.Ο./Μήνα</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-800/60">
+                ${SHARED_CATEGORIES.map(cat => {
+                  const row = ann.byCategory[cat];
+                  const avg = ann.activeMonthsCount > 0 ? row.total / ann.activeMonthsCount : 0;
+                  return `
+                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                      <td class="py-2 px-2 font-semibold sticky left-0 bg-white dark:bg-slate-900">${cat}</td>
+                      ${row.months.map(v => `<td class="py-2 px-1.5 text-right ${v > 0 ? 'text-slate-800 dark:text-slate-200' : 'text-slate-300 dark:text-slate-700'}">${v > 0 ? fmtNum(v) : '-'}</td>`).join('')}
+                      <td class="py-2 px-2 text-right font-bold">${fmtEuro(row.total)}</td>
+                      <td class="py-2 px-2 text-right font-bold text-emerald-600 dark:text-emerald-400">${fmtEuro(avg)}</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectSharedMonth(val) {
+      state.selectedSharedMonth = Number(val);
+      saveState();
+      renderApp();
+    }
+
+    function updateSharedRatio(val) {
+      state.sharedMonths[state.selectedSharedMonth].ratioThanos = Number(val);
+      saveState();
+      renderApp();
+    }
+
+    function updateSharedReserve(field, val) {
+      state.sharedMonths[state.selectedSharedMonth][field] = Number(val) || 0;
+      saveState();
+      renderApp();
+    }
+
+    function carryOverSettlement() {
+      const mIdx = state.selectedSharedMonth;
+      if (mIdx >= 11) return;
+      const calc = calcSharedMonth(mIdx);
+      const nextMonth = state.sharedMonths[mIdx + 1];
+      if (calc.owedByThanos > 0.01) {
+        // Thanos owes Paraskevi -> Paraskevi has positive reserve next month
+        nextMonth.reserveParaskevi = +calc.owedByThanos.toFixed(2);
+        nextMonth.reserveThanos = 0;
+        showToast(`Μεταφέρθηκε αποθεματικό Παρασκευής ${fmtEuro(calc.owedByThanos)} στον ${MONTHS[mIdx + 1]}.`);
+      } else if (calc.owedByParaskevi > 0.01) {
+        // Paraskevi owes Thanos -> Thanos has positive reserve next month
+        nextMonth.reserveThanos = +calc.owedByParaskevi.toFixed(2);
+        nextMonth.reserveParaskevi = 0;
+        showToast(`Μεταφέρθηκε αποθεματικό Θάνου ${fmtEuro(calc.owedByParaskevi)} στον ${MONTHS[mIdx + 1]}.`);
+      } else {
+        showToast('Δεν υπάρχει υπόλοιπο προς μεταφορά.', 'info');
+        return;
+      }
+      saveState();
+      state.selectedSharedMonth = mIdx + 1;
+      renderApp();
+    }
+
+    function addSharedExpense(e) {
+      e.preventDefault();
+      const desc = document.getElementById('newExpDesc').value.trim();
+      const amount = parseFloat(document.getElementById('newExpAmount').value);
+      const category = document.getElementById('newExpCat').value;
+      const payer = document.getElementById('newExpPayer').value;
+      if (!desc || isNaN(amount) || amount <= 0) return;
+
+      state.sharedMonths[state.selectedSharedMonth].expenses.unshift({
+        id: uid(), desc, amount, category, payer
+      });
+      saveState();
+      renderApp();
+      showToast('Το κοινό έξοδο προστέθηκε!');
+    }
+
+    function editSharedExpense(id, field, val) {
+      const list = state.sharedMonths[state.selectedSharedMonth].expenses;
+      const item = list.find(x => x.id === id);
+      if (!item) return;
+      item[field] = field === 'amount' ? (parseFloat(val) || 0) : val;
+      saveState();
+      renderApp();
+    }
+
+    function deleteSharedExpense(id) {
+      const m = state.sharedMonths[state.selectedSharedMonth];
+      m.expenses = m.expenses.filter(x => x.id !== id);
+      saveState();
+      renderApp();
+      showToast('Η εγγραφή διαγράφηκε.', 'info');
+    }
+
+    function updateSharedFilter(field, val) {
+      state[field] = val;
+      renderApp();
+    }
+
+    // =========================================================================
+    // TAB 3 & 4: ΑΤΟΜΙΚΑ ΘΑΝΟΥ & ΠΑΡΑΣΚΕΥΗΣ (2026)
+    // =========================================================================
+    function buildPersonHTML(personKey, displayName) {
+      const p = state[personKey];
+      const m = calcPersonMetrics(p);
+      const bankRows = calcBankProjection(personKey);
+
+      return `
+        <!-- KPI Summary Bar -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+            <div class="text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Έσοδα / Μήνα (${displayName})</div>
+            <div class="text-2xl font-extrabold mt-1 text-emerald-600 dark:text-emerald-400">${fmtEuro(m.monthlyIncome)}</div>
+            <div class="text-xs text-slate-500 mt-1">Ετήσια: ${fmtEuro(m.annualIncome)}</div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+            <div class="text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Έξοδα / Μήνα (Σύνολο)</div>
+            <div class="text-2xl font-extrabold mt-1 text-rose-500">${fmtEuro(m.monthlyExpenses)}</div>
+            <div class="text-xs text-slate-500 mt-1">Μην: ${fmtEuro(m.monthlyFixed)} + Ετ/12: ${fmtEuro(m.annualExpTotal/12)} + Εκτ/12: ${fmtEuro(m.extraExpTotal/12)}</div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+            <div class="text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Αποταμίευση / Μήνα</div>
+            <div class="text-2xl font-extrabold mt-1 ${m.monthlySavings >= 0 ? 'text-cyan-500' : 'text-rose-500'}">${fmtEuro(m.monthlySavings)}</div>
+            <div class="text-xs text-slate-500 mt-1">Ποσοστό: ${m.monthlyIncome > 0 ? ((m.monthlySavings / m.monthlyIncome) * 100).toFixed(1) : 0}%</div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+            <div class="text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Ετήσια Αποταμίευση</div>
+            <div class="text-2xl font-extrabold mt-1 text-slate-900 dark:text-white">${fmtEuro(m.annualSavings)}</div>
+            <div class="text-xs text-slate-500 mt-1">Τελικό Τράπεζας Δεκ.: ${fmtEuro(bankRows[11].balance)}</div>
+          </div>
+        </div>
+
+        <!-- 4 Interactive Editable Tables -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- 1. Έσοδα -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold text-emerald-600 dark:text-emerald-400">Έσοδα (Ετήσια / Μηνιαία)</h3>
+              <button onclick="addPersonItem('${personKey}', 'incomes')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/25 cursor-pointer">+ Προσθήκη</button>
+            </div>
+            <table class="w-full text-xs">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500">
+                  <th class="py-2 text-left">Πηγή</th>
+                  <th class="py-2 text-right">Ετήσιο (€)</th>
+                  <th class="py-2 text-right">Μηνιαίο (€)</th>
+                  <th class="py-2 w-8"></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-800/60">
+                ${p.incomes.map(item => `
+                  <tr>
+                    <td class="py-1.5"><input type="text" value="${item.name}" onchange="editPersonItem('${personKey}', 'incomes', '${item.id}', 'name', this.value)" class="w-full bg-transparent font-medium focus:bg-slate-100 dark:focus:bg-slate-800 px-1.5 py-1 rounded" /></td>
+                    <td class="py-1.5 text-right"><input type="number" step="10" value="${item.annual}" onchange="editPersonItem('${personKey}', 'incomes', '${item.id}', 'annual', this.value)" class="w-24 text-right font-bold bg-transparent focus:bg-slate-100 dark:focus:bg-slate-800 px-1.5 py-1 rounded" /></td>
+                    <td class="py-1.5 text-right text-slate-500">${fmtEuro(item.annual / 12)}</td>
+                    <td class="py-1.5 text-center"><button onclick="deletePersonItem('${personKey}', 'incomes', '${item.id}')" class="text-rose-500 hover:bg-rose-500/10 px-1.5 py-0.5 rounded cursor-pointer">✕</button></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+
+          <!-- 2. Μηνιαία Έξοδα -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold text-rose-500">Μηνιαία Έξοδα (Σύνολο: ${fmtEuro(m.monthlyFixed)})</h3>
+              <button onclick="addPersonItem('${personKey}', 'monthlyExpenses')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-500/15 text-rose-500 hover:bg-rose-500/25 cursor-pointer">+ Προσθήκη</button>
+            </div>
+            <table class="w-full text-xs">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500">
+                  <th class="py-2 text-left">Κατηγορία</th>
+                  <th class="py-2 text-right">Μηνιαίο (€)</th>
+                  <th class="py-2 text-right">%</th>
+                  <th class="py-2 w-8"></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-800/60">
+                ${p.monthlyExpenses.map(item => `
+                  <tr>
+                    <td class="py-1.5"><input type="text" value="${item.name}" onchange="editPersonItem('${personKey}', 'monthlyExpenses', '${item.id}', 'name', this.value)" class="w-full bg-transparent font-medium focus:bg-slate-100 dark:focus:bg-slate-800 px-1.5 py-1 rounded" /></td>
+                    <td class="py-1.5 text-right"><input type="number" step="1" value="${item.amount}" onchange="editPersonItem('${personKey}', 'monthlyExpenses', '${item.id}', 'amount', this.value)" class="w-24 text-right font-bold bg-transparent focus:bg-slate-100 dark:focus:bg-slate-800 px-1.5 py-1 rounded" /></td>
+                    <td class="py-1.5 text-right text-slate-500">${m.monthlyFixed > 0 ? ((item.amount / m.monthlyFixed) * 100).toFixed(1) : 0}%</td>
+                    <td class="py-1.5 text-center"><button onclick="deletePersonItem('${personKey}', 'monthlyExpenses', '${item.id}')" class="text-rose-500 hover:bg-rose-500/10 px-1.5 py-0.5 rounded cursor-pointer">✕</button></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+
+          <!-- 3. Ετήσια Έξοδα -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold text-amber-500">Ετήσια Έξοδα (Σύνολο: ${fmtEuro(m.annualExpTotal)})</h3>
+              <button onclick="addPersonItem('${personKey}', 'annualExpenses')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500/15 text-amber-500 hover:bg-amber-500/25 cursor-pointer">+ Προσθήκη</button>
+            </div>
+            <table class="w-full text-xs">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500">
+                  <th class="py-2 text-left">Κατηγορία</th>
+                  <th class="py-2 text-right">Ετήσιο (€)</th>
+                  <th class="py-2 text-right">Μηνιαίο (/12)</th>
+                  <th class="py-2 w-8"></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-800/60">
+                ${p.annualExpenses.map(item => `
+                  <tr>
+                    <td class="py-1.5"><input type="text" value="${item.name}" onchange="editPersonItem('${personKey}', 'annualExpenses', '${item.id}', 'name', this.value)" class="w-full bg-transparent font-medium focus:bg-slate-100 dark:focus:bg-slate-800 px-1.5 py-1 rounded" /></td>
+                    <td class="py-1.5 text-right"><input type="number" step="10" value="${item.amount}" onchange="editPersonItem('${personKey}', 'annualExpenses', '${item.id}', 'amount', this.value)" class="w-24 text-right font-bold bg-transparent focus:bg-slate-100 dark:focus:bg-slate-800 px-1.5 py-1 rounded" /></td>
+                    <td class="py-1.5 text-right text-slate-500">${fmtEuro(item.amount / 12)}</td>
+                    <td class="py-1.5 text-center"><button onclick="deletePersonItem('${personKey}', 'annualExpenses', '${item.id}')" class="text-rose-500 hover:bg-rose-500/10 px-1.5 py-0.5 rounded cursor-pointer">✕</button></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+
+          <!-- 4. Έκτακτα Έξοδα -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold text-cyan-500">Έκτακτα Έξοδα (Σύνολο: ${fmtEuro(m.extraExpTotal)})</h3>
+              <button onclick="addPersonItem('${personKey}', 'extraExpenses')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-cyan-500/15 text-cyan-500 hover:bg-cyan-500/25 cursor-pointer">+ Προσθήκη</button>
+            </div>
+            <table class="w-full text-xs">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500">
+                  <th class="py-2 text-left">Περιγραφή</th>
+                  <th class="py-2 text-right">Ποσό (€)</th>
+                  <th class="py-2 text-right">Μηνιαίο (/12)</th>
+                  <th class="py-2 w-8"></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-800/60">
+                ${p.extraExpenses.map(item => `
+                  <tr>
+                    <td class="py-1.5"><input type="text" value="${item.name}" onchange="editPersonItem('${personKey}', 'extraExpenses', '${item.id}', 'name', this.value)" class="w-full bg-transparent font-medium focus:bg-slate-100 dark:focus:bg-slate-800 px-1.5 py-1 rounded" /></td>
+                    <td class="py-1.5 text-right"><input type="number" step="10" value="${item.amount}" onchange="editPersonItem('${personKey}', 'extraExpenses', '${item.id}', 'amount', this.value)" class="w-24 text-right font-bold bg-transparent focus:bg-slate-100 dark:focus:bg-slate-800 px-1.5 py-1 rounded" /></td>
+                    <td class="py-1.5 text-right text-slate-500">${fmtEuro(item.amount / 12)}</td>
+                    <td class="py-1.5 text-center"><button onclick="deletePersonItem('${personKey}', 'extraExpenses', '${item.id}')" class="text-rose-500 hover:bg-rose-500/10 px-1.5 py-0.5 rounded cursor-pointer">✕</button></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 12-Month Bank Projection Table -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="text-base font-bold text-slate-900 dark:text-white">Μηνιαία Προβολή Τράπεζας 2026 — ${displayName}</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Τα έξοδα προεπιλέγονται αυτόματα στα ${fmtEuro(m.monthlyExpenses)}/μήνα (μπορείτε να τα τροποποιήσετε ανά μήνα)</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="text-xs font-semibold text-slate-500 dark:text-slate-400">Αρχικό Υπόλοιπο (€):</label>
+              <input type="number" step="100" value="${p.startingBalance}" onchange="updateStartingBalance('${personKey}', this.value)" class="w-28 px-3 py-1.5 rounded-xl text-sm font-bold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-right focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-800 text-xs uppercase text-slate-500 dark:text-slate-400">
+                  <th class="py-2.5 px-2">Μήνας</th>
+                  <th class="py-2.5 px-2 text-right">Έσοδα (€)</th>
+                  <th class="py-2.5 px-2 text-right">Έξοδα (€)</th>
+                  <th class="py-2.5 px-2 text-right">Υπόλοιπο Τράπεζας</th>
+                  <th class="py-2.5 px-2">Σημειώσεις</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-800/60">
+                ${bankRows.map(r => `
+                  <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                    <td class="py-2 px-2 font-semibold">${r.monthName}</td>
+                    <td class="py-2 px-2 text-right">
+                      <input type="number" step="10" value="${r.income}" onchange="editBankRow('${personKey}', ${r.monthIndex}, 'income', this.value)" class="w-24 text-right font-semibold text-emerald-600 dark:text-emerald-400 bg-transparent focus:bg-slate-100 dark:focus:bg-slate-800 px-2 py-1 rounded" />
+                    </td>
+                    <td class="py-2 px-2 text-right">
+                      <input type="number" step="10" value="${r.expenses.toFixed(2)}" onchange="editBankRow('${personKey}', ${r.monthIndex}, 'expenses', this.value)" class="w-24 text-right font-semibold ${r.isCustomExpense ? 'text-amber-500' : 'text-rose-500'} bg-transparent focus:bg-slate-100 dark:focus:bg-slate-800 px-2 py-1 rounded" />
+                    </td>
+                    <td class="py-2 px-2 text-right font-extrabold ${r.balance >= 0 ? 'text-cyan-600 dark:text-cyan-400' : 'text-rose-500'}">${fmtEuro(r.balance)}</td>
+                    <td class="py-2 px-2">
+                      <input type="text" value="${r.notes}" onchange="editBankRow('${personKey}', ${r.monthIndex}, 'notes', this.value)" class="w-full min-w-[140px] bg-transparent text-slate-600 dark:text-slate-300 focus:bg-slate-100 dark:focus:bg-slate-800 px-2 py-1 rounded" />
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function addPersonItem(personKey, listKey) {
+      const isIncome = listKey === 'incomes';
+      state[personKey][listKey].push(
+        isIncome ? { id: uid(), name: 'Νέο Έσοδο', annual: 0 } : { id: uid(), name: 'Νέο Έξοδο', amount: 0 }
+      );
+      saveState();
+      renderApp();
+    }
+
+    function editPersonItem(personKey, listKey, id, field, val) {
+      const item = state[personKey][listKey].find(x => x.id === id);
+      if (!item) return;
+      item[field] = (field === 'annual' || field === 'amount') ? (parseFloat(val) || 0) : val;
+      saveState();
+      renderApp();
+    }
+
+    function deletePersonItem(personKey, listKey, id) {
+      state[personKey][listKey] = state[personKey][listKey].filter(x => x.id !== id);
+      saveState();
+      renderApp();
+    }
+
+    function updateStartingBalance(personKey, val) {
+      state[personKey].startingBalance = parseFloat(val) || 0;
+      saveState();
+      renderApp();
+    }
+
+    function editBankRow(personKey, idx, field, val) {
+      const row = state[personKey].bankProjection[idx];
+      if (!row) return;
+      if (field === 'income') row.income = parseFloat(val) || 0;
+      else if (field === 'expenses') row.expenses = val === '' ? null : (parseFloat(val) || 0);
+      else row.notes = val;
+      saveState();
+      renderApp();
+    }
+
+    // =========================================================================
+    // TAB 5: ΕΡΓΑΣΙΕΣ ΣΠΙΤΙΟΥ & ΠΡΟΣΕΧΗ ΕΞΟΔΑ
+    // =========================================================================
+    function buildHomeHTML() {
+      const upcomingTotal = state.home.upcoming.reduce((s, u) => s + (Number(u.cost) || 0), 0);
+      const upcomingRemaining = state.home.upcoming.filter(u => !u.done).reduce((s, u) => s + (Number(u.cost) || 0), 0);
+
+      const projMin = state.home.projects.reduce((s, p) => s + (Number(p.minCost) || 0), 0);
+      const projMax = state.home.projects.reduce((s, p) => s + (Number(p.maxCost) || 0), 0);
+      const projRemMin = state.home.projects.filter(p => p.status !== 'Ολοκληρώθηκε').reduce((s, p) => s + (Number(p.minCost) || 0), 0);
+      const projRemMax = state.home.projects.filter(p => p.status !== 'Ολοκληρώθηκε').reduce((s, p) => s + (Number(p.maxCost) || 0), 0);
+
+      return `
+        <!-- Summary Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+            <div class="text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Σύνολο Μεγάλων Εργασιών (Min)</div>
+            <div class="text-2xl font-extrabold mt-1 text-emerald-600 dark:text-emerald-400">${fmtEuro(projMin)}</div>
+            <div class="text-xs text-slate-500 mt-1">Υπόλοιπο Min: ${fmtEuro(projRemMin)}</div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+            <div class="text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Σύνολο Μεγάλων Εργασιών (Max)</div>
+            <div class="text-2xl font-extrabold mt-1 text-amber-500">${fmtEuro(projMax)}</div>
+            <div class="text-xs text-slate-500 mt-1">Υπόλοιπο Max: ${fmtEuro(projRemMax)}</div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+            <div class="text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Προσεχή Μικροέξοδα</div>
+            <div class="text-2xl font-extrabold mt-1 text-cyan-500">${fmtEuro(upcomingRemaining)}</div>
+            <div class="text-xs text-slate-500 mt-1">Σύνολο λίστας: ${fmtEuro(upcomingTotal)}</div>
+          </div>
+        </div>
+
+        <!-- Προσεχή Έξοδα (Μικροέξοδα) -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Προσεχή Έξοδα (Μικροέξοδα)</h3>
+            <button onclick="addUpcomingItem()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-cyan-500/15 text-cyan-500 hover:bg-cyan-500/25 cursor-pointer">+ Προσθήκη</button>
+          </div>
+          <div class="divide-y divide-slate-100 dark:divide-slate-800/60">
+            ${state.home.upcoming.map(u => `
+              <div class="py-2.5 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 flex-1">
+                  <input type="checkbox" ${u.done ? 'checked' : ''} onchange="editUpcoming('${u.id}', 'done', this.checked)" class="w-4 h-4 accent-emerald-500 rounded cursor-pointer" />
+                  <input type="text" value="${u.name}" onchange="editUpcoming('${u.id}', 'name', this.value)" class="flex-1 bg-transparent text-sm font-medium ${u.done ? 'line-through text-slate-400' : ''} focus:bg-slate-100 dark:focus:bg-slate-800 px-2 py-1 rounded" />
+                </div>
+                <div class="flex items-center gap-2">
+                  <input type="number" step="5" value="${u.cost}" onchange="editUpcoming('${u.id}', 'cost', this.value)" class="w-24 text-right text-sm font-bold bg-transparent focus:bg-slate-100 dark:focus:bg-slate-800 px-2 py-1 rounded" />
+                  <span class="text-xs text-slate-400">€</span>
+                  <button onclick="deleteUpcoming('${u.id}')" class="text-rose-500 hover:bg-rose-500/10 p-1.5 rounded-lg cursor-pointer">✕</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Εργασίες Σπιτιού (Μεγάλες Εργασίες) -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Εργασίες Σπιτιού (Μεγάλες Εργασίες)</h3>
+            <button onclick="addHomeProject()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500/25 cursor-pointer">+ Νέα Εργασία</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-800 text-xs uppercase text-slate-500 dark:text-slate-400">
+                  <th class="py-2.5 px-2 w-16">Προτ.</th>
+                  <th class="py-2.5 px-2">Εργασία</th>
+                  <th class="py-2.5 px-2">Κατάσταση</th>
+                  <th class="py-2.5 px-2 text-right">Min (€)</th>
+                  <th class="py-2.5 px-2 text-right">Max (€)</th>
+                  <th class="py-2.5 px-2 w-10"></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-800/60">
+                ${state.home.projects.map(p => {
+                  const statusColor = p.status === 'Ολοκληρώθηκε'
+                    ? 'bg-emerald-500/15 text-emerald-500'
+                    : p.status === 'Σε εξέλιξη'
+                    ? 'bg-amber-500/15 text-amber-500'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+                  return `
+                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                      <td class="py-2 px-2">
+                        <input type="number" min="1" value="${p.priority}" onchange="editHomeProject('${p.id}', 'priority', this.value)" class="w-12 text-center font-bold bg-slate-100 dark:bg-slate-800 rounded-lg py-1 text-xs" />
+                      </td>
+                      <td class="py-2 px-2">
+                        <input type="text" value="${p.name}" onchange="editHomeProject('${p.id}', 'name', this.value)" class="w-full bg-transparent font-semibold ${p.status === 'Ολοκληρώθηκε' ? 'line-through text-slate-400' : ''} focus:bg-slate-100 dark:focus:bg-slate-800 px-2 py-1 rounded" />
+                      </td>
+                      <td class="py-2 px-2">
+                        <select onchange="editHomeProject('${p.id}', 'status', this.value)" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg border-none focus:outline-none ${statusColor}">
+                          <option value="Προγραμματισμένο" ${p.status === 'Προγραμματισμένο' ? 'selected' : ''}>Προγραμματισμένο</option>
+                          <option value="Σε εξέλιξη" ${p.status === 'Σε εξέλιξη' ? 'selected' : ''}>Σε εξέλιξη</option>
+                          <option value="Ολοκληρώθηκε" ${p.status === 'Ολοκληρώθηκε' ? 'selected' : ''}>Ολοκληρώθηκε</option>
+                        </select>
+                      </td>
+                      <td class="py-2 px-2 text-right">
+                        <input type="number" step="50" value="${p.minCost}" onchange="editHomeProject('${p.id}', 'minCost', this.value)" class="w-24 text-right font-bold bg-transparent focus:bg-slate-100 dark:focus:bg-slate-800 px-2 py-1 rounded" />
+                      </td>
+                      <td class="py-2 px-2 text-right">
+                        <input type="number" step="50" value="${p.maxCost}" onchange="editHomeProject('${p.id}', 'maxCost', this.value)" class="w-24 text-right font-bold bg-transparent focus:bg-slate-100 dark:focus:bg-slate-800 px-2 py-1 rounded" />
+                      </td>
+                      <td class="py-2 px-2 text-center">
+                        <button onclick="deleteHomeProject('${p.id}')" class="text-rose-500 hover:bg-rose-500/10 p-1.5 rounded-lg cursor-pointer">✕</button>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function addUpcomingItem() {
+      state.home.upcoming.push({ id: uid(), name: 'Νέο Μικροέξοδο', cost: 0, done: false });
+      saveState();
+      renderApp();
+    }
+
+    function editUpcoming(id, field, val) {
+      const item = state.home.upcoming.find(x => x.id === id);
+      if (!item) return;
+      item[field] = field === 'cost' ? (parseFloat(val) || 0) : val;
+      saveState();
+      renderApp();
+    }
+
+    function deleteUpcoming(id) {
+      state.home.upcoming = state.home.upcoming.filter(x => x.id !== id);
+      saveState();
+      renderApp();
+    }
+
+    function addHomeProject() {
+      const nextPrio = state.home.projects.length + 1;
+      state.home.projects.push({ id: uid(), name: 'Νέα Εργασία', priority: nextPrio, status: 'Προγραμματισμένο', minCost: 0, maxCost: 0 });
+      saveState();
+      renderApp();
+    }
+
+    function editHomeProject(id, field, val) {
+      const item = state.home.projects.find(x => x.id === id);
+      if (!item) return;
+      item[field] = (field === 'minCost' || field === 'maxCost' || field === 'priority') ? (parseFloat(val) || 0) : val;
+      saveState();
+      renderApp();
+    }
+
+    function deleteHomeProject(id) {
+      state.home.projects = state.home.projects.filter(x => x.id !== id);
+      saveState();
+      renderApp();
+    }
+
+    // Initial boot
+    renderApp();
+  </script>
+</body>
+</html>
