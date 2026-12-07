@@ -41,10 +41,10 @@
       }
     };
   </script>
-
-  <!-- Chart.js & SheetJS CDNs -->
+  <!-- Chart.js, SheetJS & Supabase CDNs -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
     body { font-family: 'Inter', system-ui, sans-serif; }
@@ -84,11 +84,12 @@
           <p class="text-xs text-slate-500 dark:text-slate-400">
             Κοινά &amp; Ατομικά Οικονομικά • Πολλαπλά Έτη • Αυτόματη Αποθήκευση
           </p>
-        </div>
-      </div>
-
-      <!-- Right-side Actions: ONLY Excel Export & Theme Toggle -->
+      <!-- Right-side Actions: Sync Badge, Excel Export & Theme Toggle -->
       <div class="flex items-center gap-2">
+        <span id="syncBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition">
+          ⏳ Σύνδεση...
+        </span>
+
         <button onclick="exportToExcel()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm shadow-emerald-600/20 transition cursor-pointer">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M4 8V6a2 2 0 012-2h6l2 2h4a2 2 0 012 2v2"/></svg>
           <span>Excel (.xlsx)</span>
@@ -154,10 +155,41 @@
 
   <script>
     // =========================================================================
-    // CONSTANTS & UTILITIES
+    // CONSTANTS, SUPABASE CONFIG & UTILITIES
     // =========================================================================
-    const STORAGE_KEY = 'spitaki_finance_v5';
+    const STORAGE_KEY = 'spitaki_finance_v6';
     const CUSTOM_CAT_VAL = '__CUSTOM__';
+
+    const SUPABASE_URL = 'https://frasffewhyffvcfwynfx.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_GcQ1mL51x12bcejqxLF_rA_jZvQ-DqK';
+    const CLIENT_ID = 'client_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
+
+    let supabaseClient = null;
+    let saveDebounceTimer = null;
+    let lastKnownUpdatedAt = 0;
+
+    try {
+      if (window.supabase && typeof window.supabase.createClient === 'function') {
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      }
+    } catch (e) {
+      console.warn('Supabase init error:', e);
+    }
+
+    function setSyncBadge(status) {
+      const el = document.getElementById('syncBadge');
+      if (!el) return;
+      if (status === 'synced') {
+        el.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 transition';
+        el.textContent = '☁️ Συγχρονισμένο';
+      } else if (status === 'saving') {
+        el.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-bold bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 border border-cyan-500/30 transition';
+        el.textContent = '⏳ Αποθήκευση...';
+      } else {
+        el.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 transition';
+        el.textContent = '⚠️ Τοπική αποθήκευση';
+      }
+    }
 
     const MONTHS = [
       'Ιανουάριος', 'Φεβρουάριος', 'Μάρτιος', 'Απρίλιος',
@@ -452,6 +484,155 @@
       } catch (e) {
         console.error('Save state error:', e);
       }
+      scheduleCloudSave();
+    }
+
+    function scheduleCloudSave() {
+      if (!supabaseClient) {
+        setSyncBadge('offline');
+        return;
+      }
+      setSyncBadge('saving');
+      if (saveDebounceTimer) clearTimeout(saveDebounceTimer);
+      saveDebounceTimer = setTimeout(async () => {
+        try {
+          const nowTs = Date.now();
+          lastKnownUpdatedAt = nowTs;
+          const payload = {
+            ...state,
+            _clientId: CLIENT_ID,
+            _updatedAt: nowTs
+          };
+          const { error } = await supabaseClient
+            .from('spitaki_data')
+            .upsert({
+              id: 'main',
+              payload,
+              updated_at: new Date().toISOString()
+            });
+          if (error) throw error;
+          setSyncBadge('synced');
+        } catch (err) {
+          console.error('Supabase save error:', err);
+          setSyncBadge('offline');
+        }
+      }, 400);
+    }
+
+    function applyRemotePayload(payload, showNotification = false) {
+      if (!payload || !payload.sharedYears || !payload.thanosYears || !payload.paraskeviYears || !payload.home) {
+        return;
+      }
+      const remoteTs = Number(payload._updatedAt) || 0;
+      if (remoteTs > 0) lastKnownUpdatedAt = remoteTs;
+
+      // Preserve current user's active view filters/selections while updating all data
+      const keepSharedYear = state.selectedSharedYear;
+      const keepSharedMonth = state.selectedSharedMonth;
+      const keepSummaryYear = state.summarySharedYear;
+      const keepThanosYear = state.thanosSelectedYear;
+      const keepParaskeviYear = state.paraskeviSelectedYear;
+
+      const cleanPayload = { ...payload };
+      delete cleanPayload._clientId;
+      delete cleanPayload._updatedAt;
+
+      state = {
+        ...cleanPayload,
+        selectedSharedYear: keepSharedYear,
+        selectedSharedMonth: keepSharedMonth,
+        summarySharedYear: keepSummaryYear,
+        thanosSelectedYear: keepThanosYear,
+        paraskeviSelectedYear: keepParaskeviYear
+      };
+      ensureYearExists(state, state.selectedSharedYear);
+      ensureYearExists(state, CURRENT_YEAR);
+
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Local cache update error:', e);
+      }
+      renderCurrentTab();
+      if (showNotification) {
+        showToast('🔄 Ενημερώθηκε από άλλη συσκευή', 'info');
+      }
+    }
+
+    async function fetchLatestFromCloud(isResume = false) {
+      if (!supabaseClient) {
+        setSyncBadge('offline');
+        return;
+      }
+      try {
+        const { data, error } = await supabaseClient
+          .from('spitaki_data')
+          .select('payload, updated_at')
+          .eq('id', 'main')
+          .maybeSingle();
+
+        if (error) throw error;
+
+        if (data && data.payload) {
+          const remoteTs = Number(data.payload._updatedAt) || new Date(data.updated_at).getTime() || 0;
+          if (!isResume || remoteTs > lastKnownUpdatedAt) {
+            applyRemotePayload(data.payload, isResume);
+          }
+          setSyncBadge('synced');
+        } else if (!isResume) {
+          // Initialize cloud database with seeded state on first run
+          const nowTs = Date.now();
+          lastKnownUpdatedAt = nowTs;
+          const { error: upsertErr } = await supabaseClient
+            .from('spitaki_data')
+            .upsert({
+              id: 'main',
+              payload: { ...state, _clientId: CLIENT_ID, _updatedAt: nowTs },
+              updated_at: new Date().toISOString()
+            });
+          if (upsertErr) throw upsertErr;
+          setSyncBadge('synced');
+        }
+      } catch (err) {
+        console.error('Supabase fetch error:', err);
+        setSyncBadge('offline');
+      }
+    }
+
+    function initSupabaseSync() {
+      if (!supabaseClient) {
+        setSyncBadge('offline');
+        return;
+      }
+
+      fetchLatestFromCloud(false);
+
+      // Realtime subscription for instant updates across devices
+      try {
+        supabaseClient
+          .channel('spitaki-sync')
+          .on(
+            'postgres_changes',
+            { event: '*', schema: 'public', table: 'spitaki_data', filter: 'id=eq.main' },
+            (change) => {
+              const newPayload = change?.new?.payload;
+              if (newPayload && newPayload._clientId !== CLIENT_ID) {
+                applyRemotePayload(newPayload, true);
+                setSyncBadge('synced');
+              }
+            }
+          )
+          .subscribe();
+      } catch (err) {
+        console.warn('Realtime subscribe error:', err);
+      }
+
+      // Refresh when returning to the app on mobile/desktop
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          fetchLatestFromCloud(true);
+        }
+      });
     }
 
     // =========================================================================
@@ -1887,6 +2068,7 @@
     // Boot Application
     initMobileIconAndManifest();
     switchTab('shared');
+    initSupabaseSync();
   </script>
 </body>
 </html>
