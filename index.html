@@ -2,2759 +2,1158 @@
 <html lang="el" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Σπιτάκι ❤️ - Θάνος &amp; Παρασκευή</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Σπιτάκι ❤️" />
   <meta name="application-name" content="Σπιτάκι ❤️" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#0b1120" />
-
-  <!-- Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
-  <!-- Libraries -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
   <style>
     :root {
-      --bg-page: #0b1120;
-      --bg-header: rgba(15, 23, 42, 0.88);
-      --bg-card: #111a2e;
-      --bg-card-alt: #16223a;
-      --bg-input: #0d1526;
-      --bg-hover: rgba(148, 163, 184, 0.08);
-      --border: rgba(148, 163, 184, 0.16);
-      --border-strong: rgba(148, 163, 184, 0.28);
-      --text-main: #f1f5f9;
-      --text-muted: #94a3b8;
-      --text-soft: #64748b;
-      --emerald: #10b981;
-      --emerald-bg: rgba(16, 185, 129, 0.14);
-      --emerald-border: rgba(16, 185, 129, 0.35);
-      --cyan: #06b6d4;
-      --cyan-bg: rgba(6, 182, 212, 0.14);
-      --blue: #3b82f6;
-      --blue-bg: rgba(59, 130, 246, 0.15);
-      --amber: #f59e0b;
-      --amber-bg: rgba(245, 158, 11, 0.15);
-      --amber-border: rgba(245, 158, 11, 0.35);
-      --rose: #f43f5e;
-      --rose-bg: rgba(244, 63, 94, 0.14);
-      --purple: #a855f7;
-      --shadow: 0 10px 28px -8px rgba(0, 0, 0, 0.45);
-      --radius: 16px;
-      --radius-sm: 10px;
+      --bg: #0b1120; --surface: #111827; --surface2: #1e293b; --border: #263349;
+      --text: #f1f5f9; --muted: #94a3b8; --accent: #10b981; --accent-hover: #059669;
+      --blue: #38bdf8; --purple: #a78bfa; --amber: #f59e0b; --danger: #ef4444; --pink: #ec4899;
+      --radius: 14px;
     }
-
     [data-theme="light"] {
-      --bg-page: #f1f5f9;
-      --bg-header: rgba(255, 255, 255, 0.9);
-      --bg-card: #ffffff;
-      --bg-card-alt: #f8fafc;
-      --bg-input: #f8fafc;
-      --bg-hover: rgba(15, 23, 42, 0.04);
-      --border: rgba(15, 23, 42, 0.1);
-      --border-strong: rgba(15, 23, 42, 0.18);
-      --text-main: #0f172a;
-      --text-muted: #475569;
-      --text-soft: #64748b;
-      --shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.1);
+      --bg: #f1f5f9; --surface: #ffffff; --surface2: #f8fafc; --border: #cbd5e1;
+      --text: #0f172a; --muted: #475569; --accent: #059669; --accent-hover: #047857;
     }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 48px; }
+    .container { max-width: 1320px; margin: 0 auto; padding: 16px; }
+    header {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 40; backdrop-filter: blur(10px);
     }
-
-    html, body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg-page);
-      color: var(--text-main);
-      line-height: 1.5;
-      min-height: 100vh;
-      overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* Header */
-    .app-header {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      background: var(--bg-header);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border);
-    }
-
     .header-inner {
-      max-width: 1380px;
-      margin: 0 auto;
-      padding: 12px 16px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      max-width: 1320px; margin: 0 auto; padding: 12px 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
     }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-    }
-
+    .brand { display: flex; align-items: center; gap: 12px; }
     .brand-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: 13px;
-      background: linear-gradient(135deg, #10b981, #06b6d4 52%, #ec4899);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.3);
-      font-size: 20px;
+      width: 42px; height: 42px; border-radius: 12px;
+      background: linear-gradient(135deg, #10b981, #0ea5e9);
+      display: flex; align-items: center; justify-content: center; font-size: 20px;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
     }
-
-    .brand-title {
-      font-size: 1.05rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: var(--text-main);
-      line-height: 1.2;
+    .brand h1 { font-size: 1.15rem; font-weight: 700; }
+    .brand p { font-size: 0.78rem; color: var(--muted); }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .tabs {
+      max-width: 1320px; margin: 0 auto; padding: 0 16px 12px;
+      display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
     }
-
-    .brand-sub {
-      font-size: 0.74rem;
-      color: var(--text-muted);
-      margin-top: 2px;
+    .tab-btn {
+      background: var(--surface2); color: var(--muted); border: 1px solid var(--border);
+      padding: 8px 16px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 0.88rem;
+      white-space: nowrap; transition: all 0.2s;
     }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    /* Navigation Tabs */
-    .nav-wrap {
-      max-width: 1380px;
-      margin: 0 auto;
-      padding: 0 16px 12px;
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-    .nav-wrap::-webkit-scrollbar { display: none; }
-
-    .nav-tab {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 9px 16px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: transparent;
-      color: var(--text-muted);
-      font-family: inherit;
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.18s ease;
-    }
-    .nav-tab:hover {
-      background: var(--bg-hover);
-      color: var(--text-main);
-    }
-    .nav-tab.active {
-      background: var(--emerald-bg);
-      color: var(--emerald);
-      border-color: var(--emerald-border);
-    }
-
-    /* Main Container */
-    .main-container {
-      max-width: 1380px;
-      margin: 0 auto;
-      padding: 20px 16px 64px;
-    }
-
-    .tab-panel {
-      display: none;
-      flex-direction: column;
-      gap: 18px;
-    }
-    .tab-panel.active {
-      display: flex;
-    }
-
-    /* Cards & Controls */
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      box-shadow: var(--shadow);
-    }
-
-    .card-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .card-title {
-      font-size: 0.98rem;
-      font-weight: 700;
-      color: var(--text-main);
-    }
-
-    .card-subtitle {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    /* Buttons */
+    .tab-btn:hover { color: var(--text); border-color: var(--accent); }
+    .tab-btn.active { background: rgba(16, 185, 129, 0.15); color: var(--accent); border-color: var(--accent); }
+    .tab-btn.wedding-tab.active { background: rgba(236, 72, 153, 0.16); color: var(--pink); border-color: var(--pink); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
     .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 9px 14px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: var(--bg-card-alt);
-      color: var(--text-main);
-      font-family: inherit;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      white-space: nowrap;
+      border: 1px solid var(--border); background: var(--surface2); color: var(--text);
+      padding: 8px 14px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 0.85rem;
+      display: inline-flex; align-items: center; gap: 6px; transition: 0.2s;
     }
-    .btn:hover {
-      border-color: var(--border-strong);
-      filter: brightness(1.06);
-    }
-    .btn-primary {
-      background: var(--emerald);
-      color: #ffffff;
-      border-color: transparent;
-    }
-    .btn-primary:hover {
-      filter: brightness(1.08);
-    }
-    .btn-soft-emerald {
-      background: var(--emerald-bg);
-      color: var(--emerald);
-      border-color: var(--emerald-border);
-    }
-    .btn-soft-cyan {
-      background: var(--cyan-bg);
-      color: var(--cyan);
-      border-color: rgba(6, 182, 212, 0.35);
-    }
-    .btn-soft-amber {
-      background: var(--amber-bg);
-      color: var(--amber);
-      border-color: var(--amber-border);
-    }
-    .btn-soft-rose {
-      background: var(--rose-bg);
-      color: var(--rose);
-      border-color: rgba(244, 63, 94, 0.3);
-    }
-    .btn-sm {
-      padding: 6px 10px;
-      font-size: 0.76rem;
-      border-radius: 8px;
-    }
-    .btn-icon {
-      width: 36px;
-      height: 36px;
-      padding: 0;
-      border-radius: 10px;
-      font-size: 1rem;
-    }
-    .btn-active-pill {
-      background: var(--emerald);
-      color: #fff;
-      border-color: var(--emerald);
-    }
-
-    /* Sync Badge */
+    .btn:hover { border-color: var(--accent); }
+    .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-pink { background: var(--pink); color: #fff; border-color: var(--pink); }
+    .btn-pink:hover { opacity: 0.9; }
+    .btn-amber { background: rgba(245, 158, 11, 0.16); color: var(--amber); border-color: rgba(245, 158, 11, 0.4); }
+    .btn-danger { background: rgba(239, 68, 68, 0.12); color: var(--danger); border-color: rgba(239, 68, 68, 0.3); padding: 5px 9px; }
+    .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
     .sync-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 12px;
-      border-radius: 10px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      cursor: pointer;
-      border: 1px solid var(--border);
-      background: var(--bg-card-alt);
-      color: var(--text-muted);
-      transition: all 0.2s ease;
+      padding: 7px 12px; border-radius: 10px; font-size: 0.8rem; font-weight: 600;
+      cursor: pointer; border: 1px solid var(--border); background: var(--surface2);
     }
-    .sync-badge.synced {
-      background: var(--emerald-bg);
-      color: var(--emerald);
-      border-color: var(--emerald-border);
+    .sync-ok { color: var(--accent); border-color: rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.1); }
+    .sync-warn { color: var(--amber); border-color: rgba(245, 158, 11, 0.4); background: rgba(245, 158, 11, 0.1); }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px; margin-bottom: 16px;
     }
-    .sync-badge.saving {
-      background: var(--blue-bg);
-      color: var(--blue);
-      border-color: rgba(59, 130, 246, 0.35);
+    .card-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 14px;
     }
-    .sync-badge.offline {
-      background: var(--amber-bg);
-      color: var(--amber);
-      border-color: var(--amber-border);
+    .card-title { font-size: 1rem; font-weight: 700; }
+    .card-sub { font-size: 0.8rem; color: var(--muted); }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin-bottom: 16px; }
+    .kpi {
+      background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
     }
-
-    /* Inputs & Selects */
-    .input, .select {
-      width: 100%;
-      padding: 9px 12px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: var(--bg-input);
-      color: var(--text-main);
-      font-family: inherit;
-      font-size: 0.85rem;
-      outline: none;
-      transition: border-color 0.15s ease;
-    }
-    .input:focus, .select:focus {
-      border-color: var(--emerald);
-    }
-    .input-inline {
-      width: 82px;
-      padding: 5px 8px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg-input);
-      color: var(--text-main);
-      font-family: inherit;
-      font-size: 0.82rem;
-      text-align: right;
-      outline: none;
-    }
-    .input-inline:focus { border-color: var(--emerald); }
-
-    /* Control Bar */
-    .control-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .control-group {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-    .control-label {
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    /* Grids */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 14px;
-    }
-    .two-col-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-      gap: 18px;
-    }
-    .two-col-even {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px;
-    }
-
-    @media (max-width: 1024px) {
-      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .two-col-grid, .two-col-even { grid-template-columns: 1fr; }
-    }
-    @media (max-width: 560px) {
-      .kpi-grid { grid-template-columns: 1fr; }
-      .header-inner { padding: 10px 12px; }
-      .main-container { padding: 14px 12px 56px; }
-      .card { padding: 14px; }
-    }
-
-    /* KPI Card */
-    .kpi-card {
-      background: var(--bg-card-alt);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 15px 16px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .kpi-card.emerald { border-color: var(--emerald-border); background: linear-gradient(180deg, rgba(16,185,129,0.09), var(--bg-card-alt)); }
-    .kpi-card.cyan { border-color: rgba(6,182,212,0.3); background: linear-gradient(180deg, rgba(6,182,212,0.09), var(--bg-card-alt)); }
-    .kpi-card.amber { border-color: var(--amber-border); background: linear-gradient(180deg, rgba(245,158,11,0.09), var(--bg-card-alt)); }
-    .kpi-card.rose { border-color: rgba(244,63,94,0.3); background: linear-gradient(180deg, rgba(244,63,94,0.08), var(--bg-card-alt)); }
-
-    .kpi-label {
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-muted);
-    }
-    .kpi-value {
-      font-size: 1.5rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: var(--text-main);
-    }
-    .kpi-value.emerald { color: var(--emerald); }
-    .kpi-value.cyan { color: var(--cyan); }
-    .kpi-value.amber { color: var(--amber); }
-    .kpi-value.rose { color: var(--rose); }
-    .kpi-sub {
-      font-size: 0.77rem;
-      color: var(--text-muted);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    /* Form Grid */
-    .form-row {
-      display: grid;
-      grid-template-columns: 1.5fr 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-    @media (max-width: 640px) {
-      .form-row { grid-template-columns: 1fr; }
-    }
-
-    /* Tables */
-    .table-wrap {
-      width: 100%;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.83rem;
-      min-width: 520px;
-    }
-    table.compact-table { min-width: 360px; }
-    table.annual-table { min-width: 980px; }
-    th, td {
-      padding: 10px 12px;
-      text-align: left;
-      border-bottom: 1px solid var(--border);
-      vertical-align: middle;
-    }
-    th {
-      background: var(--bg-card-alt);
-      color: var(--text-muted);
-      font-size: 0.73rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      white-space: nowrap;
-    }
-    tbody tr:hover {
-      background: var(--bg-hover);
-    }
-    tfoot td {
-      background: var(--bg-card-alt);
-      font-weight: 800;
-      border-top: 2px solid var(--border-strong);
-      border-bottom: none;
-    }
-    .num {
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
-    .center { text-align: center; }
-
-    /* Pills & Badges */
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 0.73rem;
-      font-weight: 600;
-      white-space: nowrap;
-    }
-    .pill-thanos { background: var(--emerald-bg); color: var(--emerald); }
-    .pill-paraskevi { background: var(--cyan-bg); color: var(--cyan); }
-    .pill-cat { background: rgba(148, 163, 184, 0.14); color: var(--text-main); }
-    .pill-done { background: var(--emerald-bg); color: var(--emerald); }
-    .pill-progress { background: var(--amber-bg); color: var(--amber); }
-    .pill-pending { background: rgba(148, 163, 184, 0.16); color: var(--text-muted); }
-
-    /* Chips for monthly incomes & custom categories */
-    .chip-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-    }
-    .chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 4px 8px;
-      border-radius: 8px;
-      background: var(--emerald-bg);
-      color: var(--emerald);
-      border: 1px solid var(--emerald-border);
-      font-size: 0.74rem;
-      font-weight: 600;
-    }
-    .chip button {
-      background: none;
-      border: none;
-      color: inherit;
-      cursor: pointer;
-      font-size: 0.85rem;
-      line-height: 1;
-      padding: 0 2px;
-      opacity: 0.8;
-    }
-    .chip button:hover { opacity: 1; color: var(--rose); }
-
-    /* Chart Wrapper */
-    .chart-box {
-      position: relative;
-      height: 250px;
-      width: 100%;
-    }
-
-    /* Progress Bar */
-    .progress-track {
-      width: 100%;
-      height: 12px;
-      border-radius: 999px;
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      overflow: hidden;
-    }
-    .progress-fill {
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--emerald), var(--cyan));
-      transition: width 0.35s ease;
-    }
-
-    /* Inline edit cell */
-    .cell-input {
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--text-main);
-      font-family: inherit;
-      font-size: 0.83rem;
-      padding: 4px 6px;
-      border-radius: 6px;
-      width: 100%;
-      min-width: 70px;
-    }
-    .cell-input:hover, .cell-input:focus {
-      background: var(--bg-input);
-      border-color: var(--border-strong);
-      outline: none;
-    }
-    .cell-input.num { text-align: right; max-width: 105px; }
-
-    /* Toast */
-    .toast-container {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      z-index: 200;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      pointer-events: none;
-    }
-    .toast {
-      background: var(--bg-card);
-      color: var(--text-main);
-      border: 1px solid var(--emerald-border);
-      padding: 11px 16px;
-      border-radius: 12px;
-      font-size: 0.83rem;
-      font-weight: 600;
-      box-shadow: var(--shadow);
-      animation: slideIn 0.22s ease;
-      pointer-events: auto;
-    }
-    @keyframes slideIn {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.65);
-      backdrop-filter: blur(4px);
-      z-index: 150;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-strong);
-      border-radius: 16px;
-      padding: 20px;
-      width: 100%;
-      max-width: 420px;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .hidden { display: none !important; }
-    .text-emerald { color: var(--emerald); }
-    .text-cyan { color: var(--cyan); }
+    .kpi-label { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); margin-bottom: 6px; }
+    .kpi-val { font-size: 1.45rem; font-weight: 800; }
+    .kpi-sub { font-size: 0.78rem; color: var(--muted); margin-top: 6px; }
+    .text-green { color: var(--accent); }
+    .text-blue { color: var(--blue); }
     .text-amber { color: var(--amber); }
-    .text-rose { color: var(--rose); }
-    .text-muted { color: var(--text-muted); }
-    .fw-700 { font-weight: 700; }
+    .text-danger { color: var(--danger); }
+    .text-pink { color: var(--pink); }
+    input, select {
+      background: var(--surface2); color: var(--text); border: 1px solid var(--border);
+      padding: 9px 12px; border-radius: 9px; font-size: 0.88rem; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+    .inline-input { width: 100%; min-width: 75px; padding: 6px 8px; font-size: 0.84rem; }
+    .inline-num { width: 95px; text-align: right; padding: 6px 8px; font-size: 0.84rem; }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 10px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 10px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.4px; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr:hover td { background: rgba(148, 163, 184, 0.05); }
+    .month-group-row td {
+      background: rgba(16, 185, 129, 0.1) !important;
+      color: var(--accent); font-weight: 700; font-size: 0.86rem;
+    }
+    .pill {
+      display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 600;
+      background: var(--surface2); border: 1px solid var(--border);
+    }
+    .pill-thanos { color: var(--accent); border-color: rgba(16, 185, 129, 0.4); }
+    .pill-par { color: var(--blue); border-color: rgba(56, 189, 248, 0.4); }
+    .progress-bar {
+      width: 100%; height: 10px; background: var(--surface2); border-radius: 999px; overflow: hidden; margin-top: 8px;
+    }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--blue)); transition: width 0.3s; }
+    .progress-fill.pink { background: linear-gradient(90deg, var(--pink), var(--purple)); }
+    .seg-group { display: inline-flex; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 3px; gap: 3px; }
+    .seg-btn {
+      border: none; background: transparent; color: var(--muted); padding: 6px 12px;
+      border-radius: 7px; cursor: pointer; font-size: 0.82rem; font-weight: 600;
+    }
+    .seg-btn.active { background: var(--accent); color: #fff; }
+    .chart-box { position: relative; height: 260px; width: 100%; }
+    .income-chip {
+      display: inline-flex; align-items: center; gap: 6px; background: var(--surface2);
+      border: 1px solid var(--border); border-radius: 8px; padding: 3px 8px; margin: 2px; font-size: 0.78rem;
+    }
+    .income-chip button { background: none; border: none; color: var(--danger); cursor: pointer; font-weight: 700; }
+    @media (max-width: 640px) {
+      .header-inner { padding: 10px 12px; }
+      .container { padding: 10px; }
+      .kpi-val { font-size: 1.2rem; }
+    }
   </style>
 </head>
 <body>
-  <!-- HEADER -->
-  <header class="app-header">
+  <header>
     <div class="header-inner">
       <div class="brand">
-        <div class="brand-icon" aria-hidden="true">🏠</div>
+        <div class="brand-icon">🏡</div>
         <div>
-          <h1 class="brand-title">Σπιτάκι ❤️ - Θάνος &amp; Παρασκευή</h1>
-          <div class="brand-sub">Κοινά &amp; Ατομικά Οικονομικά • Πολλαπλά Έτη • Cloud Sync</div>
+          <h1>Σπιτάκι ❤️ - Θάνος &amp; Παρασκευή</h1>
+          <p>Κοινά, Ατομικά, Εργασίες &amp; Γάμος • Cloud Sync</p>
         </div>
       </div>
-
       <div class="header-actions">
-        <button id="syncBadge" class="sync-badge" onclick="retryCloudSync()" title="Κατάσταση συγχρονισμού με Supabase">
-          ⏳ Σύνδεση...
-        </button>
-        <button class="btn btn-primary" onclick="exportToExcel()">
-          📊 Excel (.xlsx)
-        </button>
-        <button id="themeToggleBtn" class="btn btn-icon" onclick="toggleTheme()" title="Εναλλαγή Dark / Light mode">
-          ☀️
-        </button>
+        <button id="syncBadge" class="sync-badge" onclick="manualSync()" title="Κλικ για συγχρονισμό">⏳ Σύνδεση...</button>
+        <button class="btn btn-primary" onclick="exportExcel()">📊 Excel (.xlsx)</button>
+        <button class="btn" id="themeBtn" onclick="toggleTheme()" title="Αλλαγή Θέματος">☀️</button>
       </div>
     </div>
-
-    <!-- 4 TABS NAVIGATION -->
-    <nav class="nav-wrap" aria-label="Καρτέλες Εφαρμογής">
-      <button class="nav-tab active" data-tab="shared" onclick="switchTab('shared')">👥 Κοινά Έξοδα</button>
-      <button class="nav-tab" data-tab="thanos" onclick="switchTab('thanos')">👤 Ατομικά Θάνου</button>
-      <button class="nav-tab" data-tab="paraskevi" onclick="switchTab('paraskevi')">👤 Ατομικά Παρασκευής</button>
-      <button class="nav-tab" data-tab="house" onclick="switchTab('house')">🏡 Εργασίες Σπιτιού</button>
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="shared" onclick="switchTab('shared')">👥 Κοινά Έξοδα</button>
+      <button class="tab-btn" data-tab="thanos" onclick="switchTab('thanos')">👤 Ατομικά Θάνου</button>
+      <button class="tab-btn" data-tab="paraskevi" onclick="switchTab('paraskevi')">👤 Ατομικά Παρασκευής</button>
+      <button class="tab-btn" data-tab="home" onclick="switchTab('home')">🏠 Εργασίες Σπιτιού</button>
+      <button class="tab-btn wedding-tab" data-tab="wedding" onclick="switchTab('wedding')">💍 Γάμος</button>
     </nav>
   </header>
 
-  <main class="main-container">
-    <!-- ==================== TAB 1: ΚΟΙΝΑ ΕΞΟΔΑ ==================== -->
+  <main class="container">
+    <!-- ==================== 1. ΚΟΙΝΑ ΕΞΟΔΑ ==================== -->
     <section id="tab-shared" class="tab-panel active">
-      <!-- Control Bar -->
       <div class="card">
-        <div class="control-bar">
-          <div class="control-group">
-            <span class="control-label">Έτος:</span>
-            <select id="sharedYearSelect" class="select" style="width:auto;" onchange="onSharedYearChange(this.value)"></select>
-            <button class="btn btn-soft-emerald btn-sm" onclick="addNextSharedYear()">+ Επόμενο Έτος</button>
-
-            <span class="control-label" style="margin-left:6px;">Μήνας:</span>
-            <select id="sharedMonthSelect" class="select" style="width:auto;" onchange="onSharedMonthChange(this.value)"></select>
-            <button class="btn btn-soft-cyan btn-sm" onclick="goToNextSharedMonth()">+ Νέος Μήνας</button>
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <label style="font-size:0.8rem;color:var(--muted);font-weight:700;">ΕΤΟΣ:</label>
+            <select id="sharedYearSelect" onchange="onSharedYearChange()"></select>
+            <button class="btn btn-sm" onclick="addNextSharedYear()">+ Επόμενο Έτος</button>
+            <label style="font-size:0.8rem;color:var(--muted);font-weight:700;margin-left:6px;">ΜΗΝΑΣ:</label>
+            <select id="sharedMonthSelect" onchange="onSharedMonthChange()"></select>
+            <button class="btn btn-sm" onclick="goNextSharedMonth()">+ Νέος Μήνας</button>
           </div>
-
-          <div class="control-group">
-            <span class="control-label">Αναλογία (Θάνος / Παρασκευή):</span>
-            <button id="ratioBtn75" class="btn btn-sm" onclick="setSharedRatio(75)">75/25</button>
-            <button id="ratioBtn50" class="btn btn-sm" onclick="setSharedRatio(50)">50/50</button>
-            <div style="display:inline-flex;align-items:center;gap:4px;">
-              <input id="ratioThanosInput" type="number" min="0" max="100" class="input-inline" style="width:62px;" onchange="setSharedRatio(this.value)" />
-              <span class="text-muted" style="font-size:0.78rem;" id="ratioParaskeviLabel">% / 25%</span>
-            </div>
+          <div class="toolbar-group">
+            <span style="font-size:0.8rem;color:var(--muted);font-weight:700;">ΑΝΑΛΟΓΙΑ:</span>
+            <button class="btn btn-sm" id="ratio75" onclick="setRatio(75)">75/25</button>
+            <button class="btn btn-sm" id="ratio50" onclick="setRatio(50)">50/50</button>
+            <input type="number" id="ratioCustom" min="0" max="100" style="width:66px;padding:5px 8px;" onchange="setRatio(Number(this.value))" />
+            <span id="ratioLabel" style="font-size:0.8rem;color:var(--muted);">% / 25%</span>
           </div>
         </div>
       </div>
 
-      <!-- 4 KPI Cards -->
-      <div class="kpi-grid">
-        <div class="kpi-card">
-          <div class="kpi-label" id="kpiSharedTotalLabel">ΣΥΝΟΛΟ ΜΗΝΑ</div>
-          <div class="kpi-value" id="kpiSharedTotal">0,00 €</div>
-          <div class="kpi-sub" id="kpiSharedCount">0 καταχωρήσεις</div>
-        </div>
+      <div class="grid-4" id="sharedKpis"></div>
 
-        <div class="kpi-card emerald">
-          <div class="kpi-label" id="kpiThanosLabel">ΕΔΩΣΕ Ο ΘΑΝΟΣ (75%)</div>
-          <div class="kpi-value emerald" id="kpiThanosPaid">0,00 €</div>
-          <div class="kpi-sub">
-            <span>Αποθεμ.:</span>
-            <input id="resThanosInput" type="number" step="0.01" class="input-inline" onchange="updateSharedReserve('T', this.value)" />
-            <span>€</span>
-          </div>
-        </div>
-
-        <div class="kpi-card cyan">
-          <div class="kpi-label" id="kpiParaskeviLabel">ΕΔΩΣΕ Η ΠΑΡΑΣΚΕΥΗ (25%)</div>
-          <div class="kpi-value cyan" id="kpiParaskeviPaid">0,00 €</div>
-          <div class="kpi-sub">
-            <span>Αποθεμ.:</span>
-            <input id="resParaskeviInput" type="number" step="0.01" class="input-inline" onchange="updateSharedReserve('P', this.value)" />
-            <span>€</span>
-          </div>
-        </div>
-
-        <div class="kpi-card amber">
-          <div class="kpi-label">ΕΚΚΑΘΑΡΙΣΗ ΜΗΝΑ</div>
-          <div class="kpi-value amber" id="kpiSettlementText" style="font-size:1.08rem;line-height:1.3;">Ισοζυγισμένο! ✓</div>
-          <div class="kpi-sub">
-            <button id="carryOverBtn" class="btn btn-soft-amber btn-sm" onclick="carryOverSettlement()" style="width:100%;">
-              Μεταφορά στον επόμενο μήνα →
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Add Form + Doughnut Chart -->
-      <div class="two-col-grid">
+      <div class="grid-2">
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title" id="addExpenseTitle">Προσθήκη Κοινού Εξόδου</div>
-              <div class="card-subtitle">Επίλεξε κατηγορία ή «Άλλο» για χειροκίνητη εγγραφή</div>
+              <div class="card-title" id="addSharedTitle">Προσθήκη Κοινού Εξόδου</div>
+              <div class="card-sub">Επίλεξε κατηγορία ή «Άλλο» + ημερομηνία καταχώρησης</div>
             </div>
-            <button class="btn btn-sm" onclick="toggleNewCategoryBox()">+ Νέα Κατηγορία</button>
+            <button class="btn btn-sm" onclick="promptNewCategory()">+ Νέα Κατηγορία</button>
           </div>
-
-          <!-- Inline New Category Box -->
-          <div id="newCategoryBox" class="hidden" style="margin-bottom:14px;padding:12px;border-radius:12px;background:var(--bg-card-alt);border:1px solid var(--border);">
-            <div style="display:flex;gap:8px;margin-bottom:8px;">
-              <input id="newCategoryInput" type="text" class="input" placeholder="Όνομα νέας κατηγορίας..." onkeydown="if(event.key==='Enter') addCustomCategory()" />
-              <button class="btn btn-primary btn-sm" onclick="addCustomCategory()">Αποθήκευση</button>
-            </div>
-            <div id="customCategoriesChips" class="chip-list"></div>
-          </div>
-
           <div class="form-row">
-            <select id="expCategorySelect" class="select" onchange="onExpCategorySelectChange()"></select>
-            <input id="expAmountInput" type="number" step="0.01" min="0" class="input" placeholder="Ποσό (€)" onkeydown="if(event.key==='Enter') addSharedExpense()" />
-            <select id="expPayerSelect" class="select">
-              <option value="Θ">Θάνος</option>
-              <option value="Π">Παρασκευή</option>
+            <select id="expCat" onchange="toggleCustomCat()"></select>
+            <input type="text" id="expCustomDesc" placeholder="Γράψε περιγραφή εξόδου..." style="display:none;" />
+            <input type="number" id="expAmount" step="0.01" placeholder="Ποσό (€)" />
+          </div>
+          <div class="form-row">
+            <input type="date" id="expDate" title="Ημερομηνία καταχώρησης" />
+            <select id="expPayer">
+              <option value="Θάνος">Θάνος</option>
+              <option value="Παρασκευή">Παρασκευή</option>
             </select>
           </div>
-
-          <div id="manualCategoryWrap" class="hidden" style="margin-bottom:10px;">
-            <input id="expManualInput" type="text" class="input" placeholder="Γράψε χειροκίνητα το έξοδο (π.χ. Φαρμακείο, Δώρο)..." onkeydown="if(event.key==='Enter') addSharedExpense()" />
-          </div>
-
-          <button class="btn btn-primary" style="width:100%;padding:11px;" onclick="addSharedExpense()">
-            + Προσθήκη Εξόδου
-          </button>
+          <button class="btn btn-primary" style="width:100%;justify-content:center;padding:11px;" onclick="addSharedExpense()">+ Προσθήκη Εξόδου</button>
         </div>
 
         <div class="card">
           <div class="card-header">
             <div class="card-title" id="sharedChartTitle">Κατανομή Κατηγοριών</div>
           </div>
-          <div class="chart-box">
-            <canvas id="sharedDoughnutChart"></canvas>
-          </div>
+          <div class="chart-box"><canvas id="sharedChart"></canvas></div>
         </div>
       </div>
 
-      <!-- Expense List -->
+      <!-- ΑΝΑΛΥΤΙΚΗ ΛΙΣΤΑ ΕΞΟΔΩΝ (ΜΕ ΗΜΕΡΟΜΗΝΙΑ & ΧΩΡΙΣΜΟ ΑΝΑ ΜΗΝΑ) -->
       <div class="card">
         <div class="card-header">
-          <div class="card-title" id="expenseListTitle">Αναλυτική Λίστα Εξόδων (0)</div>
-          <div class="control-group">
-            <input id="filterSearchInput" type="text" class="input" style="width:170px;" placeholder="Αναζήτηση..." oninput="renderSharedExpenseList()" />
-            <select id="filterPayerSelect" class="select" style="width:auto;" onchange="renderSharedExpenseList()">
+          <div>
+            <div class="card-title" id="sharedListTitle">Αναλυτική Λίστα Εξόδων</div>
+            <div class="card-sub">Εμφανίζει ημερομηνία καταχώρησης &amp; υποστηρίζει προβολή/αναζήτηση ανά μήνα</div>
+          </div>
+          <div class="toolbar-group">
+            <div class="seg-group">
+              <button class="seg-btn active" id="viewMonthBtn" onclick="setExpenseViewMode('month')">Τρέχων Μήνας</button>
+              <button class="seg-btn" id="viewAllMonthsBtn" onclick="setExpenseViewMode('all')">Όλοι οι Μήνες (ανά μήνα)</button>
+            </div>
+            <input type="text" id="sharedSearch" placeholder="Αναζήτηση εξόδου ή ημερομηνίας..." oninput="renderSharedList()" style="min-width:210px;" />
+            <select id="sharedFilterPayer" onchange="renderSharedList()">
               <option value="ALL">Όλοι οι Πληρωτές</option>
-              <option value="Θ">Θάνος</option>
-              <option value="Π">Παρασκευή</option>
+              <option value="Θάνος">Θάνος</option>
+              <option value="Παρασκευή">Παρασκευή</option>
             </select>
-            <select id="filterCategorySelect" class="select" style="width:auto;" onchange="renderSharedExpenseList()"></select>
+            <select id="sharedFilterCat" onchange="renderSharedList()"></select>
           </div>
         </div>
-
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Εγγραφή / Κατηγορία</th>
-                <th>Κατηγορία</th>
+                <th style="width:125px;">Ημερομηνία</th>
+                <th>Περιγραφή / Κατηγορία</th>
                 <th>Πληρωτής</th>
                 <th class="num">Ποσό (€)</th>
-                <th class="center">Ενέργειες</th>
+                <th style="width:50px;"></th>
               </tr>
             </thead>
-            <tbody id="sharedExpenseTbody"></tbody>
+            <tbody id="sharedListBody"></tbody>
           </table>
         </div>
       </div>
 
-      <!-- Annual Summary Table -->
+      <!-- ΕΤΗΣΙΟΣ ΣΥΝΟΠΤΙΚΟΣ ΠΙΝΑΚΑΣ -->
       <div class="card">
         <div class="card-header">
           <div>
-            <div class="card-title" id="annualSummaryTitle">Ετήσιος Συνοπτικός Πίνακας Κοινών Εξόδων — 2026</div>
-            <div class="card-subtitle" id="annualSummarySub">Μέσος Όρος βάσει 0 ενεργών μηνών • Σύνολο Έτους: 0,00 €</div>
+            <div class="card-title" id="annualSummaryTitle">Ετήσιος Συνοπτικός Πίνακας Κοινών Εξόδων</div>
+            <div class="card-sub" id="annualSummarySub"></div>
           </div>
-          <div id="annualYearButtons" class="control-group"></div>
+          <div class="toolbar-group" id="annualYearButtons"></div>
         </div>
-
         <div class="table-wrap">
-          <table class="annual-table">
+          <table>
             <thead>
               <tr>
                 <th>Κατηγορία</th>
-                <th class="num">Ιαν</th>
-                <th class="num">Φεβ</th>
-                <th class="num">Μάρ</th>
-                <th class="num">Απρ</th>
-                <th class="num">Μάι</th>
-                <th class="num">Ιούν</th>
-                <th class="num">Ιούλ</th>
-                <th class="num">Αύγ</th>
-                <th class="num">Σεπ</th>
-                <th class="num">Οκτ</th>
-                <th class="num">Νοέ</th>
-                <th class="num">Δεκ</th>
-                <th class="num">Σύνολο</th>
-                <th class="num">Μ.Ο./Μήνα</th>
+                <th class="num">Ιαν</th><th class="num">Φεβ</th><th class="num">Μάρ</th><th class="num">Απρ</th>
+                <th class="num">Μάι</th><th class="num">Ιούν</th><th class="num">Ιούλ</th><th class="num">Αύγ</th>
+                <th class="num">Σεπ</th><th class="num">Οκτ</th><th class="num">Νοέ</th><th class="num">Δεκ</th>
+                <th class="num">Σύνολο</th><th class="num text-green">Μ.Ο./Μήνα</th>
               </tr>
             </thead>
-            <tbody id="annualSummaryTbody"></tbody>
-            <tfoot id="annualSummaryTfoot"></tfoot>
+            <tbody id="annualSummaryBody"></tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- ==================== TAB 2: ΑΤΟΜΙΚΑ ΘΑΝΟΥ ==================== -->
-    <section id="tab-thanos" class="tab-panel">
-      <div id="personal-container-thanos"></div>
-    </section>
+    <!-- ==================== 2. ΑΤΟΜΙΚΑ ΘΑΝΟΥ ==================== -->
+    <section id="tab-thanos" class="tab-panel"></section>
 
-    <!-- ==================== TAB 3: ΑΤΟΜΙΚΑ ΠΑΡΑΣΚΕΥΗΣ ==================== -->
-    <section id="tab-paraskevi" class="tab-panel">
-      <div id="personal-container-paraskevi"></div>
-    </section>
+    <!-- ==================== 3. ΑΤΟΜΙΚΑ ΠΑΡΑΣΚΕΥΗΣ ==================== -->
+    <section id="tab-paraskevi" class="tab-panel"></section>
 
-    <!-- ==================== TAB 4: ΕΡΓΑΣΙΕΣ ΣΠΙΤΙΟΥ ==================== -->
-    <section id="tab-house" class="tab-panel">
-      <!-- Progress Card -->
+    <!-- ==================== 4. ΕΡΓΑΣΙΕΣ ΣΠΙΤΙΟΥ ==================== -->
+    <section id="tab-home" class="tab-panel"></section>
+
+    <!-- ==================== 5. ΓΑΜΟΣ (ΝΕΑ ΚΑΡΤΕΛΑ) ==================== -->
+    <section id="tab-wedding" class="tab-panel">
+      <div class="grid-4" id="weddingKpis"></div>
+
       <div class="card">
-        <div class="card-header" style="margin-bottom:10px;">
+        <div class="card-header">
           <div>
-            <div class="card-title">Πρόοδος Εργασιών &amp; Προσεχών Εξόδων Σπιτιού</div>
-            <div class="card-subtitle" id="houseProgressText">0 από 0 ολοκληρωμένα (0%)</div>
+            <div class="card-title">💍 Πρόοδος Προϋπολογισμού Γάμου</div>
+            <div class="card-sub" id="weddingProgressText"></div>
           </div>
         </div>
-        <div class="progress-track">
-          <div id="houseProgressFill" class="progress-fill" style="width:0%;"></div>
-        </div>
+        <div class="progress-bar"><div class="progress-fill pink" id="weddingProgressBar" style="width:0%;"></div></div>
       </div>
 
-      <!-- 4 KPIs -->
-      <div class="kpi-grid">
-        <div class="kpi-card cyan">
-          <div class="kpi-label">ΠΡΟΣΕΧΗ ΕΞΟΔΑ</div>
-          <div class="kpi-value cyan" id="kpiHouseUpcoming">0,00 €</div>
-          <div class="kpi-sub">Σύνολο εκκρεμών &amp; ολοκληρωμένων</div>
-        </div>
-        <div class="kpi-card amber">
-          <div class="kpi-label">ΕΡΓΑΣΙΕΣ (MIN)</div>
-          <div class="kpi-value amber" id="kpiHouseMin">0,00 €</div>
-          <div class="kpi-sub">Κατώτερη εκτίμηση</div>
-        </div>
-        <div class="kpi-card rose">
-          <div class="kpi-label">ΕΡΓΑΣΙΕΣ (MAX)</div>
-          <div class="kpi-value rose" id="kpiHouseMax">0,00 €</div>
-          <div class="kpi-sub">Ανώτερη εκτίμηση</div>
-        </div>
-        <div class="kpi-card emerald">
-          <div class="kpi-label">ΟΛΟΚΛΗΡΩΜΕΝΕΣ</div>
-          <div class="kpi-value emerald" id="kpiHouseDone">0 / 0</div>
-          <div class="kpi-sub">Εργασίες &amp; προσεχή έξοδα</div>
-        </div>
-      </div>
-
-      <!-- House Projects Table -->
       <div class="card">
         <div class="card-header">
-          <div class="card-title">Εργασίες Σπιτιού</div>
-          <button class="btn btn-primary btn-sm" onclick="addHouseProject()">+ Νέα Εργασία</button>
+          <div>
+            <div class="card-title">+ Προσθήκη Κατηγορίας / Εξόδου Γάμου</div>
+            <div class="card-sub">Βάλε την κατηγορία, το ποσό που υπολογίζετε να δώσετε και τι έχει βάλει ο καθένας</div>
+          </div>
+        </div>
+        <div class="form-row">
+          <input type="text" id="wedCat" placeholder="Κατηγορία (π.χ. Κτήμα, Φωτογράφος, DJ)" />
+          <input type="number" id="wedBudget" step="0.01" placeholder="Εκτίμηση / Σύνολο (€)" />
+          <input type="number" id="wedThanos" step="0.01" placeholder="Έβαλε Θάνος (€)" />
+          <input type="number" id="wedPar" step="0.01" placeholder="Έβαλε Παρασκευή (€)" />
+          <input type="text" id="wedNotes" placeholder="Σημειώσεις (προαιρετικό)" />
+        </div>
+        <button class="btn btn-pink" onclick="addWeddingItem()">+ Προσθήκη στον Γάμο</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Αναλυτικός Πίνακας Γάμου (Πλήρως Επεξεργάσιμος)</div>
+            <div class="card-sub">Τροποποίησε οποιοδήποτε πεδίο απευθείας — τα σύνολα και τα υπόλοιπα υπολογίζονται αυτόματα</div>
+          </div>
         </div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th style="width:48px;">#</th>
-                <th>Εργασία</th>
-                <th class="num">Min (€)</th>
-                <th class="num">Max (€)</th>
-                <th>Κατάσταση</th>
-                <th class="center">Διαγραφή</th>
+                <th>Κατηγορία</th>
+                <th class="num">Εκτίμηση (€)</th>
+                <th class="num text-green">Θάνος (€)</th>
+                <th class="num text-blue">Παρασκευή (€)</th>
+                <th class="num">Δόθηκαν (€)</th>
+                <th class="num text-amber">Υπόλοιπο (€)</th>
+                <th>Σημειώσεις</th>
+                <th style="width:50px;"></th>
               </tr>
             </thead>
-            <tbody id="houseProjectsTbody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Upcoming Expenses Table -->
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">Προσεχή Έξοδα Σπιτιού</div>
-          <button class="btn btn-primary btn-sm" onclick="addHouseUpcoming()">+ Νέο Προσεχές Έξοδο</button>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Περιγραφή</th>
-                <th class="num">Εκτιμώμενο Ποσό (€)</th>
-                <th>Κατάσταση</th>
-                <th class="center">Διαγραφή</th>
-              </tr>
-            </thead>
-            <tbody id="houseUpcomingTbody"></tbody>
+            <tbody id="weddingTableBody"></tbody>
           </table>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- MODAL FOR ADDING MONTHLY INCOME ITEM -->
-  <div id="incomeModal" class="modal-backdrop" onclick="if(event.target===this) closeIncomeModal()">
-    <div class="modal-card">
-      <div class="card-title" id="incomeModalTitle">Προσθήκη Εσόδου Μήνα</div>
-      <input id="incomeModalLabel" type="text" class="input" placeholder="Περιγραφή (π.χ. Μισθός, Πρόωση, Επίδομα)" />
-      <input id="incomeModalAmount" type="number" step="0.01" class="input" placeholder="Ποσό (€)" onkeydown="if(event.key==='Enter') confirmAddMonthlyIncome()" />
-      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
-        <button class="btn" onclick="closeIncomeModal()">Ακύρωση</button>
-        <button class="btn btn-primary" onclick="confirmAddMonthlyIncome()">Προσθήκη</button>
+<script>
+// ==================== SUPABASE & CONSTANTS ====================
+const SUPABASE_URL = 'https://frasffewhyffvcfwynfx.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZyYXNmZmV3aHlmZnZjZnd5bmZ4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2Mjg2OTEsImV4cCI6MjExMjIwNDY5MX0.oEBXuEzjBVf-YA3oUyq5l6CIPaMnfMfYAPWOK8_QB-Y';
+const STORAGE_KEY = 'spitaki_finance_v6';
+const MONTHS = ['Ιανουάριος','Φεβρουάριος','Μάρτιος','Απρίλιος','Μάιος','Ιούνιος','Ιούλιος','Αύγουστος','Σεπτέμβριος','Οκτώβριος','Νοέμβριος','Δεκέμβριος'];
+const DEFAULT_CATEGORIES = ['Σούπερ Μάρκετ','Κρέας','Μανάβης','Ψάρια','Ρεύμα','Νερό','Ίντερνετ','Κοινόχρηστα','Φαγητό','Καφές-Ποτό-Κρασί','Καθαρίστρια','Εξοπλισμός Σπιτιού','Δώρα','Λοιπά'];
+
+let sbClient = null;
+let state = null;
+let activeTab = 'shared';
+let sharedYear = new Date().getFullYear();
+let sharedMonth = new Date().getMonth() + 1;
+let summaryYear = new Date().getFullYear();
+let expenseViewMode = 'month'; // 'month' | 'all'
+let personalYear = { thanos: 2026, paraskevi: 2026 };
+let charts = {};
+let saveTimer = null;
+let isRemoteUpdate = false;
+
+// ==================== PWA ICON & MANIFEST ====================
+(function initPWA() {
+  try {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+    const ctx = c.getContext('2d');
+    const g = ctx.createLinearGradient(0, 0, 512, 512);
+    g.addColorStop(0, '#10b981'); g.addColorStop(1, '#0ea5e9');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(0, 0, 512, 512, 110); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 210px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🏡', 256, 250);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 64px sans-serif'; ctx.fillText('Σπιτάκι ❤️', 256, 390);
+    const iconUrl = c.toDataURL('image/png');
+    const link1 = document.createElement('link'); link1.rel = 'apple-touch-icon'; link1.href = iconUrl; document.head.appendChild(link1);
+    const link2 = document.createElement('link'); link2.rel = 'icon'; link2.href = iconUrl; document.head.appendChild(link2);
+    const manifest = { name: 'Σπιτάκι ❤️ - Θάνος & Παρασκευή', short_name: 'Σπιτάκι ❤️', start_url: '.', display: 'standalone', background_color: '#0b1120', theme_color: '#0b1120', icons: [{ src: iconUrl, sizes: '512x512', type: 'image/png' }] };
+    const mLink = document.createElement('link'); mLink.rel = 'manifest';
+    mLink.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/json' }));
+    document.head.appendChild(mLink);
+  } catch (e) {}
+})();
+
+// ==================== DEFAULT DATA ====================
+function defaultWedding() {
+  return [
+    { id: 'w1', category: 'Κτήμα / Χώρος Δεξίωσης', budget: 0, thanos: 0, paraskevi: 0, notes: '' },
+    { id: 'w2', category: 'Catering / Φαγητό & Ποτά', budget: 0, thanos: 0, paraskevi: 0, notes: '' },
+    { id: 'w3', category: 'Φωτογράφος & Βίντεο', budget: 0, thanos: 0, paraskevi: 0, notes: '' },
+    { id: 'w4', category: 'DJ / Μουσική', budget: 0, thanos: 0, paraskevi: 0, notes: '' },
+    { id: 'w5', category: 'Στολισμός & Λουλούδια', budget: 0, thanos: 0, paraskevi: 0, notes: '' },
+    { id: 'w6', category: 'Νυφικό & Κοστούμι', budget: 0, thanos: 0, paraskevi: 0, notes: '' },
+    { id: 'w7', category: 'Προσκλητήρια & Μπομπονιέρες', budget: 0, thanos: 0, paraskevi: 0, notes: '' }
+  ];
+}
+
+function getDefaultState() {
+  return {
+    categories: [...DEFAULT_CATEGORIES],
+    ratioThanos: 75,
+    shared: {
+      '2026-12': { resT: 0, resP: 0, items: [
+        { id: 'd1', desc: 'ΣΟΥΠΕΡ', amount: 26, payer: 'Παρασκευή', cat: 'Σούπερ Μάρκετ', date: '2026-12-05' },
+        { id: 'd2', desc: 'ΕΙΣΙΤΗΡΙΑ ΡΙΖΟΥ', amount: 52, payer: 'Παρασκευή', cat: 'Καφές-Ποτό-Κρασί', date: '2026-12-10' },
+        { id: 'd3', desc: 'ΚΟΙΝΟΧΡΗΣΤΑ', amount: 62, payer: 'Θάνος', cat: 'Κοινόχρηστα', date: '2026-12-12' }
+      ]}
+    },
+    personal: {
+      thanos: {
+        2026: {
+          initialBank: 5000,
+          incomes: [{ name: 'Ερευνητικό', annual: 4680 }, { name: 'Πρόωση', annual: 2200 }, { name: 'Δουλειά', annual: 24000 }, { name: 'Πρόωση Operation', annual: 1800 }],
+          monthly: [{ name: 'Βενζίνη', amount: 160 }, { name: 'Κινητό', amount: 35 }, { name: 'Συνδρομές', amount: 25 }, { name: 'Χρύσα', amount: 160 }, { name: 'Μπουζούκι', amount: 80 }, { name: 'Κοινά (μερίδιο)', amount: 450 }, { name: 'Διασκέδαση', amount: 300 }, { name: 'Λοιπά', amount: 150 }],
+          annual: [{ name: 'Service Αμάξι', amount: 450 }, { name: 'Ασφάλεια Αμάξι', amount: 420 }, { name: 'Γυμναστήριο', amount: 600 }, { name: 'ΕΝΦΙΑ', amount: 175 }, { name: 'Ασφάλεια Σπίτι', amount: 160 }, { name: 'Διακοπές', amount: 2500 }, { name: 'Ρούχα-Παπούτσια', amount: 800 }, { name: 'Εξετάσεις-Γιατρός', amount: 300 }],
+          extra: [{ name: 'Ηλιακός', amount: 270 }, { name: 'Φόρος 2025', amount: 725 }, { name: 'Πρόωση', amount: 175 }, { name: 'D', amount: 800 }, { name: 'Ρούχα Δουλειάς', amount: 350 }],
+          monthlyIncomes: Array.from({ length: 12 }, () => [{ label: 'Μισθός', amount: 2000 }])
+        }
+      },
+      paraskevi: {
+        2026: {
+          initialBank: 6250,
+          incomes: [{ name: 'Κατ\' οίκον', annual: 4200 }, { name: 'Δουλειά', annual: 14400 }],
+          monthly: [{ name: 'Νύχια', amount: 12 }, { name: 'Κινητό', amount: 15 }, { name: 'Ψυχολόγος', amount: 160 }, { name: 'Διασκέδαση', amount: 70 }, { name: 'Λοιπά', amount: 100 }, { name: 'Κοινά (μερίδιο)', amount: 150 }, { name: 'Διασκέδαση με Θάνο', amount: 100 }],
+          annual: [{ name: 'Λογιστής', amount: 360 }, { name: 'Κρατήσεις', amount: 1920 }, { name: 'Ψώνια', amount: 600 }, { name: 'Διακοπές', amount: 2500 }, { name: 'Εξετάσεις & Γιατροί', amount: 200 }, { name: 'Βαφτιστήρια', amount: 250 }],
+          extra: [{ name: 'Φόρος 2025', amount: 450 }],
+          monthlyIncomes: Array.from({ length: 12 }, () => [{ label: 'Μισθός', amount: 1550 }])
+        }
+      }
+    },
+    homeUpcoming: [
+      { id: 'u1', name: 'ΕΞΩΤΕΡΙΚΗ ΝΤΟΥΛΑΠΑ', cost: 130, done: false },
+      { id: 'u2', name: 'ΚΑΘΡΕΦΤΗΣ', cost: 100, done: false },
+      { id: 'u3', name: 'ΡΟΛΟΙ', cost: 40, done: false },
+      { id: 'u4', name: 'ΠΟΣΤΕΡ', cost: 50, done: false }
+    ],
+    homeProjects: [
+      { id: 'p1', priority: 1, name: 'ΑΛΛΑΓΗ ΝΕΡΟΧΥΤΗ', min: 250, max: 300, done: false },
+      { id: 'p2', priority: 2, name: 'ΑΛΛΑΓΗ ΠΟΡΤΩΝ ΔΩΜΑΤΙΩΝ', min: 1500, max: 2000, done: false },
+      { id: 'p3', priority: 3, name: 'ΑΛΛΑΓΗ ΝΤΟΥΛΑΠΩΝ', min: 2000, max: 2500, done: false },
+      { id: 'p4', priority: 4, name: 'ΣΥΝΑΓΕΡΜΟΣ', min: 500, max: 800, done: false },
+      { id: 'p5', priority: 5, name: 'ΑΝΑΚΑΙΝΙΣΗ ΜΠΑΝΙΟΥ', min: 4000, max: 6000, done: false },
+      { id: 'p6', priority: 6, name: 'ΕΝΕΡΓΕΙΑΚΟ ΤΖΑΚΙ', min: 3000, max: 4000, done: false }
+    ],
+    wedding: defaultWedding()
+  };
+}
+
+function normalizeState(s) {
+  const def = getDefaultState();
+  if (!s || typeof s !== 'object') return def;
+  if (!Array.isArray(s.categories)) s.categories = [...DEFAULT_CATEGORIES];
+  if (typeof s.ratioThanos !== 'number') s.ratioThanos = 75;
+  if (!s.shared) s.shared = def.shared;
+  if (!s.personal) s.personal = def.personal;
+  if (!s.homeUpcoming) s.homeUpcoming = def.homeUpcoming;
+  if (!s.homeProjects) s.homeProjects = def.homeProjects;
+  if (!Array.isArray(s.wedding)) s.wedding = defaultWedding();
+  return s;
+}
+
+// ==================== HELPERS ====================
+const fmt = n => (Number(n) || 0).toLocaleString('el-GR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+const fmtPlain = n => (Number(n) || 0).toLocaleString('el-GR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const ymKey = (y, m) => `${y}-${String(m).padStart(2, '0')}`;
+const todayISO = () => new Date().toISOString().slice(0, 10);
+function fmtDateGR(iso) {
+  if (!iso) return '—';
+  const parts = iso.split('-');
+  return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : iso;
+}
+function uid() { return 'id_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+// ==================== SUPABASE SYNC ====================
+function setSyncStatus(status, msg) {
+  const el = document.getElementById('syncBadge');
+  if (!el) return;
+  el.className = 'sync-badge ' + (status === 'ok' ? 'sync-ok' : status === 'warn' ? 'sync-warn' : '');
+  el.textContent = status === 'ok' ? '☁️ Συγχρονισμένο' : status === 'saving' ? '⏳ Αποθήκευση...' : '⚠️ Τοπική αποθήκευση';
+  el.title = msg || el.textContent;
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  if (isRemoteUpdate) return;
+  clearTimeout(saveTimer);
+  setSyncStatus('saving', 'Αποθήκευση στο Cloud...');
+  saveTimer = setTimeout(pushToSupabase, 400);
+}
+
+async function pushToSupabase() {
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/spitaki_data`, {
+      method: 'POST',
+      headers: {
+        'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}`,
+        'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates'
+      },
+      body: JSON.stringify({ id: 'main', payload: state, updated_at: new Date().toISOString() })
+    });
+    if (!res.ok) throw new Error(await res.text());
+    setSyncStatus('ok', 'Συγχρονισμένο με Supabase');
+  } catch (e) {
+    console.error('Supabase push error:', e);
+    setSyncStatus('warn', 'Σφάλμα: ' + (e.message || e));
+  }
+}
+
+async function pullFromSupabase() {
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/spitaki_data?id=eq.main&select=payload`, {
+      headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` }
+    });
+    if (!res.ok) throw new Error(await res.text());
+    const rows = await res.json();
+    if (rows && rows.length && rows[0].payload) {
+      isRemoteUpdate = true;
+      state = normalizeState(rows[0].payload);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+      isRemoteUpdate = false;
+      setSyncStatus('ok', 'Συγχρονισμένο με Supabase');
+    } else {
+      await pushToSupabase();
+    }
+  } catch (e) {
+    console.error('Supabase pull error:', e);
+    setSyncStatus('warn', 'Σφάλμα: ' + (e.message || e));
+  }
+}
+
+function initRealtime() {
+  try {
+    if (window.supabase && window.supabase.createClient) {
+      sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      sbClient.channel('spitaki-live')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'spitaki_data', filter: 'id=eq.main' }, payload => {
+          if (payload.new && payload.new.payload) {
+            isRemoteUpdate = true;
+            state = normalizeState(payload.new.payload);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            renderAll();
+            isRemoteUpdate = false;
+            setSyncStatus('ok', 'Ενημερώθηκε σε πραγματικό χρόνο');
+          }
+        }).subscribe();
+    }
+  } catch (e) {}
+}
+
+function manualSync() { setSyncStatus('saving', 'Έλεγχος...'); pullFromSupabase(); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) pullFromSupabase(); });
+
+// ==================== NAVIGATION & THEME ====================
+function switchTab(tab) {
+  activeTab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tab));
+  renderAll();
+}
+
+function toggleTheme() {
+  const html = document.documentElement;
+  const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️' : '🌙';
+  localStorage.setItem('spitaki_theme', next);
+}
+
+// ==================== 1. SHARED EXPENSES ====================
+function getSharedYears() {
+  const ys = new Set([2025, 2026, new Date().getFullYear(), sharedYear, summaryYear]);
+  Object.keys(state.shared).forEach(k => ys.add(Number(k.split('-')[0])));
+  return Array.from(ys).sort((a, b) => a - b);
+}
+
+function ensureMonth(y, m) {
+  const k = ymKey(y, m);
+  if (!state.shared[k]) state.shared[k] = { resT: 0, resP: 0, items: [] };
+  return state.shared[k];
+}
+
+function onSharedYearChange() { sharedYear = Number(document.getElementById('sharedYearSelect').value); renderShared(); }
+function onSharedMonthChange() { sharedMonth = Number(document.getElementById('sharedMonthSelect').value); renderShared(); }
+function addNextSharedYear() {
+  const maxY = Math.max(...getSharedYears());
+  sharedYear = maxY + 1; sharedMonth = 1; ensureMonth(sharedYear, 1); saveState(); renderShared();
+}
+function goNextSharedMonth() {
+  if (sharedMonth === 12) { sharedYear++; sharedMonth = 1; } else { sharedMonth++; }
+  ensureMonth(sharedYear, sharedMonth); saveState(); renderShared();
+}
+function setRatio(val) {
+  state.ratioThanos = Math.max(0, Math.min(100, Number(val) || 0));
+  saveState(); renderShared();
+}
+function setExpenseViewMode(mode) {
+  expenseViewMode = mode;
+  document.getElementById('viewMonthBtn').classList.toggle('active', mode === 'month');
+  document.getElementById('viewAllMonthsBtn').classList.toggle('active', mode === 'all');
+  renderSharedList();
+}
+function toggleCustomCat() {
+  const v = document.getElementById('expCat').value;
+  document.getElementById('expCustomDesc').style.display = v === '__CUSTOM__' ? 'block' : 'none';
+}
+function promptNewCategory() {
+  const name = prompt('Όνομα νέας κατηγορίας εξόδων:');
+  if (name && name.trim() && !state.categories.includes(name.trim())) {
+    state.categories.push(name.trim()); saveState(); renderShared();
+  }
+}
+
+function addSharedExpense() {
+  const catSel = document.getElementById('expCat').value;
+  const custom = document.getElementById('expCustomDesc').value.trim();
+  const amount = parseFloat(document.getElementById('expAmount').value);
+  const payer = document.getElementById('expPayer').value;
+  const dateVal = document.getElementById('expDate').value || todayISO();
+  if (!amount || amount <= 0) return alert('Βάλε έγκυρο ποσό.');
+  const desc = catSel === '__CUSTOM__' ? (custom || 'Άλλο') : catSel;
+  const cat = catSel === '__CUSTOM__' ? 'Λοιπά' : catSel;
+  const mObj = ensureMonth(sharedYear, sharedMonth);
+  mObj.items.push({ id: uid(), desc, amount: Math.round(amount * 100) / 100, payer, cat, date: dateVal });
+  document.getElementById('expAmount').value = '';
+  document.getElementById('expCustomDesc').value = '';
+  saveState(); renderShared();
+}
+
+function deleteSharedExpense(ym, id) {
+  if (!confirm('Διαγραφή εξόδου;')) return;
+  const mObj = state.shared[ym];
+  if (mObj) mObj.items = mObj.items.filter(x => x.id !== id);
+  saveState(); renderShared();
+}
+
+function updateExpenseDate(ym, id, newDate) {
+  const mObj = state.shared[ym];
+  if (!mObj) return;
+  const it = mObj.items.find(x => x.id === id);
+  if (it) { it.date = newDate; saveState(); }
+}
+
+function updateReserve(who, val) {
+  const mObj = ensureMonth(sharedYear, sharedMonth);
+  if (who === 'T') mObj.resT = parseFloat(val) || 0;
+  else mObj.resP = parseFloat(val) || 0;
+  saveState(); renderShared();
+}
+
+function transferToNextMonth(owesT, owesP) {
+  let ny = sharedYear, nm = sharedMonth + 1;
+  if (nm > 12) { nm = 1; ny++; }
+  const nextM = ensureMonth(ny, nm);
+  if (owesT > 0) nextM.resP = Math.round(((nextM.resP || 0) + owesT) * 100) / 100;
+  if (owesP > 0) nextM.resT = Math.round(((nextM.resT || 0) + owesP) * 100) / 100;
+  sharedYear = ny; sharedMonth = nm;
+  saveState(); renderShared();
+}
+
+function renderShared() {
+  const years = getSharedYears();
+  document.getElementById('sharedYearSelect').innerHTML = years.map(y => `<option value="${y}" ${y===sharedYear?'selected':''}>${y}</option>`).join('');
+  document.getElementById('sharedMonthSelect').innerHTML = MONTHS.map((mn, i) => {
+    const cnt = (state.shared[ymKey(sharedYear, i + 1)]?.items || []).length;
+    return `<option value="${i+1}" ${i+1===sharedMonth?'selected':''}>${mn} (${cnt})</option>`;
+  }).join('');
+
+  const rT = state.ratioThanos, rP = 100 - rT;
+  document.getElementById('ratio75').className = 'btn btn-sm ' + (rT === 75 ? 'btn-primary' : '');
+  document.getElementById('ratio50').className = 'btn btn-sm ' + (rT === 50 ? 'btn-primary' : '');
+  document.getElementById('ratioCustom').value = rT;
+  document.getElementById('ratioLabel').textContent = `% / ${rP}%`;
+
+  const mObj = ensureMonth(sharedYear, sharedMonth);
+  const total = mObj.items.reduce((s, x) => s + x.amount, 0);
+  const paidT = mObj.items.filter(x => x.payer === 'Θάνος').reduce((s, x) => s + x.amount, 0);
+  const paidP = total - paidT;
+  const resT = Number(mObj.resT) || 0, resP = Number(mObj.resP) || 0;
+  const rawOwesT = (rT / 100) * total - paidT - resT + resP;
+  const rawOwesP = (rP / 100) * total - paidP - resP + resT;
+  const owesT = rawOwesT > 0.005 ? rawOwesT : 0;
+  const owesP = rawOwesP > 0.005 ? rawOwesP : 0;
+  const nextLabel = sharedMonth === 12 ? `Ιανουάριος ${sharedYear + 1}` : `${MONTHS[sharedMonth]} ${sharedYear}`;
+
+  document.getElementById('sharedKpis').innerHTML = `
+    <div class="kpi">
+      <div class="kpi-label">Σύνολο ${MONTHS[sharedMonth-1]} ${sharedYear}</div>
+      <div class="kpi-val">${fmt(total)}</div>
+      <div class="kpi-sub">${mObj.items.length} καταχωρήσεις</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Έδωσε ο Θάνος (${rT}%)</div>
+      <div class="kpi-val text-green">${fmt(paidT)}</div>
+      <div class="kpi-sub">Αποθεμ.: <input type="number" step="0.01" value="${resT}" class="inline-num" style="width:78px;" onchange="updateReserve('T', this.value)" /> €</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Έδωσε η Παρασκευή (${rP}%)</div>
+      <div class="kpi-val text-blue">${fmt(paidP)}</div>
+      <div class="kpi-sub">Αποθεμ.: <input type="number" step="0.01" value="${resP}" class="inline-num" style="width:78px;" onchange="updateReserve('P', this.value)" /> €</div>
+    </div>
+    <div class="kpi" style="border-color:rgba(245,158,11,0.45);">
+      <div class="kpi-label">Εκκαθάριση Μήνα</div>
+      <div class="kpi-val text-amber" style="font-size:1.12rem;">
+        ${owesT > 0 ? `Ο Θάνος οφείλει: ${fmt(owesT)}` : owesP > 0 ? `Η Παρασκευή οφείλει: ${fmt(owesP)}` : 'Ισοπαλία (0,00 €)'}
+      </div>
+      ${(owesT > 0 || owesP > 0) ? `<button class="btn btn-amber btn-sm" style="margin-top:8px;" onclick="transferToNextMonth(${owesT.toFixed(2)}, ${owesP.toFixed(2)})">Μεταφορά στον ${nextLabel} →</button>` : ''}
+    </div>
+  `;
+
+  document.getElementById('addSharedTitle').textContent = `Προσθήκη Κοινού Εξόδου (${MONTHS[sharedMonth-1]} ${sharedYear})`;
+  document.getElementById('sharedChartTitle').textContent = `Κατανομή Κατηγοριών (${MONTHS[sharedMonth-1]} ${sharedYear})`;
+  if (!document.getElementById('expDate').value) document.getElementById('expDate').value = todayISO();
+
+  const catOpts = state.categories.map(c => `<option value="${c}">${c}</option>`).join('');
+  document.getElementById('expCat').innerHTML = catOpts + `<option value="__CUSTOM__">— Άλλο (χειροκίνητη εγγραφή) —</option>`;
+  const prevFilter = document.getElementById('sharedFilterCat').value || 'ALL';
+  document.getElementById('sharedFilterCat').innerHTML = `<option value="ALL">Όλες οι Κατηγορίες</option>` + catOpts;
+  document.getElementById('sharedFilterCat').value = prevFilter;
+
+  renderSharedChart(mObj.items);
+  renderSharedList();
+  renderAnnualSummary();
+}
+
+function renderSharedList() {
+  const q = (document.getElementById('sharedSearch').value || '').trim().toLowerCase();
+  const fp = document.getElementById('sharedFilterPayer').value;
+  const fc = document.getElementById('sharedFilterCat').value;
+  const tbody = document.getElementById('sharedListBody');
+
+  const filterFn = x => {
+    if (fp !== 'ALL' && x.payer !== fp) return false;
+    if (fc !== 'ALL' && x.cat !== fc) return false;
+    if (q) {
+      const hay = `${x.desc} ${x.cat} ${x.payer} ${x.date || ''} ${fmtDateGR(x.date)}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  };
+
+  let html = '';
+  let count = 0;
+
+  if (expenseViewMode === 'month') {
+    const ym = ymKey(sharedYear, sharedMonth);
+    const items = (state.shared[ym]?.items || []).filter(filterFn);
+    count = items.length;
+    document.getElementById('sharedListTitle').textContent = `Αναλυτική Λίστα — ${MONTHS[sharedMonth-1]} ${sharedYear} (${count})`;
+    html = items.map(x => `
+      <tr>
+        <td><input type="date" value="${x.date || ''}" class="inline-input" style="width:132px;padding:4px 6px;" onchange="updateExpenseDate('${ym}','${x.id}',this.value)" /></td>
+        <td><strong>${x.desc}</strong> <span class="pill" style="margin-left:6px;">${x.cat}</span></td>
+        <td><span class="pill ${x.payer==='Θάνος'?'pill-thanos':'pill-par'}">${x.payer}</span></td>
+        <td class="num"><strong>${fmt(x.amount)}</strong></td>
+        <td><button class="btn btn-danger" onclick="deleteSharedExpense('${ym}','${x.id}')">✕</button></td>
+      </tr>`).join('');
+  } else {
+    // Grouped by month for the selected year
+    for (let m = 12; m >= 1; m--) {
+      const ym = ymKey(sharedYear, m);
+      const items = (state.shared[ym]?.items || []).filter(filterFn);
+      if (!items.length) continue;
+      count += items.length;
+      const mTotal = items.reduce((s, x) => s + x.amount, 0);
+      html += `<tr class="month-group-row"><td colspan="3">📅 ${MONTHS[m-1]} ${sharedYear} (${items.length} έξοδα)</td><td class="num">${fmt(mTotal)}</td><td></td></tr>`;
+      html += items.map(x => `
+        <tr>
+          <td><input type="date" value="${x.date || ''}" class="inline-input" style="width:132px;padding:4px 6px;" onchange="updateExpenseDate('${ym}','${x.id}',this.value)" /></td>
+          <td><strong>${x.desc}</strong> <span class="pill" style="margin-left:6px;">${x.cat}</span></td>
+          <td><span class="pill ${x.payer==='Θάνος'?'pill-thanos':'pill-par'}">${x.payer}</span></td>
+          <td class="num"><strong>${fmt(x.amount)}</strong></td>
+          <td><button class="btn btn-danger" onclick="deleteSharedExpense('${ym}','${x.id}')">✕</button></td>
+        </tr>`).join('');
+    }
+    document.getElementById('sharedListTitle').textContent = `Έξοδα Έτους ${sharedYear} ανά Μήνα (${count})`;
+  }
+
+  tbody.innerHTML = html || `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">Δεν βρέθηκαν καταχωρήσεις.</td></tr>`;
+}
+
+function renderSharedChart(items) {
+  try {
+    const map = {};
+    items.forEach(x => { map[x.cat] = (map[x.cat] || 0) + x.amount; });
+    const labels = Object.keys(map), data = Object.values(map);
+    if (charts.shared) charts.shared.destroy();
+    const ctx = document.getElementById('sharedChart');
+    if (!ctx) return;
+    charts.shared = new Chart(ctx, {
+      type: 'doughnut',
+      data: { labels: labels.length ? labels : ['Χωρίς δεδομένα'], datasets: [{ data: data.length ? data : [1], backgroundColor: ['#10b981','#38bdf8','#f59e0b','#a78bfa','#ec4899','#ef4444','#14b8a6','#6366f1'] }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8', boxWidth: 12 } } } }
+    });
+  } catch (e) {}
+}
+
+function selectSummaryYear(y) { summaryYear = y; renderAnnualSummary(); }
+
+function renderAnnualSummary() {
+  const years = getSharedYears();
+  document.getElementById('annualSummaryTitle').textContent = `Ετήσιος Συνοπτικός Πίνακας Κοινών Εξόδων — ${summaryYear}`;
+  document.getElementById('annualYearButtons').innerHTML = years.map(y =>
+    `<button class="btn btn-sm ${y===summaryYear?'btn-primary':''}" onclick="selectSummaryYear(${y})">${y}</button>`
+  ).join('');
+
+  let activeMonths = 0;
+  const monthTotals = Array(12).fill(0);
+  const catMatrix = {};
+  state.categories.forEach(c => catMatrix[c] = Array(12).fill(0));
+
+  for (let m = 0; m < 12; m++) {
+    const items = state.shared[ymKey(summaryYear, m + 1)]?.items || [];
+    if (items.length > 0) activeMonths++;
+    items.forEach(x => {
+      if (!catMatrix[x.cat]) catMatrix[x.cat] = Array(12).fill(0);
+      catMatrix[x.cat][m] += x.amount;
+      monthTotals[m] += x.amount;
+    });
+  }
+  const grandTotal = monthTotals.reduce((a, b) => a + b, 0);
+  const div = activeMonths || 1;
+  document.getElementById('annualSummarySub').textContent = `Μέσος Όρος βάσει ${activeMonths} συμπληρωμένων μηνών • Σύνολο Έτους: ${fmt(grandTotal)}`;
+
+  let rows = Object.keys(catMatrix).map(c => {
+    const arr = catMatrix[c];
+    const sum = arr.reduce((a, b) => a + b, 0);
+    return `<tr>
+      <td><strong>${c}</strong></td>
+      ${arr.map(v => `<td class="num">${v ? fmtPlain(v) : '—'}</td>`).join('')}
+      <td class="num"><strong>${fmt(sum)}</strong></td>
+      <td class="num text-green"><strong>${fmt(sum / div)}</strong></td>
+    </tr>`;
+  }).join('');
+
+  rows += `<tr style="background:rgba(16,185,129,0.08);font-weight:800;">
+    <td>ΓΕΝΙΚΟ ΣΥΝΟΛΟ</td>
+    ${monthTotals.map(v => `<td class="num">${v ? fmtPlain(v) : '—'}</td>`).join('')}
+    <td class="num">${fmt(grandTotal)}</td>
+    <td class="num text-green">${fmt(grandTotal / div)}</td>
+  </tr>`;
+  document.getElementById('annualSummaryBody').innerHTML = rows;
+}
+
+// ==================== 2 & 3. PERSONAL (THANOS / PARASKEVI) ====================
+function getPersonalObj(who) {
+  const y = personalYear[who];
+  if (!state.personal[who]) state.personal[who] = {};
+  if (!state.personal[who][y]) {
+    const prevY = Object.keys(state.personal[who]).sort().pop();
+    const base = prevY ? JSON.parse(JSON.stringify(state.personal[who][prevY])) : { initialBank: 0, incomes: [], monthly: [], annual: [], extra: [], monthlyIncomes: Array.from({ length: 12 }, () => []) };
+    state.personal[who][y] = base;
+  }
+  return state.personal[who][y];
+}
+
+function renderPersonal(who) {
+  const container = document.getElementById('tab-' + who);
+  const label = who === 'thanos' ? 'Θάνου' : 'Παρασκευής';
+  const y = personalYear[who];
+  const p = getPersonalObj(who);
+  const ys = Array.from(new Set([...Object.keys(state.personal[who]).map(Number), 2026, 2027, y])).sort((a,b)=>a-b);
+
+  const totalIncAnnual = p.incomes.reduce((s, x) => s + (Number(x.annual) || 0), 0);
+  const monthlyInc = totalIncAnnual / 12;
+  const totalMonthlyExp = p.monthly.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+  const totalAnnualExp = p.annual.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+  const totalExtraExp = p.extra.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+  const avgExpPerMonth = totalMonthlyExp + (totalAnnualExp + totalExtraExp) / 12;
+  const monthlySaving = monthlyInc - avgExpPerMonth;
+
+  let bank = Number(p.initialBank) || 0;
+  const projRows = MONTHS.map((mn, i) => {
+    const entries = p.monthlyIncomes[i] || [];
+    const mInc = entries.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+    bank = bank + mInc - avgExpPerMonth;
+    return { mn, i, entries, mInc, mExp: avgExpPerMonth, bank };
+  });
+
+  container.innerHTML = `
+    <div class="card">
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <span style="font-weight:700;">Ατομικά ${label} — Έτος:</span>
+          <select onchange="personalYear['${who}']=Number(this.value);renderPersonal('${who}')">
+            ${ys.map(yr => `<option value="${yr}" ${yr===y?'selected':''}>${yr}</option>`).join('')}
+          </select>
+          <button class="btn btn-sm" onclick="personalYear['${who}']=${Math.max(...ys)+1};getPersonalObj('${who}');saveState();renderPersonal('${who}')">+ Νέο Έτος</button>
+        </div>
+        <div class="toolbar-group">
+          <span style="font-size:0.84rem;color:var(--muted);">Αρχικό Ποσό Τράπεζας (1/1):</span>
+          <input type="number" step="0.01" value="${p.initialBank}" class="inline-num" onchange="getPersonalObj('${who}').initialBank=parseFloat(this.value)||0;saveState();renderPersonal('${who}')" /> €
+        </div>
       </div>
     </div>
-  </div>
 
-  <!-- TOAST CONTAINER -->
-  <div id="toastContainer" class="toast-container"></div>
-
-  <script>
-    /* =========================================================================
-       1. CONSTANTS & SUPABASE CONFIGURATION
-    ========================================================================= */
-    const STORAGE_KEY = 'spitaki_finance_v6';
-    const THEME_KEY = 'spitaki_theme_v1';
-    const SUPABASE_URL = 'https://frasffewhyffvcfwynfx.supabase.co';
-    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZyYXNmZmV3aHlmZnZjZnd5bmZ4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2Mjg2OTEsImV4cCI6MjExMjIwNDY5MX0.oEBXuEzjBVf-YA3oUyq5l6CIPaMnfMfYAPWOK8_QB-Y';
-    const CLIENT_ID = 'c_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
-
-    const MONTHS_FULL = [
-      'Ιανουάριος', 'Φεβρουάριος', 'Μάρτιος', 'Απρίλιος', 'Μάιος', 'Ιούνιος',
-      'Ιούλιος', 'Αύγουστος', 'Σεπτέμβριος', 'Οκτώβριος', 'Νοέμβριος', 'Δεκέμβριος'
-    ];
-    const MONTHS_SHORT = ['Ιαν', 'Φεβ', 'Μάρ', 'Απρ', 'Μάι', 'Ιούν', 'Ιούλ', 'Αύγ', 'Σεπ', 'Οκτ', 'Νοέ', 'Δεκ'];
-
-    const DEFAULT_CATEGORIES = [
-      'Σούπερ Μάρκετ', 'Κρέας', 'Μανάβης', 'Ψάρια', 'Ρεύμα', 'Νερό', 'Ίντερνετ',
-      'Κοινόχρηστα', 'Φαγητό', 'Καφές-Ποτό-Κρασί', 'Καθαρίστρια',
-      'Εξοπλισμός Σπιτιού', 'Δώρα', 'Λοιπά'
-    ];
-
-    const CHART_COLORS = [
-      '#10b981', '#06b6d4', '#f59e0b', '#ec4899', '#8b5cf6', '#3b82f6',
-      '#14b8a6', '#f97316', '#ef4444', '#84cc16', '#6366f1', '#eab308', '#d946ef', '#64748b'
-    ];
-
-    const NOW = new Date();
-    const CURRENT_YEAR = NOW.getFullYear();
-    const CURRENT_MONTH = NOW.getMonth() + 1;
-
-    let sbClient = null;
-    let saveDebounceTimer = null;
-    let lastKnownUpdatedAt = 0;
-    let activeTab = 'shared';
-    let selectedSharedYear = CURRENT_YEAR;
-    let selectedSharedMonth = CURRENT_MONTH;
-    let selectedSummaryYear = CURRENT_YEAR;
-    let selectedPersonalYear = { thanos: 2026, paraskevi: 2026 };
-    let incomeModalContext = null;
-
-    const chartInstances = {
-      sharedDoughnut: null,
-      thanosBank: null,
-      paraskeviBank: null
-    };
-
-    /* =========================================================================
-       2. INITIAL SEED DATA (16 MONTHS SHARED + PERSONAL + HOUSE)
-    ========================================================================= */
-    function mkExp(arr) {
-      return arr.map((item, idx) => ({
-        id: 'e_' + idx + '_' + Math.random().toString(36).slice(2, 7),
-        desc: item[0],
-        amount: item[1],
-        payer: item[2],
-        category: item[3]
-      }));
-    }
-
-    function createDefaultState() {
-      const sharedMonths = {
-        '2025-09': {
-          ratioT: 75, resT: 0, resP: 50,
-          expenses: mkExp([
-            ['ΒΙΤΣΑΞΗΣ', 47.6, 'Θ', 'Μανάβης'], ['ΤΑΤΕΛΟΣ', 22, 'Π', 'Εξοπλισμός Σπιτιού'],
-            ['ΣΟΥΠΕΡ', 90.8, 'Θ', 'Σούπερ Μάρκετ'], ['ΚΡΕΑΣ', 25, 'Π', 'Κρέας'],
-            ['ΥΔΡΑΥΛΙΚΟΣ', 50, 'Θ', 'Εξοπλισμός Σπιτιού'], ['ΒΡΑΣΤΗΡΑΣ ΝΤΟΥΛΑΠΑ', 45, 'Θ', 'Εξοπλισμός Σπιτιού'],
-            ['ΦΑΓΗΤΟ', 23, 'Π', 'Φαγητό'], ['ΦΑΓΗΤΟ', 23, 'Θ', 'Φαγητό'],
-            ['ΚΟΙΝΟΧΡΗΣΤΑ', 35, 'Θ', 'Κοινόχρηστα'], ['ΑΒ', 12, 'Θ', 'Σούπερ Μάρκετ'],
-            ['SPITISHOP', 19, 'Θ', 'Εξοπλισμός Σπιτιού'], ['ΙΝΤΕΡΝΕΤ 2 ΜΗΝ', 48, 'Θ', 'Ίντερνετ'],
-            ['ΣΚΛΑΒΕΝΙΤΗΣ', 6, 'Π', 'Σούπερ Μάρκετ'], ['ΣΟΥΒΛΑΚΙΑ', 15, 'Θ', 'Φαγητό'],
-            ['ΨΑΡΙΑ', 20, 'Π', 'Ψάρια'], ['ΒΙΤΣΑΞΗΣ', 48, 'Π', 'Μανάβης'],
-            ['ΣΟΥΠΕΡ', 98, 'Θ', 'Σούπερ Μάρκετ'], ['ΚΡΕΟΠΩΛΗΣ', 42, 'Θ', 'Κρέας']
-          ])
-        },
-        '2025-10': {
-          ratioT: 75, resT: 0, resP: 26.65,
-          expenses: mkExp([
-            ['ΔΕΗ ΣΕΠ', 68, 'Θ', 'Ρεύμα'], ['Λεκάνη', 22, 'Θ', 'Λοιπά'],
-            ['Velcro', 10, 'Θ', 'Εξοπλισμός Σπιτιού'], ['ΚΡΕΟΠΩΛΕΙΟ', 62, 'Θ', 'Κρέας'],
-            ['85Μ2', 35, 'Π', 'Εξοπλισμός Σπιτιού'], ['ΒΙΤΣΑΞΗΣ', 45.9, 'Π', 'Μανάβης'],
-            ['ΣΟΥΠΕΡ', 190, 'Θ', 'Σούπερ Μάρκετ'], ['ΠΑΠΟΥΤΣΟΘΗΚΗ', 78.26, 'Θ', 'Εξοπλισμός Σπιτιού'],
-            ['ΔΩΡΟ ΓΙΑΝΝΗ', 50, 'Π', 'Δώρα'], ['ΚΑΦΕΔΕΣ', 10, 'Π', 'Καφές-Ποτό-Κρασί'],
-            ['ΚΑΦΕΔΕΣ', 10, 'Θ', 'Καφές-Ποτό-Κρασί'], ['ΓΛΥΚΟ ΠΕΣΚΙΕΣΙ', 18, 'Π', 'Φαγητό'],
-            ['ΣΟΥΠΕΡ', 12, 'Θ', 'Σούπερ Μάρκετ'], ['ΒΙΤΣΑΞΗΣ', 11, 'Θ', 'Μανάβης'],
-            ['ΠΑΝΤΟΦΛΕΣ', 32, 'Π', 'Εξοπλισμός Σπιτιού'], ['ΦΑΓΗΤΟ ΣΠΙΤΙ', 23, 'Θ', 'Φαγητό'],
-            ['ΣΟΥΠΕΡ', 75, 'Θ', 'Σούπερ Μάρκετ'], ['ΒΙΤΣΑΞΗΣ', 25, 'Θ', 'Μανάβης'],
-            ['ΨΑΡΙΑ', 19, 'Θ', 'Ψάρια'], ['ΔΩΡΟ ΑΝΤΡΙΑΝΝΑΣ', 45, 'Θ', 'Δώρα'],
-            ['ΔΩΡΟ ΑΝΤΡΙΑΝΝΑΣ', 15, 'Π', 'Δώρα'], ['ΚΟΙΝΟΧΡΗΣΤΑ', 43, 'Θ', 'Κοινόχρηστα'],
-            ['ΤΑΞΙ', 15, 'Π', 'Λοιπά'], ['ΦΑΓΗΤΟ', 40, 'Θ', 'Φαγητό'],
-            ['ΧΑΛΙΑ', 60, 'Θ', 'Εξοπλισμός Σπιτιού'], ['ΦΑΓΗΤΟ', 47, 'Θ', 'Φαγητό']
-          ])
-        },
-        '2025-11': {
-          ratioT: 75, resT: 0, resP: 0,
-          expenses: mkExp([
-            ['ΒΙΤΣΑΞΗΣ', 33, 'Π', 'Μανάβης'], ['ΣΟΥΠΕΡ', 88, 'Θ', 'Σούπερ Μάρκετ'],
-            ['ΚΡΕΟΠΩΛΗΣ', 15, 'Θ', 'Κρέας'], ['ΦΑΓΗΤΟ', 46, 'Θ', 'Φαγητό'],
-            ['ΠΟΤΟ', 15, 'Π', 'Καφές-Ποτό-Κρασί'], ['ΚΑΦΕΣ', 8, 'Θ', 'Καφές-Ποτό-Κρασί'],
-            ['ΔΕΗ', 61, 'Θ', 'Ρεύμα'], ['ΚΟΥΤΣΗ ΚΑΤΣΙΚΑ', 20, 'Θ', 'Λοιπά'],
-            ['ΣΟΥΠΕΡ', 17, 'Θ', 'Σούπερ Μάρκετ'], ['ΝΟΝΑ', 20, 'Π', 'Δώρα'],
-            ['ΔΕΝΤΡΟ', 345, 'Θ', 'Εξοπλισμός Σπιτιού'], ['ΣΤΟΛΙΔΙΑ', 115, 'Π', 'Εξοπλισμός Σπιτιού'],
-            ['ΣΟΥΠΕΡ', 30, 'Π', 'Σούπερ Μάρκετ'], ['ΦΑΓΗΤΟ', 35, 'Θ', 'Φαγητό'],
-            ['ΙΝΤΕΡΝΕΤ', 70, 'Θ', 'Ίντερνετ'], ['ΒΙΤΣΑΞΗΣ', 25, 'Π', 'Μανάβης'],
-            ['ΣΟΥΠΕΡ', 100, 'Θ', 'Σούπερ Μάρκετ'], ['ΚΡΕΟΠΩΛΕΙΟ', 30, 'Π', 'Κρέας'],
-            ['ΚΟΙΝΟΧΡΗΣΤΑ', 50, 'Θ', 'Κοινόχρηστα'], ['ΔΟΣΗ ΣΥΣΚΕΥΕΣ', 122, 'Θ', 'Εξοπλισμός Σπιτιού'],
-            ['ΣΟΥΠΕΡ', 25, 'Π', 'Σούπερ Μάρκετ'], ['ΦΑΓΗΤΟ', 15, 'Π', 'Φαγητό'],
-            ['ΦΑΓΗΤΟ', 25, 'Θ', 'Φαγητό'], ['ΣΟΥΒΛΑΚΙΑ', 22, 'Θ', 'Φαγητό'],
-            ['ΔΩΡΟ ΑΝΔΡΙΑΝΝΑΣ', 26, 'Π', 'Δώρα']
-          ])
-        },
-        '2025-12': {
-          ratioT: 75, resT: 0, resP: 0,
-          expenses: mkExp([
-            ['ΔΕΗ', 59, 'Θ', 'Ρεύμα'], ['ΝΕΡΟ', 17, 'Θ', 'Νερό'],
-            ['ΒΙΤΣΑΞΗΣ', 22, 'Π', 'Μανάβης'], ['ΣΟΥΠΕΡ', 28, 'Π', 'Σούπερ Μάρκετ'],
-            ['ΣΟΥΠΕΡ', 109, 'Θ', 'Σούπερ Μάρκετ'], ['ΦΑΓΗΤΟ', 60, 'Θ', 'Φαγητό'],
-            ['ΚΑΦΕΣ', 15, 'Π', 'Καφές-Ποτό-Κρασί'], ['ΦΑΓΗΤΟ', 28, 'Θ', 'Φαγητό'],
-            ['ΤΖΑΚΙ', 15, 'Θ', 'Εξοπλισμός Σπιτιού'], ['ΒΙΤΣΑΞΗΣ', 25, 'Θ', 'Μανάβης'],
-            ['ΣΟΥΠΕΡ', 32, 'Θ', 'Σούπερ Μάρκετ'], ['ΤΖΑΚΙ', 20, 'Π', 'Εξοπλισμός Σπιτιού'],
-            ['ΔΩΡΟ ΜΑΜΑΣ', 24, 'Π', 'Δώρα'], ['ΦΑΓΗΤΟ', 50, 'Π', 'Φαγητό'],
-            ['ΚΑΦΕΣ', 5.3, 'Π', 'Καφές-Ποτό-Κρασί'], ['ΞΗΡΟΙ ΚΑΡΠΟΙ', 29, 'Π', 'Σούπερ Μάρκετ'],
-            ['ΣΥΝΤΗΡΗΣΗ ΤΖΑΚΙ', 45, 'Θ', 'Εξοπλισμός Σπιτιού'], ['ΣΟΥΠΕΡ', 157, 'Θ', 'Σούπερ Μάρκετ'],
-            ['ΓΛΥΚΟ Γ', 23, 'Π', 'Φαγητό'], ['ΣΟΥΠΕΡ', 25, 'Θ', 'Σούπερ Μάρκετ'],
-            ['ΣΥΣΚΕΥΕΣ ΔΟΣΗ', 122, 'Θ', 'Εξοπλισμός Σπιτιού'], ['ΣΟΥΠΕΡ', 23, 'Θ', 'Σούπερ Μάρκετ'],
-            ['ΣΙΝΕΜΑ', 17, 'Θ', 'Λοιπά'], ['ΔΩΡΑ ΑΡΕΟΠΟΛΗ', 18, 'Π', 'Δώρα']
-          ])
-        },
-        '2026-01': {
-          ratioT: 75, resT: 0, resP: 0,
-          expenses: mkExp([
-            ['ΚΟΙΝΟΧΡΗΣΤΑ', 80, 'Θ', 'Κοινόχρηστα'], ['ΖΥΜΑΡΙΚΑ ΜΑΝΗ', 18, 'Π', 'Σούπερ Μάρκετ'],
-            ['ΜΑΝΑΒΗΣ', 19, 'Θ', 'Μανάβης'], ['ΣΟΥΠΕΡ', 48, 'Θ', 'Σούπερ Μάρκετ'],
-            ['ΚΡΕΑΣ', 35, 'Π', 'Κρέας'], ['ΓΛΥΚΟ', 25, 'Θ', 'Φαγητό'],
-            ['ΠΟΤΟ', 15, 'Θ', 'Καφές-Ποτό-Κρασί'], ['ΦΥΣΤΙΚΟΒΟΥΤΥΡΟ', 38, 'Θ', 'Σούπερ Μάρκετ'],
-            ['ΣΥΝΤΗΡΗΣΗ ΗΛΙΑΚΟΥ', 25, 'Π', 'Εξοπλισμός Σπιτιού'], ['ΣΟΥΠΕΡ', 40, 'Θ', 'Σούπερ Μάρκετ'],
-            ['ΘΕΡΜΟΣΤΑΤΗΣ', 40, 'Θ', 'Εξοπλισμός Σπιτιού'], ['ΤΖΑΜΠΟ', 10, 'Π', 'Εξοπλισμός Σπιτιού'],
-            ['ΡΕΥΜΑ', 74, 'Θ', 'Ρεύμα'], ['ΘΕΑΤΡΟ', 36, 'Π', 'Καφές-Ποτό-Κρασί'],
-            ['ΦΑΓΗΤΟ', 15, 'Π', 'Φαγητό'], ['ΤΟΠΟΘΕΤΗΣΗ ΗΛΙΑΚΟΥ', 135, 'Θ', 'Εξοπλισμός Σπιτιού'],
-            ['ΜΑΝΑΒΗΣ', 20, 'Π', 'Μανάβης'], ['ΜΑΝΑΒΗΣ', 10, 'Θ', 'Μανάβης'],
-            ['ΣΟΥΠΕΡ', 20, 'Π', 'Σούπερ Μάρκετ'], ['ΣΟΥΠΕΡ', 41, 'Θ', 'Σούπερ Μάρκετ'],
-            ['ΦΑΓΗΤΟ', 52, 'Θ', 'Φαγητό'], ['ΙΝΤΕΡΝΕΤ', 75, 'Θ', 'Ίντερνετ'],
-            ['ΟΜΠΡΕΛΕΣ', 29, 'Θ', 'Εξοπλισμός Σπιτιού'], ['ΣΟΥΒΛΑΚΙΑ', 20, 'Π', 'Φαγητό'],
-            ['ΣΟΥΠΕΡ', 94, 'Π', 'Σούπερ Μάρκετ'], ['ΔΟΣΗ ΣΥΣΚΕΥΕΣ', 122, 'Θ', 'Εξοπλισμός Σπιτιού'],
-            ['LUNCH BOX', 19, 'Θ', 'Εξοπλισμός Σπιτιού']
-          ])
-        },
-        '2026-02': {
-          ratioT: 75, resT: 0, resP: 0,
-          expenses: mkExp([
-            ['ΚΟΙΝΟΧΡΗΣΤΑ', 110.28, 'Θ', 'Κοινόχρηστα'], ['ΡΕΥΜΑ', 98, 'Θ', 'Ρεύμα'],
-            ['ΦΑΓΗΤΟ', 30, 'Π', 'Φαγητό'], ['ΦΑΓΗΤΟ', 25, 'Θ', 'Φαγητό'],
-            ['ΑΛΛΑΓΗ ΑΣΦΑΛΙΣΤΙΚΟΥ', 40, 'Π', 'Λοιπά'], ['ΜΠΙΣΚΟΤΑ', 5, 'Π', 'Σούπερ Μάρκετ'],
-            ['ΣΟΥΠΕΡ', 40, 'Θ', 'Σούπερ Μάρκετ'], ['ΘΕΑΤΡΟ', 35, 'Π', 'Καφές-Ποτό-Κρασί'],
-            ['ΣΟΥΠΕΡ', 11, 'Θ', 'Σούπερ Μάρκετ'], ['ΚΡΕΑΣ', 24, 'Θ', 'Κρέας'],
-            ['ΣΟΥΠΕΡ', 97, 'Θ', 'Σούπερ Μάρκετ'], ['ΜΑΝΑΒΗΣ', 38, 'Θ', 'Μανάβης'],
-            ['ΦΑΓΗΤΟ', 37, 'Π', 'Φαγητό'], ['ΜΠΟΥΖΟΥΚΙΑ', 150, 'Θ', 'Καφές-Ποτό-Κρασί'],
-            ['ΤΑΞΙ', 24, 'Π', 'Λοιπά'], ['ΦΥΣΤΙΚΟΒΟΥΤΥΡΑ', 50, 'Θ', 'Σούπερ Μάρκετ'],
-            ['ΓΛΥΚΟ', 16, 'Π', 'Φαγητό'], ['ΚΑΦΕΣ', 10, 'Π', 'Καφές-Ποτό-Κρασί'],
-            ['ΧΑΛΒΑΣ', 24, 'Π', 'Σούπερ Μάρκετ'], ['ΦΑΓΗΤΟ', 22, 'Θ', 'Φαγητό'],
-            ['ΣΟΥΠΕΡ', 96, 'Θ', 'Σούπερ Μάρκετ'], ['ΔΩΡΟ ΚΟΙ', 29, 'Π', 'Δώρα'],
-            ['ΜΑΝΑΒΗΣ', 16, 'Θ', 'Μανάβης'], ['ΚΡΕΑΣ', 17, 'Θ', 'Κρέας'],
-            ['ΦΑΓΗΤΟ', 10, 'Π', 'Φαγητό']
-          ])
-        },
-        '2026-03': {
-          ratioT: 75, resT: 0, resP: 0,
-          expenses: mkExp([
-            ['ΔΕΗ', 56, 'Θ', 'Ρεύμα'], ['ΝΕΡΟ', 24, 'Θ', 'Νερό'],
-            ['ΚΟΙΝΟΧΡΗΣΤΑ', 138, 'Θ', 'Κοινόχρηστα'], ['ΔΩΡΟ ΗΛΕΚΤΡΑΣ', 30, 'Π', 'Δώρα'],
-            ['ΜΑΝΑΒΗΣ', 30, 'Θ', 'Μανάβης'], ['ΣΟΥΠΕΡ', 66, 'Π', 'Σούπερ Μάρκετ'],
-            ['Δώρο ΓΡΗΓΟΡΗ', 40, 'Θ', 'Δώρα'], ['ΔΟΣΗ ΘΕΡΜΟΣΙΦΩΝΑ', 61, 'Θ', 'Εξοπλισμός Σπιτιού'],
-            ['ΚΡΑΣΙΑ', 37, 'Θ', 'Καφές-Ποτό-Κρασί'], ['ΛΟΥΛΟΥΔΙΑ', 12, 'Π', 'Λοιπά'],
-            ['ΚΑΦΕΣ', 7, 'Π', 'Καφές-Ποτό-Κρασί'], ['ΠΑΡΚΙΝΓΚ', 10, 'Π', 'Λοιπά'],
-            ['ΡΕΥΜΑ', 11.6, 'Θ', 'Ρεύμα'], ['ΙΝΤΕΡΝΕΤ', 60, 'Θ', 'Ίντερνετ'],
-            ['ΣΟΥΠΕΡ', 5, 'Π', 'Σούπερ Μάρκετ'], ['ΜΑΝΑΒΗΣ', 10, 'Π', 'Μανάβης'],
-            ['ΚΑΦΕΣ', 5.5, 'Θ', 'Καφές-Ποτό-Κρασί'], ['ΜΑΝΑΒΗΣ', 39, 'Π', 'Μανάβης'],
-            ['ΚΡΕΑΣ', 10, 'Θ', 'Κρέας'], ['ΣΟΥΠΕΡ', 49, 'Θ', 'Σούπερ Μάρκετ'],
-            ['ΚΟΙΝΟΧΡΗΣΤΑ', 110, 'Θ', 'Κοινόχρηστα'], ['ΚΡΑΣΙ', 40, 'Π', 'Καφές-Ποτό-Κρασί'],
-            ['ΦΑΓΗΤΟ', 47, 'Θ', 'Φαγητό'], ['ΚΑΦΕΣ', 6, 'Θ', 'Καφές-Ποτό-Κρασί']
-          ])
-        },
-        '2026-04': {
-          ratioT: 75, resT: 0, resP: 0,
-          expenses: mkExp([
-            ['ΜΑΝΑΒΗΣ', 22, 'Π', 'Μανάβης'], ['ΣΟΥΠΕΡ', 11, 'Π', 'Σούπερ Μάρκετ'],
-            ['ΣΟΥΠΕΡ', 41, 'Θ', 'Σούπερ Μάρκετ'], ['ΚΡΑΣΙ', 46, 'Θ', 'Καφές-Ποτό-Κρασί'],
-            ['ΤΑΙΝΙΑ', 19, 'Θ', 'Καφές-Ποτό-Κρασί'], ['ΔΟΣΗ ΗΛΙΑΚΟΥ', 62, 'Θ', 'Εξοπλισμός Σπιτιού'],
-            ['ΣΟΥΠΕΡ', 47, 'Π', 'Σούπερ Μάρκετ'], ['ΦΑΓΗΤΟ', 46, 'Θ', 'Φαγητό'],
-            ['ΨΗΣΤΑΡΙΑ ΠΙΕΣΤΙΚΟ', 98, 'Θ', 'Εξοπλισμός Σπιτιού'], ['ΤΡΑΠΕΖΙ', 60, 'Θ', 'Εξοπλισμός Σπιτιού'],
-            ['ΜΑΝΑΒΗΣ', 10, 'Θ', 'Μανάβης'], ['ΜΑΝΑΒΗΣ', 20, 'Π', 'Μανάβης'],
-            ['ΦΑΓΗΤΟ', 75, 'Θ', 'Φαγητό'], ['ΡΕΥΜΑ', 70, 'Θ', 'Ρεύμα'],
-            ['ΓΡΑΦΕΙΟ', 80, 'Θ', 'Εξοπλισμός Σπιτιού'], ['ΔΩΡΟ ΜΠΑΜΠΑ', 55, 'Π', 'Δώρα'],
-            ['ΜΑΝΑΒΗΣ', 37, 'Π', 'Μανάβης'], ['ΚΡΕΑΣ', 33, 'Π', 'Κρέας'],
-            ['ΚΡΕΑΣ', 12, 'Θ', 'Κρέας'], ['ΣΟΥΠΕΡ', 77, 'Θ', 'Σούπερ Μάρκετ'],
-            ['ΚΟΙΝΟΧΡΗΣΤΑ', 58, 'Θ', 'Κοινόχρηστα'], ['ΦΑΓΗΤΟ', 22, 'Π', 'Φαγητό']
-          ])
-        },
-        '2026-05': {
-          ratioT: 75, resT: 0, resP: 0,
-          expenses: mkExp([
-            ['ΦΟΥΡΝΟΣ', 10, 'Π', 'Λοιπά'], ['ΣΟΥΠΕΡ', 13, 'Θ', 'Σούπερ Μάρκετ'],
-            ['ΦΑΓΗΤΟ', 43, 'Θ', 'Φαγητό'], ['ΜΕΛΙΑ', 20, 'Θ', 'Λοιπά'],
-            ['ΚΑΦΕΔΕΣ', 15, 'Π', 'Καφές-Ποτό-Κρασί'], ['ΓΛΥΚΑ', 20, 'Θ', 'Φαγητό'],
-            ['ΠΙΕΣΟΜΕΤΡΟ', 64, 'Θ', 'Λοιπά'], ['ΜΑΝΑΒΗΣ', 39, 'Θ', 'Μανάβης'],
-            ['ΣΟΥΠΕΡ', 8, 'Θ', 'Σούπερ Μάρκετ'], ['ΣΟΥΠΕΡ', 40, 'Θ', 'Σούπερ Μάρκετ'],
-            ['ΣΟΥΠΕΡ', 50, 'Π', 'Σούπερ Μάρκετ'], ['ΦΑΓΗΤΟ', 9, 'Θ', 'Φαγητό'],
-            ['ΦΑΓΗΤΟ', 82, 'Θ', 'Φαγητό'], ['ΣΚΑΛΑ', 30, 'Θ', 'Εξοπλισμός Σπιτιού'],
-            ['ΣΚΑΛΑ', 56, 'Π', 'Εξοπλισμός Σπιτιού'], ['ΚΑΦΕΣ', 10, 'Θ', 'Καφές-Ποτό-Κρασί'],
-            ['ΛΟΥΛΟΥΔΙΑ', 12.5, 'Π', 'Λοιπά'], ['ΨΗΣΤΑΡΙΑ ΠΙΕΣΤΙΚΟ', 98, 'Θ', 'Εξοπλισμός Σπιτιού'],
-            ['ΤΡΑΠΕΖΙ', 60, 'Θ', 'Εξοπλισμός Σπιτιού'], ['ΙΝΤΕΡΝΕΤ', 84, 'Θ', 'Ίντερνετ'],
-            ['ΣΟΥΠΕΡ', 30, 'Θ', 'Σούπερ Μάρκετ'], ['ΡΕΥΜΑ', 62, 'Θ', 'Ρεύμα'],
-            ['ΣΟΥΠΕΡ', 7, 'Π', 'Σούπερ Μάρκετ'], ['ΣΟΥΠΕΡ', 60, 'Π', 'Σούπερ Μάρκετ'],
-            ['ΣΟΥΠΕΡ', 7, 'Θ', 'Σούπερ Μάρκετ'], ['ΚΑΦΕΣ', 10, 'Π', 'Καφές-Ποτό-Κρασί'],
-            ['ΦΑΓΗΤΟ', 52, 'Θ', 'Φαγητό'], ['ΚΑΦΕΣ', 20, 'Π', 'Καφές-Ποτό-Κρασί']
-          ])
-        },
-        '2026-06': {
-          ratioT: 75, resT: 0, resP: 0,
-          expenses: mkExp([
-            ['ΜΑΝΑΒΗΣ', 51, 'Θ', 'Μανάβης'], ['ΚΡΕΑΣ', 40, 'Π', 'Κρέας'],
-            ['ΦΑΓΗΤΟ', 20, 'Π', 'Φαγητό'], ['ΝΕΡΟ', 23.5, 'Θ', 'Νερό'],
-            ['ΚΟΙΝΟΧΡΗΣΤΑ', 43.5, 'Θ', 'Κοινόχρηστα'], ['ΦΥΣΤΙΚΟΒΟΥΤΥΡΑ', 38.6, 'Θ', 'Σούπερ Μάρκετ'],
-            ['ΦΙΛΤΡΟ ΝΕΡΟΥ', 29, 'Θ', 'Εξοπλισμός Σπιτιού'], ['ΣΟΥΠΕΡ', 50, 'Π', 'Σούπερ Μάρκετ'],
-            ['ΣΟΥΠΕΡ', 48, 'Θ', 'Σούπερ Μάρκετ'], ['ΘΥΡΟΤΗΛΕΟΡΑΣΗ', 45, 'Θ', 'Εξοπλισμός Σπιτιού'],
-            ['ΔΟΣΗ ΣΥΣΚΕΥΩΝ', 98, 'Θ', 'Εξοπλισμός Σπιτιού'], ['ΣΟΥΠΕΡ', 51, 'Θ', 'Σούπερ Μάρκετ'],
-            ['ΚΡΑΣΙ', 40, 'Π', 'Καφές-Ποτό-Κρασί'], ['ΜΑΝΑΒΗΣ', 39, 'Θ', 'Μανάβης'],
-            ['ΦΑΓΗΤΟ', 65, 'Θ', 'Φαγητό'], ['ΦΥΣΤΙΚΟΒΟΥΤΥΡΑ', 38, 'Θ', 'Σούπερ Μάρκετ'],
-            ['ΑΝΤΙΚΟΥΝΟΥΠΙΚΟ', 8, 'Π', 'Λοιπά'], ['ΦΑΓΗΤΟ', 5, 'Θ', 'Φαγητό'],
-            ['ΦΑΓΗΤΟ', 20, 'Π', 'Φαγητό'], ['ΣΟΥΠΕΡ', 15, 'Π', 'Σούπερ Μάρκετ'],
-            ['ΜΑΝΑΒΗΣ', 29, 'Θ', 'Μανάβης'], ['ΦΑΓΗΤΟ', 55, 'Θ', 'Φαγητό'],
-            ['ΡΕΥΜΑ', 64, 'Θ', 'Ρεύμα'], ['ΦΑΓΗΤΟ', 36, 'Θ', 'Φαγητό'],
-            ['ΦΑΓΗΤΟ', 50, 'Θ', 'Φαγητό'], ['ΔΩΡΟ ΔΗΜΗΤΡΗ', 50, 'Π', 'Δώρα'],
-            ['ΕΙΣΙΤΗΡΙΑ', 44, 'Θ', 'Καφές-Ποτό-Κρασί'], ['ΣΟΥΠΕΡ', 86, 'Θ', 'Σούπερ Μάρκετ'],
-            ['ΜΑΝΑΒΗΣ', 30, 'Π', 'Μανάβης'], ['ΨΑΡΙΑ', 38, 'Π', 'Ψάρια'],
-            ['ΓΛΥΚΑ', 10, 'Π', 'Φαγητό']
-          ])
-        },
-        '2026-07': {
-          ratioT: 75, resT: 0, resP: 0,
-          expenses: mkExp([
-            ['ΤΑΞΙ', 15, 'Π', 'Λοιπά'], ['ΣΟΥΠΕΡ', 23, 'Π', 'Σούπερ Μάρκετ'],
-            ['ΚΟΙΝΟΧΡΗΣΤΑ', 42, 'Θ', 'Κοινόχρηστα'], ['ΦΑΓΗΤΟ', 57, 'Θ', 'Φαγητό'],
-            ['ΣΟΥΠΕΡ', 134, 'Θ', 'Σούπερ Μάρκετ'], ['ΜΑΝΑΒΗΣ', 41, 'Π', 'Μανάβης'],
-            ['ΦΑΓΗΤΟ', 27, 'Θ', 'Φαγητό'], ['ΠΑΝΗΓΥΡΙ', 10, 'Θ', 'Καφές-Ποτό-Κρασί'],
-            ['ΠΑΤΑΤΕΣ', 16, 'Π', 'Μανάβης'], ['ΚΟΡΝΙΖΕΣ', 30, 'Θ', 'Εξοπλισμός Σπιτιού'],
-            ['ΚΑΘΑΡΙΣΤΡΙΑ', 35, 'Π', 'Καθαρίστρια'], ['ΚΡΕΑΣ', 73, 'Θ', 'Κρέας'],
-            ['ΚΑΘΑΡΙΣΤΡΙΑ', 20, 'Π', 'Καθαρίστρια'], ['ΚΑΦΕΔΕΣ', 14, 'Θ', 'Καφές-Ποτό-Κρασί'],
-            ['ΦΑΓΗΤΟ', 39, 'Θ', 'Φαγητό'], ['ΚΑΦΕΔΕΣ', 13, 'Θ', 'Καφές-Ποτό-Κρασί'],
-            ['ΔΙΟΔΙΑ', 10, 'Θ', 'Λοιπά'], ['ΔΩΡΟ ΓΙΑΝΝΗ', 50, 'Θ', 'Δώρα'],
-            ['ΙΝΤΕΡΝΕΤ', 94, 'Θ', 'Ίντερνετ'], ['ΚΟΙΝΟΧΡΗΣΤΑ', 40, 'Θ', 'Κοινόχρηστα'],
-            ['ΡΕΥΜΑ', 63, 'Θ', 'Ρεύμα'], ['ΚΑΘΑΡΙΣΤΡΙΑ', 20, 'Θ', 'Καθαρίστρια'],
-            ['ΦΑΓΗΤΟ', 68, 'Π', 'Φαγητό'], ['ΣΟΥΠΕΡ', 27, 'Π', 'Σούπερ Μάρκετ'],
-            ['ΜΑΝΑΒΗΣ', 12, 'Θ', 'Μανάβης'], ['ΔΩΡΟ ΒΑΣΙΛΗ', 30, 'Π', 'Δώρα'],
-            ['ΔΩΡΟ ΒΑΣΙΛΗ', 70, 'Θ', 'Δώρα']
-          ])
-        },
-        '2026-08': {
-          ratioT: 75, resT: 0, resP: 6.7,
-          expenses: mkExp([
-            ['ΣΟΥΠΕΡ', 31, 'Θ', 'Σούπερ Μάρκετ'], ['ΜΑΝΑΒΗΣ', 12, 'Θ', 'Μανάβης'],
-            ['ΗΛΕΚΤΡΟΛΟΓΟΣ', 100, 'Θ', 'Εξοπλισμός Σπιτιού'], ['ΔΩΡΕΑ', 32, 'Π', 'Δώρα'],
-            ['ΦΑΓΗΤΟ', 54, 'Θ', 'Φαγητό'], ['ΔΩΡΟ', 25, 'Π', 'Δώρα'],
-            ['ΚΡΗΤΗ', 41, 'Π', 'Λοιπά'], ['ΡΕΥΜΑ', 63, 'Θ', 'Ρεύμα'],
-            ['ΣΟΥΠΕΡ', 190, 'Π', 'Σούπερ Μάρκετ'], ['ΜΑΝΑΒΗΣ', 43, 'Θ', 'Μανάβης'],
-            ['ΚΡΕΑΣ', 43, 'Θ', 'Κρέας'], ['ΔΩΡΟ ΚΩΝΣΤΑΝΤΙΝΟΥ', 40, 'Θ', 'Δώρα'],
-            ['ΚΑΘΑΡΙΣΤΡΙΑ', 25, 'Θ', 'Καθαρίστρια'], ['ΠΟΤΟ', 22, 'Θ', 'Καφές-Ποτό-Κρασί'],
-            ['ΦΑΓΗΤΟ', 38, 'Θ', 'Φαγητό'], ['ΚΟΙΝΟΧΡΗΣΤΑ', 38.5, 'Θ', 'Κοινόχρηστα'],
-            ['ΣΟΥΠΕΡ', 46, 'Θ', 'Σούπερ Μάρκετ']
-          ])
-        },
-        '2026-09': {
-          ratioT: 75, resT: 15, resP: 83.82,
-          expenses: mkExp([
-            ['ΔΩΡΟ ΤΣΑΝΤΑ', 51, 'Π', 'Δώρα'], ['ΔΩΡΟ ΑΝΙΨΙΑ', 45, 'Θ', 'Δώρα'],
-            ['ΠΕΖΟΠΟΡΙΑ', 70, 'Θ', 'Καφές-Ποτό-Κρασί'], ['ΚΡΑΣΙΑ', 43, 'Θ', 'Καφές-Ποτό-Κρασί'],
-            ['ΦΑΓΗΤΟ', 20, 'Θ', 'Φαγητό'], ['ΝΕΡΟ', 22, 'Θ', 'Νερό'],
-            ['ΠΟΤΟ', 60, 'Θ', 'Καφές-Ποτό-Κρασί'], ['ΣΟΥΠΕΡ', 47, 'Θ', 'Σούπερ Μάρκετ'],
-            ['ΦΑΓΗΤΟ', 10, 'Θ', 'Φαγητό'], ['ΦΑΓΗΤΟ', 73, 'Θ', 'Φαγητό'],
-            ['ΣΟΥΠΕΡ', 20, 'Θ', 'Σούπερ Μάρκετ'], ['ΕΙΔΗ ΠΕΖΟΠΟΡΙΑΣ', 162, 'Θ', 'Λοιπά'],
-            ['ΣΟΥΠΕΡ', 15, 'Π', 'Σούπερ Μάρκετ'], ['ΚΑΘΑΡΙΣΤΡΙΑ', 45, 'Π', 'Καθαρίστρια'],
-            ['ΡΕΥΜΑ', 63, 'Θ', 'Ρεύμα'], ['ΙΝΤΕΡΝΕΤ', 94, 'Θ', 'Ίντερνετ'],
-            ['ΣΟΥΠΕΡ', 57, 'Θ', 'Σούπερ Μάρκετ'], ['ΜΑΝΑΒΗΣ', 35, 'Θ', 'Μανάβης'],
-            ['ΚΟΙΝΟΧΡΗΣΤΑ', 39, 'Π', 'Κοινόχρηστα'], ['ΚΑΦΕΣ', 6, 'Π', 'Καφές-Ποτό-Κρασί'],
-            ['ΚΑΦΕΣ', 20, 'Θ', 'Καφές-Ποτό-Κρασί']
-          ])
-        },
-        '2026-10': {
-          ratioT: 75, resT: 220, resP: 0,
-          expenses: mkExp([
-            ['ΣΟΥΠΕΡ', 16, 'Π', 'Σούπερ Μάρκετ'], ['ΓΛΥΚΟ ΓΙΑΝΝΗ', 12, 'Π', 'Φαγητό'],
-            ['ΤΑΞΙ', 20, 'Π', 'Λοιπά'], ['ΣΟΥΠΕΡ', 50, 'Π', 'Σούπερ Μάρκετ'],
-            ['ΔΩΡΟ ΑΝΔΡΙΑΝΑ', 50, 'Π', 'Δώρα'], ['ΣΟΥΠΕΡ', 20, 'Π', 'Σούπερ Μάρκετ'],
-            ['ΚΟΙΝΟΧΡΗΣΤΑ', 38.19, 'Π', 'Κοινόχρηστα'], ['ΡΕΥΜΑ', 63.92, 'Π', 'Ρεύμα'],
-            ['ΣΟΥΠΕΡ', 68, 'Θ', 'Σούπερ Μάρκετ'], ['ΜΑΝΑΒΗΣ', 43, 'Θ', 'Μανάβης'],
-            ['ΠΟΤΟ', 20, 'Π', 'Καφές-Ποτό-Κρασί'], ['ΣΑΝΤΟΥΙΤΣ', 12, 'Π', 'Φαγητό'],
-            ['PARKING', 15, 'Π', 'Λοιπά'], ['ΚΑΘΑΡΙΣΤΡΙΑ', 50, 'Π', 'Καθαρίστρια'],
-            ['ΚΕΡΑΣΜΑΤΑ', 45, 'Π', 'Φαγητό'], ['ΠΟΤΟ', 60, 'Θ', 'Καφές-Ποτό-Κρασί'],
-            ['ΦΑΓΗΤΟ', 42, 'Π', 'Φαγητό'], ['ΦΑΓΗΤΟ', 50, 'Θ', 'Φαγητό']
-          ])
-        },
-        '2026-11': {
-          ratioT: 75, resT: 0, resP: 95,
-          expenses: mkExp([
-            ['ΣΟΥΠΕΡ', 117, 'Θ', 'Σούπερ Μάρκετ'], ['ΣΟΥΠΕΡ', 17, 'Θ', 'Σούπερ Μάρκετ'],
-            ['ΦΑΓΗΤΟ', 45, 'Θ', 'Φαγητό'], ['ΔΩΡΟ ΖΕΦΗΣ', 42, 'Π', 'Δώρα'],
-            ['ΑΡΩΜΑΤΙΚΑ', 25, 'Π', 'Εξοπλισμός Σπιτιού'], ['ΚΑΘΑΡΙΣΤΡΙΑ', 10, 'Π', 'Καθαρίστρια'],
-            ['ΚΑΘΑΡΙΣΤΡΙΑ', 10, 'Θ', 'Καθαρίστρια'], ['ΣΟΥΠΕΡ', 6, 'Θ', 'Σούπερ Μάρκετ'],
-            ['ΦΑΓΗΤΟ', 30, 'Θ', 'Φαγητό'], ['ΦΑΓΗΤΟ', 10, 'Π', 'Φαγητό'],
-            ['ΦΑΓΗΤΟ', 40, 'Θ', 'Φαγητό'], ['ΣΟΥΠΕΡ', 140, 'Θ', 'Σούπερ Μάρκετ'],
-            ['ΙΝΤΕΡΝΕΤ', 96, 'Θ', 'Ίντερνετ'], ['ΡΕΥΜΑ', 63.22, 'Θ', 'Ρεύμα'],
-            ['ΦΑΓΗΤΟ', 27, 'Θ', 'Φαγητό'], ['ΔΟΣΗ ΕΠΙΠΛΑ', 62, 'Θ', 'Εξοπλισμός Σπιτιού'],
-            ['ΦΑΓΗΤΟ', 45, 'Θ', 'Φαγητό'], ['ΦΑΓΗΤΟ', 19, 'Π', 'Φαγητό'],
-            ['ΣΟΥΠΕΡ', 49, 'Θ', 'Σούπερ Μάρκετ'], ['ΦΑΡΜΑΚΕΙΟ', 30, 'Θ', 'Λοιπά'],
-            ['ΝΕΡΟ', 20, 'Θ', 'Νερό'], ['ΣΟΥΠΕΡ', 10, 'Π', 'Σούπερ Μάρκετ']
-          ])
-        },
-        '2026-12': {
-          ratioT: 75, resT: 0, resP: 0,
-          expenses: mkExp([
-            ['ΣΟΥΠΕΡ', 26, 'Π', 'Σούπερ Μάρκετ'],
-            ['ΕΙΣΙΤΗΡΙΑ ΡΙΖΟΥ', 52, 'Π', 'Καφές-Ποτό-Κρασί'],
-            ['ΚΟΙΝΟΧΡΗΣΤΑ', 62, 'Θ', 'Κοινόχρηστα']
-          ])
-        }
-      };
-
-      const thanos2026 = {
-        startBank: 5000,
-        incomes: [
-          { name: 'Ερευνητικό', amount: 4680 },
-          { name: 'Πρόωση', amount: 2200 },
-          { name: 'Δουλειά', amount: 24000 },
-          { name: 'Πρόωση Operation', amount: 1800 }
-        ],
-        monthlyExpenses: [
-          { name: 'Βενζίνη', amount: 160 },
-          { name: 'Κινητό', amount: 35 },
-          { name: 'Συνδρομές', amount: 25 },
-          { name: 'Χρύσα', amount: 160 },
-          { name: 'Μπουζούκι', amount: 80 },
-          { name: 'Κοινά Σπιτιού (Ίντερνετ/Κοιν/Σούπερ/Ρεύμα)', amount: 450 },
-          { name: 'Διασκέδαση', amount: 300 },
-          { name: 'Λοιπά', amount: 150 }
-        ],
-        annualExpenses: [
-          { name: 'Service αμάξι', amount: 450 },
-          { name: 'Ασφάλεια αμάξι', amount: 420 },
-          { name: 'Γυμναστήριο', amount: 600 },
-          { name: 'ΕΝΦΙΑ', amount: 175 },
-          { name: 'Ασφάλεια σπίτι', amount: 160 },
-          { name: 'Διακοπές', amount: 2500 },
-          { name: 'Ρούχα-Παπούτσια', amount: 800 },
-          { name: 'Εξετάσεις-Γιατρός', amount: 300 }
-        ],
-        extraExpenses: [
-          { name: 'Ηλιακός', amount: 270 },
-          { name: 'Φόρος 2025', amount: 725 },
-          { name: 'STEM', amount: 175 },
-          { name: 'D', amount: 800 },
-          { name: 'Ρούχα Δουλειάς', amount: 350 }
-        ],
-        monthlyProjectionIncomes: [
-          [{ label: 'Μισθός', amount: 2000 }],
-          [{ label: 'Μισθός', amount: 1900 }, { label: 'Πρόωση', amount: 150 }],
-          [{ label: 'Μισθός', amount: 1500 }, { label: 'Πρόωση', amount: 150 }],
-          [{ label: 'Μισθός', amount: 1500 }, { label: 'Ερευνητικό', amount: 1155 }, { label: 'Πρόωση', amount: 150 }],
-          [{ label: 'Μισθός', amount: 1500 }, { label: 'Πρόωση', amount: 800 }, { label: 'Πρόωση Op', amount: 150 }],
-          [{ label: 'Μισθός', amount: 1500 }, { label: 'Πρόωση', amount: 800 }, { label: 'Πρόωση Op', amount: 150 }],
-          [{ label: 'Μισθός', amount: 1500 }, { label: 'Ερευνητικό', amount: 1155 }, { label: 'Πρόωση Op', amount: 150 }],
-          [{ label: 'Μισθός', amount: 1500 }, { label: 'Επίδομα Στόλου', amount: 1500 }, { label: 'Πρόωση Op', amount: 150 }],
-          [{ label: 'Μισθός', amount: 1500 }, { label: 'Πρόωση Op', amount: 150 }],
-          [{ label: 'Μισθός', amount: 1500 }, { label: 'Ερευνητικό', amount: 2300 }, { label: 'Πρόωση Op', amount: 150 }],
-          [{ label: 'Μισθός', amount: 1500 }, { label: 'Πρόωση', amount: 800 }, { label: 'Πλεύσιμα', amount: 150 }, { label: 'Πρόωση Op', amount: 150 }],
-          [{ label: 'Μισθός', amount: 1500 }, { label: 'Πρόωση', amount: 800 }, { label: 'Πρόωση Op', amount: 150 }, { label: 'Επίδομα Στόλου', amount: 2000 }, { label: 'Πλεύσιμα', amount: 500 }]
-        ]
-      };
-
-      const paraskevi2026 = {
-        startBank: 6250,
-        incomes: [
-          { name: "Κατ' οίκον", amount: 4200 },
-          { name: 'Δουλειά', amount: 14400 }
-        ],
-        monthlyExpenses: [
-          { name: 'Νύχια', amount: 12 },
-          { name: 'Κινητό', amount: 15 },
-          { name: 'Ψυχολόγος', amount: 160 },
-          { name: 'Διασκέδαση', amount: 70 },
-          { name: 'Λοιπά', amount: 100 },
-          { name: 'Κοινά Σπιτιού', amount: 150 },
-          { name: 'Διασκέδαση με Θάνο', amount: 100 }
-        ],
-        annualExpenses: [
-          { name: 'Λογιστής', amount: 360 },
-          { name: 'Κρατήσεις', amount: 1920 },
-          { name: 'Ψώνια', amount: 600 },
-          { name: 'Διακοπές', amount: 2500 },
-          { name: 'Εξετάσεις & Γιατροί', amount: 200 },
-          { name: 'Βαφτιστήρια', amount: 250 }
-        ],
-        extraExpenses: [
-          { name: 'Φόρος 2025', amount: 450 }
-        ],
-        monthlyProjectionIncomes: Array.from({ length: 12 }, () => [
-          { label: 'Δουλειά', amount: 1200 },
-          { label: "Κατ' οίκον", amount: 350 }
-        ])
-      };
-
-      return {
-        sharedYears: [2025, 2026, 2027],
-        customCategories: [],
-        sharedMonths,
-        personal: {
-          thanos: { '2026': thanos2026, '2027': clonePersonalYear(thanos2026) },
-          paraskevi: { '2026': paraskevi2026, '2027': clonePersonalYear(paraskevi2026) }
-        },
-        house: {
-          projects: [
-            { name: 'Αλλαγή Νεροχύτη', min: 250, max: 300, status: 'Εκκρεμεί' },
-            { name: 'Αλλαγή Πορτών Δωματίων', min: 1500, max: 2000, status: 'Εκκρεμεί' },
-            { name: 'Αλλαγή Ντουλαπών', min: 2000, max: 2500, status: 'Εκκρεμεί' },
-            { name: 'Συναγερμός', min: 500, max: 800, status: 'Εκκρεμεί' },
-            { name: 'Ανακαίνιση Μπάνιου', min: 4000, max: 6000, status: 'Εκκρεμεί' },
-            { name: 'Ενεργειακό Τζάκι', min: 3000, max: 4000, status: 'Εκκρεμεί' }
-          ],
-          upcoming: [
-            { name: 'Εξωτερική Ντουλάπα', amount: 130, status: 'Εκκρεμεί' },
-            { name: 'Καθρέφτης', amount: 100, status: 'Εκκρεμεί' },
-            { name: 'Ρολόι', amount: 40, status: 'Εκκρεμεί' },
-            { name: 'Πόστερ', amount: 50, status: 'Εκκρεμεί' }
-          ]
-        }
-      };
-    }
-
-    function clonePersonalYear(src) {
-      return JSON.parse(JSON.stringify(src));
-    }
-
-    /* =========================================================================
-       3. STATE MANAGEMENT & LOCAL STORAGE
-    ========================================================================= */
-    let state = loadLocalState();
-
-    function loadLocalState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && parsed.sharedMonths && parsed.personal && parsed.house) {
-            return parsed;
-          }
-        }
-      } catch (e) {
-        console.warn('LocalStorage load error:', e);
-      }
-      return createDefaultState();
-    }
-
-    function saveState(triggerCloud = true) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        console.warn('LocalStorage save error:', e);
-      }
-      if (triggerCloud) {
-        scheduleCloudSave();
-      }
-    }
-
-    function fmtEur(num) {
-      const n = Number(num) || 0;
-      return n.toLocaleString('el-GR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
-    }
-
-    function fmtNum(num) {
-      const n = Number(num) || 0;
-      return n.toLocaleString('el-GR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function showToast(msg) {
-      const container = document.getElementById('toastContainer');
-      if (!container) return;
-      const el = document.createElement('div');
-      el.className = 'toast';
-      el.textContent = msg;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transition = 'opacity 0.25s ease';
-        setTimeout(() => el.remove(), 260);
-      }, 2800);
-    }
-
-    /* =========================================================================
-       4. SUPABASE CLOUD SYNC (REALTIME + REST FALLBACK)
-    ========================================================================= */
-    function getSbClient() {
-      if (sbClient) return sbClient;
-      try {
-        if (window.supabase && typeof window.supabase.createClient === 'function') {
-          sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-        }
-      } catch (e) {
-        console.warn('Supabase client init error:', e);
-      }
-      return sbClient;
-    }
-
-    function setSyncBadge(status, errorDetail = '') {
-      const el = document.getElementById('syncBadge');
-      if (!el) return;
-      el.className = 'sync-badge ' + (status === 'synced' ? 'synced' : status === 'saving' ? 'saving' : 'offline');
-      if (status === 'synced') {
-        el.textContent = '☁️ Συγχρονισμένο';
-        el.title = 'Συγχρονισμένο με Supabase (κλικ για έλεγχο)';
-      } else if (status === 'saving') {
-        el.textContent = '💾 Αποθήκευση...';
-        el.title = 'Αποθήκευση στο Supabase...';
-      } else {
-        el.textContent = '⚠️ Τοπική αποθήκευση';
-        el.title = errorDetail ? `Σφάλμα Supabase: ${errorDetail} (κλικ για επανάληψη)` : 'Αδυναμία σύνδεσης με Supabase (κλικ για επανάληψη)';
-      }
-    }
-
-    async function restSelectMain() {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/spitaki_data?id=eq.main&select=payload,updated_at`, {
-        headers: {
-          'apikey': SUPABASE_KEY,
-          'Authorization': `Bearer ${SUPABASE_KEY}`
-        }
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const rows = await res.json();
-      return rows && rows.length > 0 ? rows[0] : null;
-    }
-
-    async function restUpsertMain(payload) {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/spitaki_data`, {
-        method: 'POST',
-        headers: {
-          'apikey': SUPABASE_KEY,
-          'Authorization': `Bearer ${SUPABASE_KEY}`,
-          'Content-Type': 'application/json',
-          'Prefer': 'resolution=merge-duplicates'
-        },
-        body: JSON.stringify({
-          id: 'main',
-          payload,
-          updated_at: new Date().toISOString()
-        })
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    }
-
-    function scheduleCloudSave() {
-      setSyncBadge('saving');
-      if (saveDebounceTimer) clearTimeout(saveDebounceTimer);
-      saveDebounceTimer = setTimeout(async () => {
-        try {
-          const nowTs = Date.now();
-          lastKnownUpdatedAt = nowTs;
-          const payload = { ...state, _clientId: CLIENT_ID, _updatedAt: nowTs };
-          const client = getSbClient();
-          if (client) {
-            const { error } = await client.from('spitaki_data').upsert({
-              id: 'main',
-              payload,
-              updated_at: new Date().toISOString()
-            });
-            if (error) throw error;
-          } else {
-            await restUpsertMain(payload);
-          }
-          setSyncBadge('synced');
-        } catch (err) {
-          console.error('Supabase save error:', err);
-          setSyncBadge('offline', err?.message || String(err));
-        }
-      }, 400);
-    }
-
-    function applyRemotePayload(payload, notify = false) {
-      if (!payload || !payload.sharedMonths || !payload.personal || !payload.house) return;
-      const { _clientId, _updatedAt, ...cleanState } = payload;
-      state = cleanState;
-      lastKnownUpdatedAt = Number(_updatedAt) || Date.now();
-      saveState(false);
-      renderActiveTab();
-      if (notify) showToast('☁️ Ενημερώθηκε από άλλη συσκευή');
-    }
-
-    async function fetchLatestFromCloud(isResume = false) {
-      try {
-        let data = null;
-        const client = getSbClient();
-        if (client) {
-          const res = await client
-            .from('spitaki_data')
-            .select('payload, updated_at')
-            .eq('id', 'main')
-            .maybeSingle();
-          if (res.error) throw res.error;
-          data = res.data;
-        } else {
-          data = await restSelectMain();
-        }
-
-        if (data && data.payload && data.payload.sharedMonths) {
-          const remoteTs = Number(data.payload._updatedAt) || new Date(data.updated_at).getTime() || 0;
-          if (!isResume || remoteTs > lastKnownUpdatedAt) {
-            applyRemotePayload(data.payload, isResume);
-          }
-          setSyncBadge('synced');
-        } else if (!isResume) {
-          const nowTs = Date.now();
-          lastKnownUpdatedAt = nowTs;
-          const payload = { ...state, _clientId: CLIENT_ID, _updatedAt: nowTs };
-          if (client) {
-            const { error } = await client.from('spitaki_data').upsert({
-              id: 'main',
-              payload,
-              updated_at: new Date().toISOString()
-            });
-            if (error) throw error;
-          } else {
-            await restUpsertMain(payload);
-          }
-          setSyncBadge('synced');
-        }
-      } catch (err) {
-        console.error('Supabase fetch error:', err);
-        setSyncBadge('offline', err?.message || String(err));
-      }
-    }
-
-    function retryCloudSync() {
-      setSyncBadge('saving');
-      fetchLatestFromCloud(false);
-    }
-
-    function initSupabaseSync() {
-      fetchLatestFromCloud(false);
-      try {
-        const client = getSbClient();
-        if (client) {
-          client
-            .channel('spitaki-sync-channel')
-            .on(
-              'postgres_changes',
-              { event: '*', schema: 'public', table: 'spitaki_data', filter: 'id=eq.main' },
-              (change) => {
-                const newPayload = change?.new?.payload;
-                if (newPayload && newPayload._clientId !== CLIENT_ID) {
-                  applyRemotePayload(newPayload, true);
-                  setSyncBadge('synced');
-                }
-              }
-            )
-            .subscribe();
-        }
-      } catch (err) {
-        console.warn('Realtime subscribe error:', err);
-      }
-
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') {
-          fetchLatestFromCloud(true);
-        }
-      });
-    }
-
-    /* =========================================================================
-       5. PWA ICON, MANIFEST & THEME
-    ========================================================================= */
-    function initMobileIconAndManifest() {
-      try {
-        const canvas = document.createElement('canvas');
-        canvas.width = 512;
-        canvas.height = 512;
-        const ctx = canvas.getContext('2d');
-
-        // Rounded gradient background
-        const grad = ctx.createLinearGradient(0, 0, 512, 512);
-        grad.addColorStop(0, '#10b981');
-        grad.addColorStop(0.52, '#06b6d4');
-        grad.addColorStop(1, '#ec4899');
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.roundRect(0, 0, 512, 512, 112);
-        ctx.fill();
-
-        // House roof & body
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.moveTo(256, 86);
-        ctx.lineTo(108, 212);
-        ctx.lineTo(146, 212);
-        ctx.lineTo(146, 344);
-        ctx.lineTo(366, 344);
-        ctx.lineTo(366, 212);
-        ctx.lineTo(404, 212);
-        ctx.closePath();
-        ctx.fill();
-
-        // Red heart inside house
-        ctx.fillStyle = '#f43f5e';
-        ctx.beginPath();
-        ctx.moveTo(256, 304);
-        ctx.bezierCurveTo(256, 304, 192, 262, 192, 224);
-        ctx.bezierCurveTo(192, 198, 214, 184, 234, 184);
-        ctx.bezierCurveTo(247, 184, 256, 193, 256, 198);
-        ctx.bezierCurveTo(256, 193, 265, 184, 278, 184);
-        ctx.bezierCurveTo(298, 184, 320, 198, 320, 224);
-        ctx.bezierCurveTo(320, 262, 256, 304, 256, 304);
-        ctx.fill();
-
-        // Text label
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '800 58px Inter, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('Σπιτάκι ❤️', 256, 434);
-
-        const iconUrl = canvas.toDataURL('image/png');
-        const appleLink = document.createElement('link');
-        appleLink.rel = 'apple-touch-icon';
-        appleLink.href = iconUrl;
-        document.head.appendChild(appleLink);
-
-        const favicon = document.createElement('link');
-        favicon.rel = 'icon';
-        favicon.type = 'image/png';
-        favicon.href = iconUrl;
-        document.head.appendChild(favicon);
-
-        const manifest = {
-          name: 'Σπιτάκι ❤️ - Θάνος & Παρασκευή',
-          short_name: 'Σπιτάκι ❤️',
-          start_url: '.',
-          display: 'standalone',
-          background_color: '#0b1120',
-          theme_color: '#0b1120',
-          icons: [{ src: iconUrl, sizes: '512x512', type: 'image/png' }]
-        };
-        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
-        const manifestLink = document.createElement('link');
-        manifestLink.rel = 'manifest';
-        manifestLink.href = URL.createObjectURL(blob);
-        document.head.appendChild(manifestLink);
-      } catch (e) {
-        console.warn('PWA icon error:', e);
-      }
-    }
-
-    function initTheme() {
-      const saved = localStorage.getItem(THEME_KEY) || 'dark';
-      document.documentElement.setAttribute('data-theme', saved);
-      const btn = document.getElementById('themeToggleBtn');
-      if (btn) btn.textContent = saved === 'dark' ? '☀️' : '🌙';
-    }
-
-    function toggleTheme() {
-      const cur = document.documentElement.getAttribute('data-theme') || 'dark';
-      const next = cur === 'dark' ? 'light' : 'dark';
-      document.documentElement.setAttribute('data-theme', next);
-      localStorage.setItem(THEME_KEY, next);
-      const btn = document.getElementById('themeToggleBtn');
-      if (btn) btn.textContent = next === 'dark' ? '☀️' : '🌙';
-      renderActiveTab();
-    }
-
-    /* =========================================================================
-       6. NAVIGATION
-    ========================================================================= */
-    function switchTab(tabId) {
-      activeTab = tabId;
-      document.querySelectorAll('.nav-tab').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.tab === tabId);
-      });
-      document.querySelectorAll('.tab-panel').forEach(panel => {
-        panel.classList.toggle('active', panel.id === 'tab-' + tabId);
-      });
-      renderActiveTab();
-    }
-
-    function renderActiveTab() {
-      if (activeTab === 'shared') renderSharedTab();
-      else if (activeTab === 'thanos') renderPersonalTab('thanos');
-      else if (activeTab === 'paraskevi') renderPersonalTab('paraskevi');
-      else if (activeTab === 'house') renderHouseTab();
-    }
-
-    /* =========================================================================
-       7. TAB 1: ΚΟΙΝΑ ΕΞΟΔΑ
-    ========================================================================= */
-    function getMonthKey(year, month) {
-      return `${year}-${String(month).padStart(2, '0')}`;
-    }
-
-    function getOrCreateMonthData(year, month) {
-      const key = getMonthKey(year, month);
-      if (!state.sharedMonths[key]) {
-        state.sharedMonths[key] = { ratioT: 75, resT: 0, resP: 0, expenses: [] };
-      }
-      return state.sharedMonths[key];
-    }
-
-    function getAllCategories() {
-      return [...DEFAULT_CATEGORIES, ...(state.customCategories || [])];
-    }
-
-    function renderSharedTab() {
-      if (!state.sharedYears.includes(selectedSharedYear)) {
-        state.sharedYears.push(selectedSharedYear);
-        state.sharedYears.sort((a, b) => a - b);
-      }
-
-      // Year select
-      const yearSel = document.getElementById('sharedYearSelect');
-      yearSel.innerHTML = state.sharedYears
-        .map(y => `<option value="${y}" ${y === selectedSharedYear ? 'selected' : ''}>${y}</option>`)
-        .join('');
-
-      // Month select
-      const monthSel = document.getElementById('sharedMonthSelect');
-      monthSel.innerHTML = MONTHS_FULL.map((m, idx) => {
-        const mNum = idx + 1;
-        const mData = state.sharedMonths[getMonthKey(selectedSharedYear, mNum)];
-        const count = mData ? mData.expenses.length : 0;
-        return `<option value="${mNum}" ${mNum === selectedSharedMonth ? 'selected' : ''}>${m} (${count})</option>`;
-      }).join('');
-
-      const mData = getOrCreateMonthData(selectedSharedYear, selectedSharedMonth);
-      const ratioT = Number(mData.ratioT ?? 75);
-      const ratioP = 100 - ratioT;
-
-      // Ratio controls
-      document.getElementById('ratioBtn75').className = 'btn btn-sm ' + (ratioT === 75 ? 'btn-active-pill' : '');
-      document.getElementById('ratioBtn50').className = 'btn btn-sm ' + (ratioT === 50 ? 'btn-active-pill' : '');
-      document.getElementById('ratioThanosInput').value = ratioT;
-      document.getElementById('ratioParaskeviLabel').textContent = `% / ${ratioP}%`;
-
-      // Calculations
-      let total = 0, paidT = 0, paidP = 0;
-      mData.expenses.forEach(e => {
-        const amt = Number(e.amount) || 0;
-        total += amt;
-        if (e.payer === 'Θ') paidT += amt;
-        else paidP += amt;
-      });
-      const resT = Number(mData.resT) || 0;
-      const resP = Number(mData.resP) || 0;
-
-      const owesT = Math.max(0, (ratioT / 100) * total - paidT - resT + resP);
-      const owesP = Math.max(0, (ratioP / 100) * total - paidP - resP + resT);
-
-      const monthTitle = `${MONTHS_FULL[selectedSharedMonth - 1]} ${selectedSharedYear}`;
-      document.getElementById('kpiSharedTotalLabel').textContent = `ΣΥΝΟΛΟ ${monthTitle.toUpperCase()}`;
-      document.getElementById('kpiSharedTotal').textContent = fmtEur(total);
-      document.getElementById('kpiSharedCount').textContent = `${mData.expenses.length} καταχωρήσεις`;
-
-      document.getElementById('kpiThanosLabel').textContent = `ΕΔΩΣΕ Ο ΘΑΝΟΣ (${ratioT}%)`;
-      document.getElementById('kpiThanosPaid').textContent = fmtEur(paidT);
-      document.getElementById('resThanosInput').value = resT;
-
-      document.getElementById('kpiParaskeviLabel').textContent = `ΕΔΩΣΕ Η ΠΑΡΑΣΚΕΥΗ (${ratioP}%)`;
-      document.getElementById('kpiParaskeviPaid').textContent = fmtEur(paidP);
-      document.getElementById('resParaskeviInput').value = resP;
-
-      const settleEl = document.getElementById('kpiSettlementText');
-      if (owesT > 0.005) {
-        settleEl.textContent = `Ο Θάνος οφείλει στην Παρασκευή: ${fmtEur(owesT)}`;
-      } else if (owesP > 0.005) {
-        settleEl.textContent = `Η Παρασκευή οφείλει στον Θάνο: ${fmtEur(owesP)}`;
-      } else {
-        settleEl.textContent = 'Ισοζυγισμένο! ✓';
-      }
-
-      const nextMonth = selectedSharedMonth === 12 ? 1 : selectedSharedMonth + 1;
-      const nextYear = selectedSharedMonth === 12 ? selectedSharedYear + 1 : selectedSharedYear;
-      document.getElementById('carryOverBtn').textContent = `Μεταφορά στον ${MONTHS_FULL[nextMonth - 1]} ${nextYear} →`;
-
-      // Category selects
-      document.getElementById('addExpenseTitle').textContent = `Προσθήκη Κοινού Εξόδου (${monthTitle})`;
-      document.getElementById('sharedChartTitle').textContent = `Κατανομή Κατηγοριών (${monthTitle})`;
-
-      const cats = getAllCategories();
-      const catSel = document.getElementById('expCategorySelect');
-      const prevCat = catSel.value;
-      catSel.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('') +
-        `<option value="__MANUAL__">— Άλλο (χειροκίνητη εγγραφή) —</option>`;
-      if (prevCat && [...cats, '__MANUAL__'].includes(prevCat)) catSel.value = prevCat;
-      onExpCategorySelectChange();
-
-      const filterCatSel = document.getElementById('filterCategorySelect');
-      const prevFilterCat = filterCatSel.value || 'ALL';
-      filterCatSel.innerHTML = `<option value="ALL">Όλες οι Κατηγορίες</option>` +
-        cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-      filterCatSel.value = prevFilterCat;
-
-      renderCustomCategoryChips();
-      renderSharedExpenseList();
-      renderSharedDoughnutChart(mData);
-      renderAnnualSummaryTable();
-    }
-
-    function onSharedYearChange(val) {
-      selectedSharedYear = Number(val);
-      renderSharedTab();
-    }
-
-    function onSharedMonthChange(val) {
-      selectedSharedMonth = Number(val);
-      renderSharedTab();
-    }
-
-    function addNextSharedYear() {
-      const maxY = Math.max(...state.sharedYears);
-      const nextY = maxY + 1;
-      state.sharedYears.push(nextY);
-      selectedSharedYear = nextY;
-      selectedSharedMonth = 1;
-      saveState();
-      renderSharedTab();
-      showToast(`Προστέθηκε το έτος ${nextY}`);
-    }
-
-    function goToNextSharedMonth() {
-      if (selectedSharedMonth === 12) {
-        selectedSharedYear += 1;
-        selectedSharedMonth = 1;
-        if (!state.sharedYears.includes(selectedSharedYear)) {
-          state.sharedYears.push(selectedSharedYear);
-          state.sharedYears.sort((a, b) => a - b);
-        }
-      } else {
-        selectedSharedMonth += 1;
-      }
-      getOrCreateMonthData(selectedSharedYear, selectedSharedMonth);
-      saveState();
-      renderSharedTab();
-    }
-
-    function setSharedRatio(val) {
-      const n = Math.max(0, Math.min(100, Number(val) || 0));
-      const mData = getOrCreateMonthData(selectedSharedYear, selectedSharedMonth);
-      mData.ratioT = n;
-      saveState();
-      renderSharedTab();
-    }
-
-    function updateSharedReserve(who, val) {
-      const mData = getOrCreateMonthData(selectedSharedYear, selectedSharedMonth);
-      if (who === 'T') mData.resT = Number(val) || 0;
-      else mData.resP = Number(val) || 0;
-      saveState();
-      renderSharedTab();
-    }
-
-    function carryOverSettlement() {
-      const mData = getOrCreateMonthData(selectedSharedYear, selectedSharedMonth);
-      let total = 0, paidT = 0, paidP = 0;
-      mData.expenses.forEach(e => {
-        const amt = Number(e.amount) || 0;
-        total += amt;
-        if (e.payer === 'Θ') paidT += amt;
-        else paidP += amt;
-      });
-      const ratioT = Number(mData.ratioT ?? 75);
-      const ratioP = 100 - ratioT;
-      const resT = Number(mData.resT) || 0;
-      const resP = Number(mData.resP) || 0;
-      const owesT = Math.max(0, (ratioT / 100) * total - paidT - resT + resP);
-      const owesP = Math.max(0, (ratioP / 100) * total - paidP - resP + resT);
-
-      if (owesT < 0.01 && owesP < 0.01) {
-        showToast('Ο μήνας είναι ήδη ισοζυγισμένος!');
-        return;
-      }
-
-      const nextMonth = selectedSharedMonth === 12 ? 1 : selectedSharedMonth + 1;
-      const nextYear = selectedSharedMonth === 12 ? selectedSharedYear + 1 : selectedSharedYear;
-      if (!state.sharedYears.includes(nextYear)) {
-        state.sharedYears.push(nextYear);
-        state.sharedYears.sort((a, b) => a - b);
-      }
-      const nextData = getOrCreateMonthData(nextYear, nextMonth);
-      if (owesT > 0.01) {
-        nextData.resP = Number((Number(nextData.resP || 0) + owesT).toFixed(2));
-      } else {
-        nextData.resT = Number((Number(nextData.resT || 0) + owesP).toFixed(2));
-      }
-      selectedSharedYear = nextYear;
-      selectedSharedMonth = nextMonth;
-      saveState();
-      renderSharedTab();
-      showToast(`Η εκκαθάριση μεταφέρθηκε στον ${MONTHS_FULL[nextMonth - 1]} ${nextYear}`);
-    }
-
-    function toggleNewCategoryBox() {
-      document.getElementById('newCategoryBox').classList.toggle('hidden');
-    }
-
-    function addCustomCategory() {
-      const inp = document.getElementById('newCategoryInput');
-      const name = inp.value.trim();
-      if (!name) return;
-      if (getAllCategories().includes(name)) {
-        showToast('Η κατηγορία υπάρχει ήδη');
-        return;
-      }
-      state.customCategories = state.customCategories || [];
-      state.customCategories.push(name);
-      inp.value = '';
-      saveState();
-      renderSharedTab();
-      showToast(`Προστέθηκε η κατηγορία «${name}»`);
-    }
-
-    function deleteCustomCategory(name) {
-      state.customCategories = (state.customCategories || []).filter(c => c !== name);
-      saveState();
-      renderSharedTab();
-    }
-
-    function renderCustomCategoryChips() {
-      const wrap = document.getElementById('customCategoriesChips');
-      const list = state.customCategories || [];
-      if (list.length === 0) {
-        wrap.innerHTML = `<span class="text-muted" style="font-size:0.75rem;">Δεν υπάρχουν προσαρμοσμένες κατηγορίες ακόμη.</span>`;
-        return;
-      }
-      wrap.innerHTML = list.map(c => `
-        <span class="chip">
-          ${escapeHtml(c)}
-          <button onclick="deleteCustomCategory('${escapeHtml(c).replace(/'/g, "\\'")}')" title="Διαγραφή">×</button>
-        </span>
-      `).join('');
-    }
-
-    function onExpCategorySelectChange() {
-      const sel = document.getElementById('expCategorySelect').value;
-      document.getElementById('manualCategoryWrap').classList.toggle('hidden', sel !== '__MANUAL__');
-    }
-
-    function addSharedExpense() {
-      const catSel = document.getElementById('expCategorySelect').value;
-      const amtInput = document.getElementById('expAmountInput');
-      const payer = document.getElementById('expPayerSelect').value;
-      const manualInput = document.getElementById('expManualInput');
-
-      const amount = parseFloat(amtInput.value);
-      if (!amount || amount <= 0) {
-        showToast('Συμπλήρωσε ένα έγκυρο ποσό');
-        amtInput.focus();
-        return;
-      }
-
-      let desc = catSel;
-      let category = catSel;
-      if (catSel === '__MANUAL__') {
-        const manualText = manualInput.value.trim();
-        if (!manualText) {
-          showToast('Γράψε την περιγραφή του εξόδου');
-          manualInput.focus();
-          return;
-        }
-        desc = manualText;
-        category = 'Λοιπά';
-      }
-
-      const mData = getOrCreateMonthData(selectedSharedYear, selectedSharedMonth);
-      mData.expenses.unshift({
-        id: 'e_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        desc,
-        amount: Number(amount.toFixed(2)),
-        payer,
-        category
-      });
-
-      amtInput.value = '';
-      manualInput.value = '';
-      saveState();
-      renderSharedTab();
-      showToast('Το έξοδο προστέθηκε!');
-    }
-
-    function updateSharedExpense(id, field, value) {
-      const mData = getOrCreateMonthData(selectedSharedYear, selectedSharedMonth);
-      const item = mData.expenses.find(e => e.id === id);
-      if (!item) return;
-      if (field === 'amount') item.amount = Math.max(0, Number(value) || 0);
-      else item[field] = value;
-      saveState();
-      renderSharedTab();
-    }
-
-    function deleteSharedExpense(id) {
-      const mData = getOrCreateMonthData(selectedSharedYear, selectedSharedMonth);
-      mData.expenses = mData.expenses.filter(e => e.id !== id);
-      saveState();
-      renderSharedTab();
-      showToast('Το έξοδο διαγράφηκε');
-    }
-
-    function renderSharedExpenseList() {
-      const mData = getOrCreateMonthData(selectedSharedYear, selectedSharedMonth);
-      const search = (document.getElementById('filterSearchInput').value || '').toLowerCase().trim();
-      const payerFilter = document.getElementById('filterPayerSelect').value;
-      const catFilter = document.getElementById('filterCategorySelect').value;
-
-      const filtered = mData.expenses.filter(e => {
-        if (payerFilter !== 'ALL' && e.payer !== payerFilter) return false;
-        if (catFilter !== 'ALL' && e.category !== catFilter) return false;
-        if (search && !e.desc.toLowerCase().includes(search) && !e.category.toLowerCase().includes(search)) return false;
-        return true;
-      });
-
-      document.getElementById('expenseListTitle').textContent = `Αναλυτική Λίστα Εξόδων (${filtered.length})`;
-      const tbody = document.getElementById('sharedExpenseTbody');
-      const cats = getAllCategories();
-
-      if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" class="center text-muted" style="padding:24px;">Δεν υπάρχουν καταχωρήσεις για τα επιλεγμένα φίλτρα.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = filtered.map(e => `
-        <tr>
-          <td>
-            <input class="cell-input fw-700" value="${escapeHtml(e.desc)}" onchange="updateSharedExpense('${e.id}', 'desc', this.value)" />
-          </td>
-          <td>
-            <select class="select" style="padding:5px 8px;font-size:0.78rem;width:auto;" onchange="updateSharedExpense('${e.id}', 'category', this.value)">
-              ${cats.map(c => `<option value="${escapeHtml(c)}" ${c === e.category ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
-            </select>
-          </td>
-          <td>
-            <button class="pill ${e.payer === 'Θ' ? 'pill-thanos' : 'pill-paraskevi'}" style="border:none;cursor:pointer;" onclick="updateSharedExpense('${e.id}', 'payer', '${e.payer === 'Θ' ? 'Π' : 'Θ'}')" title="Κλικ για εναλλαγή πληρωτή">
-              ${e.payer === 'Θ' ? 'Θάνος' : 'Παρασκευή'}
-            </button>
-          </td>
-          <td class="num">
-            <input type="number" step="0.01" class="cell-input num fw-700" value="${e.amount}" onchange="updateSharedExpense('${e.id}', 'amount', this.value)" />
-          </td>
-          <td class="center">
-            <button class="btn btn-soft-rose btn-sm" onclick="deleteSharedExpense('${e.id}')" title="Διαγραφή">✕</button>
-          </td>
-        </tr>
-      `).join('');
-    }
-
-    function renderSharedDoughnutChart(mData) {
-      try {
-        const canvas = document.getElementById('sharedDoughnutChart');
-        if (!canvas || typeof Chart === 'undefined') return;
-        if (chartInstances.sharedDoughnut) {
-          chartInstances.sharedDoughnut.destroy();
-          chartInstances.sharedDoughnut = null;
-        }
-
-        const catTotals = {};
-        mData.expenses.forEach(e => {
-          catTotals[e.category] = (catTotals[e.category] || 0) + (Number(e.amount) || 0);
-        });
-        const entries = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
-        if (entries.length === 0) return;
-
-        const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
-        chartInstances.sharedDoughnut = new Chart(canvas, {
-          type: 'doughnut',
-          data: {
-            labels: entries.map(x => x[0]),
-            datasets: [{
-              data: entries.map(x => Number(x[1].toFixed(2))),
-              backgroundColor: entries.map((_, i) => CHART_COLORS[i % CHART_COLORS.length]),
-              borderWidth: 0
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            cutout: '62%',
-            plugins: {
-              legend: {
-                position: 'bottom',
-                labels: {
-                  color: isDark ? '#cbd5e1' : '#334155',
-                  boxWidth: 11,
-                  padding: 10,
-                  font: { size: 11, family: 'Inter' }
-                }
-              }
-            }
-          }
-        });
-      } catch (err) {
-        console.warn('Doughnut chart error:', err);
-      }
-    }
-
-    function selectSummaryYear(year) {
-      selectedSummaryYear = year;
-      renderAnnualSummaryTable();
-    }
-
-    function renderAnnualSummaryTable() {
-      const y = selectedSummaryYear;
-      const yearsToShow = [
-        { year: CURRENT_YEAR - 1, label: `Προηγούμενο (${CURRENT_YEAR - 1})` },
-        { year: CURRENT_YEAR, label: `Τρέχον (${CURRENT_YEAR})` },
-        { year: CURRENT_YEAR + 1, label: `Επόμενο (${CURRENT_YEAR + 1})` }
-      ];
-      state.sharedYears.forEach(yr => {
-        if (!yearsToShow.some(item => item.year === yr)) {
-          yearsToShow.push({ year: yr, label: String(yr) });
-        }
-      });
-
-      document.getElementById('annualYearButtons').innerHTML = yearsToShow.map(item => `
-        <button class="btn btn-sm ${item.year === y ? 'btn-active-pill' : ''}" onclick="selectSummaryYear(${item.year})">
-          ${item.label}
-        </button>
-      `).join('');
-
-      const cats = getAllCategories();
-      const monthlyTotals = Array(12).fill(0);
-      const catMatrix = {};
-      cats.forEach(c => { catMatrix[c] = Array(12).fill(0); });
-
-      for (let m = 1; m <= 12; m++) {
-        const mData = state.sharedMonths[getMonthKey(y, m)];
-        if (!mData || !mData.expenses) continue;
-        mData.expenses.forEach(e => {
-          const amt = Number(e.amount) || 0;
-          const c = catMatrix[e.category] ? e.category : 'Λοιπά';
-          catMatrix[c][m - 1] += amt;
-          monthlyTotals[m - 1] += amt;
-        });
-      }
-
-      const activeMonthsCount = monthlyTotals.filter(t => t > 0).length;
-      const grandTotal = monthlyTotals.reduce((a, b) => a + b, 0);
-      const grandAvg = activeMonthsCount > 0 ? grandTotal / activeMonthsCount : 0;
-
-      document.getElementById('annualSummaryTitle').textContent = `Ετήσιος Συνοπτικός Πίνακας Κοινών Εξόδων — ${y}`;
-      document.getElementById('annualSummarySub').textContent = `Μέσος Όρος βάσει ${activeMonthsCount} ενεργών μηνών • Σύνολο Έτους: ${fmtEur(grandTotal)}`;
-
-      const tbody = document.getElementById('annualSummaryTbody');
-      tbody.innerHTML = cats.map(c => {
-        const row = catMatrix[c];
-        const rowTotal = row.reduce((a, b) => a + b, 0);
-        const rowAvg = activeMonthsCount > 0 ? rowTotal / activeMonthsCount : 0;
-        return `
-          <tr>
-            <td class="fw-700">${escapeHtml(c)}</td>
-            ${row.map(v => `<td class="num ${v === 0 ? 'text-muted' : ''}">${v > 0 ? fmtNum(v) : '-'}</td>`).join('')}
-            <td class="num fw-700">${fmtEur(rowTotal)}</td>
-            <td class="num fw-700 text-emerald">${fmtEur(rowAvg)}</td>
-          </tr>
-        `;
-      }).join('');
-
-      document.getElementById('annualSummaryTfoot').innerHTML = `
-        <tr>
-          <td>Γενικό Σύνολο</td>
-          ${monthlyTotals.map(v => `<td class="num">${v > 0 ? fmtNum(v) : '-'}</td>`).join('')}
-          <td class="num text-cyan">${fmtEur(grandTotal)}</td>
-          <td class="num text-emerald">${fmtEur(grandAvg)}</td>
-        </tr>
-      `;
-    }
-
-    /* =========================================================================
-       8. TABS 2 & 3: ΑΤΟΜΙΚΑ ΘΑΝΟΥ & ΠΑΡΑΣΚΕΥΗΣ
-    ========================================================================= */
-    function getPersonalData(person, year) {
-      const yStr = String(year);
-      if (!state.personal[person][yStr]) {
-        const existingYears = Object.keys(state.personal[person]).sort();
-        const template = state.personal[person][existingYears[existingYears.length - 1]];
-        state.personal[person][yStr] = clonePersonalYear(template);
-      }
-      return state.personal[person][yStr];
-    }
-
-    function renderPersonalTab(person) {
-      const container = document.getElementById(`personal-container-${person}`);
-      const personLabel = person === 'thanos' ? 'Θάνου' : 'Παρασκευής';
-      const years = Object.keys(state.personal[person]).map(Number).sort((a, b) => a - b);
-      const year = selectedPersonalYear[person];
-      const data = getPersonalData(person, year);
-
-      const annualInc = data.incomes.reduce((s, x) => s + (Number(x.amount) || 0), 0);
-      const monthlyInc = annualInc / 12;
-
-      const monthlyExpFixed = data.monthlyExpenses.reduce((s, x) => s + (Number(x.amount) || 0), 0);
-      const annualExp = data.annualExpenses.reduce((s, x) => s + (Number(x.amount) || 0), 0);
-      const extraExp = data.extraExpenses.reduce((s, x) => s + (Number(x.amount) || 0), 0);
-      const totalMonthlyExp = monthlyExpFixed + (annualExp / 12) + (extraExp / 12);
-
-      const monthlySavings = monthlyInc - totalMonthlyExp;
-      const annualSavings = monthlySavings * 12;
-
-      // Bank projection calculation
-      let runningBank = Number(data.startBank) || 0;
-      const projRows = MONTHS_FULL.map((mName, idx) => {
-        const incItems = data.monthlyProjectionIncomes[idx] || [];
-        const mInc = incItems.reduce((s, x) => s + (Number(x.amount) || 0), 0);
-        const mExp = totalMonthlyExp;
-        const net = mInc - mExp;
-        runningBank += net;
-        return { idx, mName, incItems, mInc, mExp, net, balance: runningBank };
-      });
-
-      container.innerHTML = `
-        <div style="display:flex;flex-direction:column;gap:18px;">
-          <!-- Control Bar -->
-          <div class="card">
-            <div class="control-bar">
-              <div class="control-group">
-                <span class="control-label">Ατομικά ${personLabel} — Έτος:</span>
-                <select class="select" style="width:auto;" onchange="onPersonalYearChange('${person}', this.value)">
-                  ${years.map(y => `<option value="${y}" ${y === year ? 'selected' : ''}>${y}</option>`).join('')}
-                </select>
-                <button class="btn btn-soft-emerald btn-sm" onclick="addPersonalYear('${person}')">+ Νέο Έτος</button>
-              </div>
-              <div class="control-group">
-                <span class="control-label">Αρχικό Ποσό Τράπεζας (1/1/${year}):</span>
-                <input type="number" step="0.01" class="input-inline" style="width:115px;" value="${data.startBank}" onchange="updatePersonalStartBank('${person}', this.value)" />
-                <span class="text-muted">€</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- 4 KPIs -->
-          <div class="kpi-grid">
-            <div class="kpi-card emerald">
-              <div class="kpi-label">ΕΣΟΔΑ / ΜΗΝΑ</div>
-              <div class="kpi-value emerald">${fmtEur(monthlyInc)}</div>
-              <div class="kpi-sub">Ετήσια: ${fmtEur(annualInc)}</div>
-            </div>
-            <div class="kpi-card rose">
-              <div class="kpi-label">ΕΞΟΔΑ / ΜΗΝΑ</div>
-              <div class="kpi-value rose">${fmtEur(totalMonthlyExp)}</div>
-              <div class="kpi-sub">Ετήσια: ${fmtEur(totalMonthlyExp * 12)}</div>
-            </div>
-            <div class="kpi-card ${monthlySavings >= 0 ? 'cyan' : 'amber'}">
-              <div class="kpi-label">ΑΠΟΤΑΜΙΕΥΣΗ / ΜΗΝΑ</div>
-              <div class="kpi-value ${monthlySavings >= 0 ? 'cyan' : 'amber'}">${fmtEur(monthlySavings)}</div>
-              <div class="kpi-sub">Καθαρό μηνιαίο υπόλοιπο</div>
-            </div>
-            <div class="kpi-card ${annualSavings >= 0 ? 'emerald' : 'rose'}">
-              <div class="kpi-label">ΕΤΗΣΙΑ ΑΠΟΤΑΜΙΕΥΣΗ</div>
-              <div class="kpi-value ${annualSavings >= 0 ? 'emerald' : 'rose'}">${fmtEur(annualSavings)}</div>
-              <div class="kpi-sub">Τελική Τράπεζα 31/12: ${fmtEur(projRows[11].balance)}</div>
-            </div>
-          </div>
-
-          <!-- 4 Editable Tables -->
-          <div class="two-col-even">
-            ${buildPersonalTableHtml(person, 'incomes', 'Έσοδα (Ετήσια)', data.incomes, true)}
-            ${buildPersonalTableHtml(person, 'monthlyExpenses', 'Μηνιαία Έξοδα', data.monthlyExpenses, false)}
-            ${buildPersonalTableHtml(person, 'annualExpenses', 'Ετήσια Έξοδα', data.annualExpenses, true)}
-            ${buildPersonalTableHtml(person, 'extraExpenses', 'Έκτακτα Έξοδα', data.extraExpenses, true)}
-          </div>
-
-          <!-- Bank Projection Line Chart -->
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title">Εξέλιξη Τράπεζας ${personLabel} (${year})</div>
-            </div>
-            <div class="chart-box">
-              <canvas id="${person}BankChart"></canvas>
-            </div>
-          </div>
-
-          <!-- Monthly Bank Projection Table -->
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <div class="card-title">Μηνιαία Προβολή Τράπεζας (${year})</div>
-                <div class="card-subtitle">Πρόσθεσε όσα επιμέρους έσοδα θέλεις ανά μήνα — αθροίζονται αυτόματα!</div>
-              </div>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Μήνας</th>
-                    <th>Επιμέρους Έσοδα Μήνα</th>
-                    <th class="num">Σύνολο Εσόδων</th>
-                    <th class="num">Έξοδα Μήνα</th>
-                    <th class="num">Καθαρή Διαφορά</th>
-                    <th class="num">Υπόλοιπο Τράπεζας</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${projRows.map(r => `
-                    <tr>
-                      <td class="fw-700">${r.mName}</td>
-                      <td>
-                        <div class="chip-list">
-                          ${r.incItems.map((it, iIdx) => `
-                            <span class="chip">
-                              ${escapeHtml(it.label)}: ${fmtNum(it.amount)}€
-                              <button onclick="removeMonthlyIncomeItem('${person}', ${r.idx}, ${iIdx})" title="Διαγραφή">×</button>
-                            </span>
-                          `).join('')}
-                          <button class="btn btn-sm" style="padding:3px 8px;font-size:0.72rem;" onclick="openIncomeModal('${person}', ${r.idx})">+ Έσοδο</button>
-                        </div>
-                      </td>
-                      <td class="num fw-700 text-emerald">${fmtEur(r.mInc)}</td>
-                      <td class="num text-rose">${fmtEur(r.mExp)}</td>
-                      <td class="num fw-700 ${r.net >= 0 ? 'text-emerald' : 'text-rose'}">${r.net >= 0 ? '+' : ''}${fmtEur(r.net)}</td>
-                      <td class="num fw-700 text-cyan">${fmtEur(r.balance)}</td>
-                    </tr>
-                  `).join('')}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      `;
-
-      renderPersonalBankChart(person, projRows);
-    }
-
-    function buildPersonalTableHtml(person, listKey, title, items, showMonthlyCol) {
-      const sum = items.reduce((s, x) => s + (Number(x.amount) || 0), 0);
-      return `
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <div class="card-title">${title}</div>
-              <div class="card-subtitle">Σύνολο: ${fmtEur(sum)}${showMonthlyCol ? ` • ${fmtEur(sum / 12)}/μήνα` : ''}</div>
-            </div>
-            <button class="btn btn-soft-emerald btn-sm" onclick="addPersonalItem('${person}', '${listKey}')">+ Προσθήκη</button>
-          </div>
-          <div class="table-wrap">
-            <table class="compact-table">
-              <thead>
-                <tr>
-                  <th>Κατηγορία</th>
-                  <th class="num">Ποσό (€)</th>
-                  ${showMonthlyCol ? '<th class="num">Ποσό/Μήνα (€)</th>' : ''}
-                  <th class="center" style="width:52px;">✕</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${items.map((item, idx) => `
-                  <tr>
-                    <td>
-                      <input class="cell-input" value="${escapeHtml(item.name)}" onchange="updatePersonalItem('${person}', '${listKey}', ${idx}, 'name', this.value)" />
-                    </td>
-                    <td class="num">
-                      <input type="number" step="0.01" class="cell-input num fw-700" value="${item.amount}" onchange="updatePersonalItem('${person}', '${listKey}', ${idx}, 'amount', this.value)" />
-                    </td>
-                    ${showMonthlyCol ? `<td class="num text-muted">${fmtEur((Number(item.amount) || 0) / 12)}</td>` : ''}
-                    <td class="center">
-                      <button class="btn btn-soft-rose btn-sm" onclick="deletePersonalItem('${person}', '${listKey}', ${idx})">✕</button>
-                    </td>
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      `;
-    }
-
-    function onPersonalYearChange(person, val) {
-      selectedPersonalYear[person] = Number(val);
-      renderPersonalTab(person);
-    }
-
-    function addPersonalYear(person) {
-      const years = Object.keys(state.personal[person]).map(Number);
-      const nextY = Math.max(...years) + 1;
-      getPersonalData(person, nextY);
-      selectedPersonalYear[person] = nextY;
-      saveState();
-      renderPersonalTab(person);
-      showToast(`Δημιουργήθηκε το έτος ${nextY}`);
-    }
-
-    function updatePersonalStartBank(person, val) {
-      const data = getPersonalData(person, selectedPersonalYear[person]);
-      data.startBank = Number(val) || 0;
-      saveState();
-      renderPersonalTab(person);
-    }
-
-    function addPersonalItem(person, listKey) {
-      const data = getPersonalData(person, selectedPersonalYear[person]);
-      data[listKey].push({ name: 'Νέο στοιχείο', amount: 0 });
-      saveState();
-      renderPersonalTab(person);
-    }
-
-    function updatePersonalItem(person, listKey, idx, field, value) {
-      const data = getPersonalData(person, selectedPersonalYear[person]);
-      if (!data[listKey][idx]) return;
-      data[listKey][idx][field] = field === 'amount' ? (Number(value) || 0) : value;
-      saveState();
-      renderPersonalTab(person);
-    }
-
-    function deletePersonalItem(person, listKey, idx) {
-      const data = getPersonalData(person, selectedPersonalYear[person]);
-      data[listKey].splice(idx, 1);
-      saveState();
-      renderPersonalTab(person);
-    }
-
-    function openIncomeModal(person, monthIdx) {
-      incomeModalContext = { person, monthIdx };
-      document.getElementById('incomeModalTitle').textContent = `Προσθήκη Εσόδου — ${MONTHS_FULL[monthIdx]}`;
-      document.getElementById('incomeModalLabel').value = '';
-      document.getElementById('incomeModalAmount').value = '';
-      document.getElementById('incomeModal').classList.add('open');
-      setTimeout(() => document.getElementById('incomeModalLabel').focus(), 50);
-    }
-
-    function closeIncomeModal() {
-      document.getElementById('incomeModal').classList.remove('open');
-      incomeModalContext = null;
-    }
-
-    function confirmAddMonthlyIncome() {
-      if (!incomeModalContext) return;
-      const label = document.getElementById('incomeModalLabel').value.trim() || 'Έσοδο';
-      const amount = parseFloat(document.getElementById('incomeModalAmount').value);
-      if (!amount || amount <= 0) {
-        showToast('Συμπλήρωσε έγκυρο ποσό');
-        return;
-      }
-      const { person, monthIdx } = incomeModalContext;
-      const data = getPersonalData(person, selectedPersonalYear[person]);
-      if (!data.monthlyProjectionIncomes[monthIdx]) data.monthlyProjectionIncomes[monthIdx] = [];
-      data.monthlyProjectionIncomes[monthIdx].push({ label, amount: Number(amount.toFixed(2)) });
-      closeIncomeModal();
-      saveState();
-      renderPersonalTab(person);
-      showToast('Το έσοδο προστέθηκε στον μήνα!');
-    }
-
-    function removeMonthlyIncomeItem(person, monthIdx, itemIdx) {
-      const data = getPersonalData(person, selectedPersonalYear[person]);
-      if (data.monthlyProjectionIncomes[monthIdx]) {
-        data.monthlyProjectionIncomes[monthIdx].splice(itemIdx, 1);
-        saveState();
-        renderPersonalTab(person);
-      }
-    }
-
-    function renderPersonalBankChart(person, projRows) {
-      try {
-        const canvas = document.getElementById(`${person}BankChart`);
-        if (!canvas || typeof Chart === 'undefined') return;
-        const key = person === 'thanos' ? 'thanosBank' : 'paraskeviBank';
-        if (chartInstances[key]) {
-          chartInstances[key].destroy();
-          chartInstances[key] = null;
-        }
-        const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
-        const color = person === 'thanos' ? '#10b981' : '#06b6d4';
-
-        chartInstances[key] = new Chart(canvas, {
-          type: 'line',
-          data: {
-            labels: MONTHS_SHORT,
-            datasets: [{
-              label: 'Υπόλοιπο Τράπεζας (€)',
-              data: projRows.map(r => Number(r.balance.toFixed(2))),
-              borderColor: color,
-              backgroundColor: person === 'thanos' ? 'rgba(16,185,129,0.16)' : 'rgba(6,182,212,0.16)',
-              fill: true,
-              tension: 0.32,
-              pointRadius: 4
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              legend: { display: false }
-            },
-            scales: {
-              x: { ticks: { color: isDark ? '#94a3b8' : '#475569' }, grid: { display: false } },
-              y: {
-                ticks: { color: isDark ? '#94a3b8' : '#475569' },
-                grid: { color: isDark ? 'rgba(148,163,184,0.1)' : 'rgba(15,23,42,0.08)' }
-              }
-            }
-          }
-        });
-      } catch (err) {
-        console.warn('Personal bank chart error:', err);
-      }
-    }
-
-    /* =========================================================================
-       9. TAB 4: ΕΡΓΑΣΙΕΣ ΣΠΙΤΙΟΥ
-    ========================================================================= */
-    function renderHouseTab() {
-      const projects = state.house.projects || [];
-      const upcoming = state.house.upcoming || [];
-
-      const totalItems = projects.length + upcoming.length;
-      const doneCount = projects.filter(p => p.status === 'Ολοκληρωμένο').length +
-                        upcoming.filter(u => u.status === 'Ολοκληρωμένο').length;
-      const pct = totalItems > 0 ? Math.round((doneCount / totalItems) * 100) : 0;
-
-      document.getElementById('houseProgressText').textContent = `${doneCount} από ${totalItems} ολοκληρωμένα (${pct}%)`;
-      document.getElementById('houseProgressFill').style.width = pct + '%';
-
-      const sumUpcoming = upcoming.reduce((s, u) => s + (Number(u.amount) || 0), 0);
-      const sumMin = projects.reduce((s, p) => s + (Number(p.min) || 0), 0);
-      const sumMax = projects.reduce((s, p) => s + (Number(p.max) || 0), 0);
-
-      document.getElementById('kpiHouseUpcoming').textContent = fmtEur(sumUpcoming);
-      document.getElementById('kpiHouseMin').textContent = fmtEur(sumMin);
-      document.getElementById('kpiHouseMax').textContent = fmtEur(sumMax);
-      document.getElementById('kpiHouseDone').textContent = `${doneCount} / ${totalItems}`;
-
-      const statuses = ['Εκκρεμεί', 'Σε εξέλιξη', 'Ολοκληρωμένο'];
-
-      document.getElementById('houseProjectsTbody').innerHTML = projects.map((p, idx) => `
-        <tr>
-          <td class="text-muted fw-700">${idx + 1}</td>
-          <td><input class="cell-input fw-700" value="${escapeHtml(p.name)}" onchange="updateHouseProject(${idx}, 'name', this.value)" /></td>
-          <td class="num"><input type="number" class="cell-input num" value="${p.min}" onchange="updateHouseProject(${idx}, 'min', this.value)" /></td>
-          <td class="num"><input type="number" class="cell-input num" value="${p.max}" onchange="updateHouseProject(${idx}, 'max', this.value)" /></td>
-          <td>
-            <select class="select" style="width:auto;padding:5px 8px;font-size:0.78rem;" onchange="updateHouseProject(${idx}, 'status', this.value)">
-              ${statuses.map(s => `<option value="${s}" ${p.status === s ? 'selected' : ''}>${s}</option>`).join('')}
-            </select>
-          </td>
-          <td class="center"><button class="btn btn-soft-rose btn-sm" onclick="deleteHouseProject(${idx})">✕</button></td>
-        </tr>
-      `).join('');
-
-      document.getElementById('houseUpcomingTbody').innerHTML = upcoming.map((u, idx) => `
-        <tr>
-          <td><input class="cell-input fw-700" value="${escapeHtml(u.name)}" onchange="updateHouseUpcoming(${idx}, 'name', this.value)" /></td>
-          <td class="num"><input type="number" class="cell-input num fw-700" value="${u.amount}" onchange="updateHouseUpcoming(${idx}, 'amount', this.value)" /></td>
-          <td>
-            <select class="select" style="width:auto;padding:5px 8px;font-size:0.78rem;" onchange="updateHouseUpcoming(${idx}, 'status', this.value)">
-              ${statuses.map(s => `<option value="${s}" ${u.status === s ? 'selected' : ''}>${s}</option>`).join('')}
-            </select>
-          </td>
-          <td class="center"><button class="btn btn-soft-rose btn-sm" onclick="deleteHouseUpcoming(${idx})">✕</button></td>
-        </tr>
-      `).join('');
-    }
-
-    function addHouseProject() {
-      state.house.projects.push({ name: 'Νέα Εργασία', min: 0, max: 0, status: 'Εκκρεμεί' });
-      saveState();
-      renderHouseTab();
-    }
-    function updateHouseProject(idx, field, val) {
-      state.house.projects[idx][field] = (field === 'min' || field === 'max') ? (Number(val) || 0) : val;
-      saveState();
-      renderHouseTab();
-    }
-    function deleteHouseProject(idx) {
-      state.house.projects.splice(idx, 1);
-      saveState();
-      renderHouseTab();
-    }
-    function addHouseUpcoming() {
-      state.house.upcoming.push({ name: 'Νέο Έξοδο', amount: 0, status: 'Εκκρεμεί' });
-      saveState();
-      renderHouseTab();
-    }
-    function updateHouseUpcoming(idx, field, val) {
-      state.house.upcoming[idx][field] = field === 'amount' ? (Number(val) || 0) : val;
-      saveState();
-      renderHouseTab();
-    }
-    function deleteHouseUpcoming(idx) {
-      state.house.upcoming.splice(idx, 1);
-      saveState();
-      renderHouseTab();
-    }
-
-    /* =========================================================================
-       10. EXCEL EXPORT (.xlsx)
-    ========================================================================= */
-    function exportToExcel() {
-      try {
-        if (typeof XLSX === 'undefined') {
-          showToast('Η βιβλιοθήκη Excel δεν φορτώθηκε');
-          return;
-        }
-        const wb = XLSX.utils.book_new();
-
-        // Sheet 1: Shared Expenses
-        const sharedRows = [];
-        Object.keys(state.sharedMonths).sort().forEach(k => {
-          const mData = state.sharedMonths[k];
-          (mData.expenses || []).forEach(e => {
-            sharedRows.push({
-              'Μήνας': k,
-              'Περιγραφή': e.desc,
-              'Κατηγορία': e.category,
-              'Πληρωτής': e.payer === 'Θ' ? 'Θάνος' : 'Παρασκευή',
-              'Ποσό (€)': Number(e.amount) || 0
-            });
-          });
-        });
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sharedRows), 'Κοινά Έξοδα');
-
-        // Sheet 2 & 3: Personal
-        ['thanos', 'paraskevi'].forEach(p => {
-          const y = selectedPersonalYear[p];
-          const d = getPersonalData(p, y);
-          const rows = [
-            ...d.incomes.map(x => ({ 'Τύπος': 'Έσοδο (Ετήσιο)', 'Κατηγορία': x.name, 'Ποσό (€)': x.amount })),
-            ...d.monthlyExpenses.map(x => ({ 'Τύπος': 'Μηνιαίο Έξοδο', 'Κατηγορία': x.name, 'Ποσό (€)': x.amount })),
-            ...d.annualExpenses.map(x => ({ 'Τύπος': 'Ετήσιο Έξοδο', 'Κατηγορία': x.name, 'Ποσό (€)': x.amount })),
-            ...d.extraExpenses.map(x => ({ 'Τύπος': 'Έκτακτο Έξοδο', 'Κατηγορία': x.name, 'Ποσό (€)': x.amount }))
-          ];
-          XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), p === 'thanos' ? `Ατομικά Θάνου ${y}` : `Ατομικά Παρασκευής ${y}`);
-        });
-
-        // Sheet 4: House
-        const houseRows = [
-          ...state.house.projects.map(p => ({ 'Τύπος': 'Εργασία', 'Περιγραφή': p.name, 'Min (€)': p.min, 'Max (€)': p.max, 'Κατάσταση': p.status })),
-          ...state.house.upcoming.map(u => ({ 'Τύπος': 'Προσεχές Έξοδο', 'Περιγραφή': u.name, 'Min (€)': u.amount, 'Max (€)': u.amount, 'Κατάσταση': u.status }))
-        ];
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(houseRows), 'Εργασίες Σπιτιού');
-
-        XLSX.writeFile(wb, 'Spitaki_Thanos_Paraskevi.xlsx');
-        showToast('📊 Εξήχθη το Spitaki_Thanos_Paraskevi.xlsx');
-      } catch (err) {
-        console.error('Excel export error:', err);
-        showToast('Σφάλμα κατά την εξαγωγή Excel');
-      }
-    }
-
-    /* =========================================================================
-       11. BOOT APPLICATION IMMEDIATELY
-    ========================================================================= */
-    document.addEventListener('DOMContentLoaded', () => {
-      initTheme();
-      initMobileIconAndManifest();
-      switchTab('shared');
-      initSupabaseSync();
+    <div class="grid-4">
+      <div class="kpi"><div class="kpi-label">Έσοδα / Μήνα</div><div class="kpi-val text-green">${fmt(monthlyInc)}</div><div class="kpi-sub">Ετήσια: ${fmt(totalIncAnnual)}</div></div>
+      <div class="kpi"><div class="kpi-label">Έξοδα / Μήνα</div><div class="kpi-val text-danger">${fmt(avgExpPerMonth)}</div><div class="kpi-sub">Μηνιαία: ${fmt(totalMonthlyExp)} + Ετήσια/12: ${fmt((totalAnnualExp+totalExtraExp)/12)}</div></div>
+      <div class="kpi"><div class="kpi-label">Αποταμίευση / Μήνα</div><div class="kpi-val ${monthlySaving>=0?'text-blue':'text-danger'}">${fmt(monthlySaving)}</div><div class="kpi-sub">Ετήσια: ${fmt(monthlySaving*12)}</div></div>
+      <div class="kpi"><div class="kpi-label">Τελική Τράπεζα (Δεκ)</div><div class="kpi-val text-amber">${fmt(projRows[11].bank)}</div></div>
+    </div>
+
+    <div class="grid-2">
+      ${renderPersonalListCard(who, 'incomes', '💰 Ετήσια Έσοδα', 'annual', 'Έσοδα/Μήνα')}
+      ${renderPersonalListCard(who, 'monthly', '📅 Μηνιαία Έξοδα', 'amount', null)}
+      ${renderPersonalListCard(who, 'annual', '📆 Ετήσια Έξοδα', 'amount', 'Ποσό/Μήνα')}
+      ${renderPersonalListCard(who, 'extra', '⚡ Έκτακτα Έξοδα', 'amount', 'Ποσό/Μήνα')}
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">🏦 Μηνιαία Προβολή Τράπεζας (${y})</div></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Μήνας</th><th>Επιμέρους Έσοδα (αθροίζονται)</th><th class="num">Σύνολο Εσόδων</th><th class="num">Έξοδα</th><th class="num">Τράπεζα</th></tr></thead>
+          <tbody>
+            ${projRows.map(r => `
+              <tr>
+                <td><strong>${r.mn}</strong></td>
+                <td>
+                  ${r.entries.map((e, idx) => `<span class="income-chip">${e.label}: ${fmtPlain(e.amount)}€ <button onclick="delMonthIncome('${who}',${r.i},${idx})">×</button></span>`).join('')}
+                  <button class="btn btn-sm" onclick="addMonthIncome('${who}',${r.i})">+ Έσοδο</button>
+                </td>
+                <td class="num text-green"><strong>${fmt(r.mInc)}</strong></td>
+                <td class="num text-danger">${fmt(r.mExp)}</td>
+                <td class="num"><strong>${fmt(r.bank)}</strong></td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function renderPersonalListCard(who, field, title, numKey, perMonthCol) {
+  const arr = getPersonalObj(who)[field];
+  return `
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">${title}</div>
+        <button class="btn btn-sm" onclick="addPersonalRow('${who}','${field}','${numKey}')">+ Προσθήκη</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Περιγραφή</th><th class="num">Ποσό (€)</th>${perMonthCol?`<th class="num">${perMonthCol}</th>`:''}<th></th></tr></thead>
+          <tbody>
+            ${arr.map((it, idx) => `
+              <tr>
+                <td><input type="text" value="${it.name}" class="inline-input" onchange="getPersonalObj('${who}').${field}[${idx}].name=this.value;saveState()" /></td>
+                <td class="num"><input type="number" step="0.01" value="${it[numKey]}" class="inline-num" onchange="getPersonalObj('${who}').${field}[${idx}].${numKey}=parseFloat(this.value)||0;saveState();renderPersonal('${who}')" /></td>
+                ${perMonthCol?`<td class="num text-blue">${fmt((Number(it[numKey])||0)/12)}</td>`:''}
+                <td><button class="btn btn-danger" onclick="getPersonalObj('${who}').${field}.splice(${idx},1);saveState();renderPersonal('${who}')">✕</button></td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+function addPersonalRow(who, field, numKey) {
+  const obj = { name: 'Νέα εγγραφή' }; obj[numKey] = 0;
+  getPersonalObj(who)[field].push(obj); saveState(); renderPersonal(who);
+}
+function addMonthIncome(who, mIdx) {
+  const label = prompt('Περιγραφή εσόδου (π.χ. Μισθός, Πρόωση, Ερευνητικό):', 'Έσοδο');
+  if (!label) return;
+  const amt = parseFloat(prompt('Ποσό (€):', '0'));
+  if (isNaN(amt)) return;
+  const p = getPersonalObj(who);
+  if (!p.monthlyIncomes[mIdx]) p.monthlyIncomes[mIdx] = [];
+  p.monthlyIncomes[mIdx].push({ label, amount: amt });
+  saveState(); renderPersonal(who);
+}
+function delMonthIncome(who, mIdx, idx) {
+  getPersonalObj(who).monthlyIncomes[mIdx].splice(idx, 1); saveState(); renderPersonal(who);
+}
+
+// ==================== 4. HOME PROJECTS ====================
+function renderHome() {
+  const up = state.homeUpcoming, pr = state.homeProjects;
+  const totalItems = up.length + pr.length;
+  const doneItems = up.filter(x => x.done).length + pr.filter(x => x.done).length;
+  const pct = totalItems ? Math.round((doneItems / totalItems) * 100) : 0;
+  const upSum = up.reduce((s, x) => s + (Number(x.cost) || 0), 0);
+  const minSum = pr.reduce((s, x) => s + (Number(x.min) || 0), 0);
+  const maxSum = pr.reduce((s, x) => s + (Number(x.max) || 0), 0);
+
+  document.getElementById('tab-home').innerHTML = `
+    <div class="grid-4">
+      <div class="kpi"><div class="kpi-label">Προσεχή Έξοδα</div><div class="kpi-val text-blue">${fmt(upSum)}</div></div>
+      <div class="kpi"><div class="kpi-label">Εργασίες (Min)</div><div class="kpi-val text-green">${fmt(minSum)}</div></div>
+      <div class="kpi"><div class="kpi-label">Εργασίες (Max)</div><div class="kpi-val text-amber">${fmt(maxSum)}</div></div>
+      <div class="kpi"><div class="kpi-label">Ολοκλήρωση</div><div class="kpi-val">${pct}% (${doneItems}/${totalItems})</div><div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header"><div class="card-title">🛒 Προσεχή Έξοδα</div><button class="btn btn-sm" onclick="state.homeUpcoming.push({id:uid(),name:'Νέο',cost:0,done:false});saveState();renderHome()">+ Προσθήκη</button></div>
+        <table><thead><tr><th>✓</th><th>Περιγραφή</th><th class="num">Κόστος (€)</th><th></th></tr></thead><tbody>
+          ${up.map((x, i) => `<tr>
+            <td><input type="checkbox" ${x.done?'checked':''} onchange="state.homeUpcoming[${i}].done=this.checked;saveState();renderHome()" /></td>
+            <td><input type="text" value="${x.name}" class="inline-input" onchange="state.homeUpcoming[${i}].name=this.value;saveState()" /></td>
+            <td class="num"><input type="number" value="${x.cost}" class="inline-num" onchange="state.homeUpcoming[${i}].cost=parseFloat(this.value)||0;saveState();renderHome()" /></td>
+            <td><button class="btn btn-danger" onclick="state.homeUpcoming.splice(${i},1);saveState();renderHome()">✕</button></td>
+          </tr>`).join('')}
+        </tbody></table>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-title">🔨 Εργασίες Σπιτιού</div><button class="btn btn-sm" onclick="state.homeProjects.push({id:uid(),priority:state.homeProjects.length+1,name:'Νέα Εργασία',min:0,max:0,done:false});saveState();renderHome()">+ Προσθήκη</button></div>
+        <table><thead><tr><th>✓</th><th>Περιγραφή</th><th class="num">Min (€)</th><th class="num">Max (€)</th><th></th></tr></thead><tbody>
+          ${pr.map((x, i) => `<tr>
+            <td><input type="checkbox" ${x.done?'checked':''} onchange="state.homeProjects[${i}].done=this.checked;saveState();renderHome()" /></td>
+            <td><input type="text" value="${x.name}" class="inline-input" onchange="state.homeProjects[${i}].name=this.value;saveState()" /></td>
+            <td class="num"><input type="number" value="${x.min}" class="inline-num" onchange="state.homeProjects[${i}].min=parseFloat(this.value)||0;saveState();renderHome()" /></td>
+            <td class="num"><input type="number" value="${x.max}" class="inline-num" onchange="state.homeProjects[${i}].max=parseFloat(this.value)||0;saveState();renderHome()" /></td>
+            <td><button class="btn btn-danger" onclick="state.homeProjects.splice(${i},1);saveState();renderHome()">✕</button></td>
+          </tr>`).join('')}
+        </tbody></table>
+      </div>
+    </div>`;
+}
+
+// ==================== 5. WEDDING (ΓΑΜΟΣ) ====================
+function addWeddingItem() {
+  const category = document.getElementById('wedCat').value.trim();
+  const budget = parseFloat(document.getElementById('wedBudget').value) || 0;
+  const thanos = parseFloat(document.getElementById('wedThanos').value) || 0;
+  const paraskevi = parseFloat(document.getElementById('wedPar').value) || 0;
+  const notes = document.getElementById('wedNotes').value.trim();
+  if (!category) return alert('Γράψε όνομα κατηγορίας.');
+  state.wedding.push({ id: uid(), category, budget, thanos, paraskevi, notes });
+  ['wedCat','wedBudget','wedThanos','wedPar','wedNotes'].forEach(id => document.getElementById(id).value = '');
+  saveState(); renderWedding();
+}
+
+function updateWeddingField(idx, field, val) {
+  state.wedding[idx][field] = (field === 'category' || field === 'notes') ? val : (parseFloat(val) || 0);
+  saveState(); renderWedding();
+}
+
+function deleteWeddingItem(idx) {
+  if (!confirm('Διαγραφή κατηγορίας γάμου;')) return;
+  state.wedding.splice(idx, 1); saveState(); renderWedding();
+}
+
+function renderWedding() {
+  const list = state.wedding || [];
+  const totalBudget = list.reduce((s, x) => s + (Number(x.budget) || 0), 0);
+  const totalThanos = list.reduce((s, x) => s + (Number(x.thanos) || 0), 0);
+  const totalPar = list.reduce((s, x) => s + (Number(x.paraskevi) || 0), 0);
+  const totalPaid = totalThanos + totalPar;
+  const totalRemaining = Math.max(0, totalBudget - totalPaid);
+  const pct = totalBudget > 0 ? Math.min(100, Math.round((totalPaid / totalBudget) * 100)) : 0;
+
+  document.getElementById('weddingKpis').innerHTML = `
+    <div class="kpi"><div class="kpi-label">Συνολική Εκτίμηση Γάμου</div><div class="kpi-val text-pink">${fmt(totalBudget)}</div><div class="kpi-sub">${list.length} κατηγορίες</div></div>
+    <div class="kpi"><div class="kpi-label">Σύνολο που Έχει Δοθεί</div><div class="kpi-val text-green">${fmt(totalPaid)}</div><div class="kpi-sub">Θάνος: ${fmt(totalThanos)} • Παρασκευή: ${fmt(totalPar)}</div></div>
+    <div class="kpi"><div class="kpi-label">Έβαλε ο Θάνος / Η Παρασκευή</div><div class="kpi-val" style="font-size:1.1rem;"><span class="text-green">${fmt(totalThanos)}</span> / <span class="text-blue">${fmt(totalPar)}</span></div></div>
+    <div class="kpi" style="border-color:rgba(245,158,11,0.45);"><div class="kpi-label">Υπόλοιπο (Εκτίμηση)</div><div class="kpi-val text-amber">${fmt(totalRemaining)}</div><div class="kpi-sub">Μένει να δοθεί</div></div>
+  `;
+
+  document.getElementById('weddingProgressText').textContent = `Έχει καλυφθεί το ${pct}% του συνολικού προϋπολογισμού (${fmt(totalPaid)} από ${fmt(totalBudget)})`;
+  document.getElementById('weddingProgressBar').style.width = pct + '%';
+
+  let rows = list.map((x, i) => {
+    const paid = (Number(x.thanos) || 0) + (Number(x.paraskevi) || 0);
+    const rem = (Number(x.budget) || 0) - paid;
+    return `<tr>
+      <td><input type="text" value="${x.category}" class="inline-input" onchange="updateWeddingField(${i},'category',this.value)" /></td>
+      <td class="num"><input type="number" step="0.01" value="${x.budget}" class="inline-num" onchange="updateWeddingField(${i},'budget',this.value)" /></td>
+      <td class="num"><input type="number" step="0.01" value="${x.thanos}" class="inline-num" onchange="updateWeddingField(${i},'thanos',this.value)" /></td>
+      <td class="num"><input type="number" step="0.01" value="${x.paraskevi}" class="inline-num" onchange="updateWeddingField(${i},'paraskevi',this.value)" /></td>
+      <td class="num"><strong>${fmt(paid)}</strong></td>
+      <td class="num ${rem>0?'text-amber':'text-green'}"><strong>${fmt(rem)}</strong></td>
+      <td><input type="text" value="${x.notes || ''}" class="inline-input" placeholder="Σημείωση..." onchange="updateWeddingField(${i},'notes',this.value)" /></td>
+      <td><button class="btn btn-danger" onclick="deleteWeddingItem(${i})">✕</button></td>
+    </tr>`;
+  }).join('');
+
+  rows += `<tr style="background:rgba(236,72,153,0.1);font-weight:800;">
+    <td>ΣΥΝΟΛΟ ΓΑΜΟΥ</td>
+    <td class="num">${fmt(totalBudget)}</td>
+    <td class="num text-green">${fmt(totalThanos)}</td>
+    <td class="num text-blue">${fmt(totalPar)}</td>
+    <td class="num">${fmt(totalPaid)}</td>
+    <td class="num text-amber">${fmt(totalBudget - totalPaid)}</td>
+    <td colspan="2"></td>
+  </tr>`;
+
+  document.getElementById('weddingTableBody').innerHTML = rows;
+}
+
+// ==================== EXCEL EXPORT ====================
+function exportExcel() {
+  const wb = XLSX.utils.book_new();
+  const sharedRows = [];
+  Object.keys(state.shared).sort().forEach(ym => {
+    (state.shared[ym].items || []).forEach(x => {
+      sharedRows.push({ Μήνας: ym, Ημερομηνία: x.date || '', Περιγραφή: x.desc, Κατηγορία: x.cat, Πληρωτής: x.payer, Ποσό: x.amount });
     });
-  </script>
+  });
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sharedRows), 'Κοινά Έξοδα');
+
+  const wedRows = (state.wedding || []).map(x => {
+    const paid = (Number(x.thanos) || 0) + (Number(x.paraskevi) || 0);
+    return { Κατηγορία: x.category, Εκτίμηση: x.budget, Θάνος: x.thanos, Παρασκευή: x.paraskevi, Σύνολο_Δοθέντων: paid, Υπόλοιπο: (Number(x.budget)||0) - paid, Σημειώσεις: x.notes || '' };
+  });
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(wedRows), 'Γάμος');
+  XLSX.writeFile(wb, 'Spitaki_Thanos_Paraskevi.xlsx');
+}
+
+// ==================== INIT ====================
+function renderAll() {
+  if (activeTab === 'shared') renderShared();
+  else if (activeTab === 'thanos') renderPersonal('thanos');
+  else if (activeTab === 'paraskevi') renderPersonal('paraskevi');
+  else if (activeTab === 'home') renderHome();
+  else if (activeTab === 'wedding') renderWedding();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const savedTheme = localStorage.getItem('spitaki_theme');
+  if (savedTheme) {
+    document.documentElement.setAttribute('data-theme', savedTheme);
+    document.getElementById('themeBtn').textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+  }
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    state = raw ? normalizeState(JSON.parse(raw)) : getDefaultState();
+  } catch (e) { state = getDefaultState(); }
+  renderAll();
+  pullFromSupabase();
+  initRealtime();
+});
+</script>
 </body>
 </html>
