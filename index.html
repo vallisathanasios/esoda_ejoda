@@ -150,6 +150,12 @@
       border: 1px solid var(--border); border-radius: 8px; padding: 3px 8px; margin: 2px; font-size: 0.78rem;
     }
     .income-chip button { background: none; border: none; color: var(--danger); cursor: pointer; font-weight: 700; }
+    .search-hint {
+      margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+      background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.35);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 0.84rem;
+    }
     @media (max-width: 640px) {
       .header-inner { padding: 10px 12px; }
       .container { padding: 10px; }
@@ -279,6 +285,7 @@
             <tbody id="sharedListBody"></tbody>
           </table>
         </div>
+        <div id="sharedSearchHint"></div>
       </div>
 
       <div class="card">
@@ -378,28 +385,28 @@
 // ==================== SUPABASE & CONSTANTS ====================
 const SUPABASE_URL = 'https://frasffewhyffvcfwynfx.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZyYXNmZmV3aHlmZnZjZnd5bmZ4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2Mjg2OTEsImV4cCI6MjExMjIwNDY5MX0.oEBXuEzjBVf-YA3oUyq5l6CIPaMnfMfYAPWOK8_QB-Y';
-const STORAGE_KEY = 'spitaki_finance_v6';
-const LEGACY_KEYS = ['spitaki_finance_v6', 'spitaki_finance_v5', 'spitaki_finance_v4', 'spitaki_finance_v3', 'spitaki_finance_v2', 'spitaki_finance_v1'];
+const STORAGE_KEY = 'spitaki_finance_v7';
+const LEGACY_KEYS = ['spitaki_finance_v7', 'spitaki_finance_v6', 'spitaki_finance_v5', 'spitaki_finance_v4', 'spitaki_finance_v3', 'spitaki_finance_v2', 'spitaki_finance_v1'];
 const MONTHS = ['Ιανουάριος','Φεβρουάριος','Μάρτιος','Απρίλιος','Μάιος','Ιούνιος','Ιούλιος','Αύγουστος','Σεπτέμβριος','Οκτώβριος','Νοέμβριος','Δεκέμβριος'];
 const DEFAULT_CATEGORIES = ['Σούπερ Μάρκετ','Κρέας','Μανάβης','Ψάρια','Ρεύμα','Νερό','Ίντερνετ','Κοινόχρηστα','Φαγητό','Καφές-Ποτό-Κρασί','Καθαρίστρια','Εξοπλισμός Σπιτιού','Δώρα','Λοιπά'];
 
-// Πλήρη δεδομένα 16 μηνών (Σεπ 2025 – Δεκ 2026) από το αρχικό ΕΣΟΔΑ-ΕΞΟΔΑ.xlsx (358 καταχωρήσεις)
+// Εφεδρικά δεδομένα 16 μηνών (Σεπ 2025 – Δεκ 2026) από το αρχικό ΕΣΟΔΑ-ΕΞΟΔΑ.xlsx (358 καταχωρήσεις)
 const EXCEL_SHARED_RAW = {"2025-09":{"resT":0,"resP":50.0,"items":[["ΒΙΤΣΑΞΗΣ",47.6,1,"Μανάβης"],["ΤΑΤΕΛΟΣ",22.0,0,"Εξοπλισμός Σπιτιού"],["ΣΟΥΠΕΡ",90.8,1,"Σούπερ Μάρκετ"],["ΚΡΕΑΣ",25.0,0,"Κρέας"],["ΥΔΡΑΥΛΙΚΟΣ",50.0,1,"Εξοπλισμός Σπιτιού"],["ΒΡΑΣΤΗΡΑΣ ΝΤΟΥΛΑΠΑ",45.0,1,"Εξοπλισμός Σπιτιού"],["ΦΑΓΗΤΟ",23.0,0,"Φαγητό"],["ΦΑΓΗΤΟ",23.0,1,"Φαγητό"],["ΚΟΙΝΟΧΡΗΣΤΑ",35.0,1,"Κοινόχρηστα"],["ΑΒ",12.0,1,"Σούπερ Μάρκετ"],["SPITISHOP",19.0,1,"Εξοπλισμός Σπιτιού"],["ΙΝΤΕΡΝΕΤ 2 ΜΗΝ",48.0,1,"Ίντερνετ"],["ΣΚΛΑΒΕΝΙΤΗΣ",6.0,0,"Σούπερ Μάρκετ"],["ΣΟΥΒΛΑΚΙΑ",15.0,1,"Φαγητό"],["ΨΑΡΙΑ",20.0,0,"Ψάρια"],["ΒΙΤΣΑΞΗΣ",48.0,0,"Μανάβης"],["ΣΟΥΠΕΡ",98.0,1,"Σούπερ Μάρκετ"],["ΚΡΕΟΠΩΛΗΣ",42.0,1,"Κρέας"]]},"2025-10":{"resT":0,"resP":26.65,"items":[["ΔΕΗ ΣΕΠ",68.0,1,"Ρεύμα"],["Λεκάνη",22.0,1,"Εξοπλισμός Σπιτιού"],["Velcro",10.0,1,"Εξοπλισμός Σπιτιού"],["ΚΡΕΟΠΩΛΕΙΟ",62.0,1,"Κρέας"],["85Μ2",35.0,0,"Εξοπλισμός Σπιτιού"],["ΒΙΤΣΑΞΗΣ",45.9,0,"Μανάβης"],["ΣΟΥΠΕΡ",190.0,1,"Σούπερ Μάρκετ"],["ΠΑΠΟΥΤΣΟΘΗΚΗ",78.26,1,"Εξοπλισμός Σπιτιού"],["ΔΩΡΟ ΓΙΑΝΝΗ",50.0,0,"Δώρα"],["ΚΑΦΕΔΕΣ",10.0,0,"Καφές-Ποτό-Κρασί"],["ΚΑΦΕΔΕΣ",10.0,1,"Καφές-Ποτό-Κρασί"],["ΓΛΥΚΟ ΠΕΣΚΙΕΣΙ",18.0,0,"Φαγητό"],["ΣΟΥΠΕΡ",12.0,1,"Σούπερ Μάρκετ"],["ΒΙΤΣΑΞΗΣ",11.0,1,"Μανάβης"],["ΠΑΝΤΟΦΛΕΣ",32.0,0,"Εξοπλισμός Σπιτιού"],["ΦΑΓΗΤΟ ΣΠΙΤΙ",23.0,1,"Φαγητό"],["ΣΟΥΠΕΡ",75.0,1,"Σούπερ Μάρκετ"],["ΒΙΤΣΑΞΗΣ",25.0,1,"Μανάβης"],["ΨΑΡΙΑ",19.0,1,"Ψάρια"],["ΔΩΡΟ ΑΝΤΡΙΑΝΝΑΣ",45.0,1,"Δώρα"],["ΔΩΡΟ ΑΝΤΡΙΑΝΝΑΣ",15.0,0,"Δώρα"],["ΚΟΙΝΟΧΡΗΣΤΑ",43.0,1,"Κοινόχρηστα"],["ΤΑΞΙ",15.0,0,"Λοιπά"],["ΦΑΓΗΤΌ",40.0,1,"Φαγητό"],["ΧΑΛΙΑ",60.0,1,"Εξοπλισμός Σπιτιού"],["ΦΑΓΗΤΟ",47.0,1,"Φαγητό"]]},"2025-11":{"resT":0,"resP":0,"items":[["ΒΙΤΣΑΞΗΣ",33.0,0,"Μανάβης"],["ΣΟΥΠΕΡ",88.0,1,"Σούπερ Μάρκετ"],["ΚΡΕΟΠΩΛΗΣ",15.0,1,"Κρέας"],["ΦΑΓΗΤΟ",46.0,1,"Φαγητό"],["ΠΟΤΟ",15.0,0,"Καφές-Ποτό-Κρασί"],["ΚΑΦΕΣ",8.0,1,"Καφές-Ποτό-Κρασί"],["ΔΕΗ",61.0,1,"Ρεύμα"],["ΚΟΥΤΣΗ ΚΑΤΣΙΚΑ",20.0,1,"Λοιπά"],["ΣΟΥΠΕΡ",17.0,1,"Σούπερ Μάρκετ"],["ΝΟΝΑ",20.0,0,"Δώρα"],["ΔΕΝΤΡΟ",345.0,1,"Εξοπλισμός Σπιτιού"],["ΣΤΟΛΙΔΙΑ",115.0,0,"Εξοπλισμός Σπιτιού"],["ΣΟΥΠΕΡ",30.0,0,"Σούπερ Μάρκετ"],["ΦΑΓΗΤΟ",35.0,1,"Φαγητό"],["ΙΝΤΕΡΝΕΤ",70.0,1,"Ίντερνετ"],["ΒΙΤΣΑΞΗΣ",25.0,0,"Μανάβης"],["ΣΟΥΠΕΡ",100.0,1,"Σούπερ Μάρκετ"],["ΚΡΕΟΠΩΛΕΊΟ",30.0,0,"Κρέας"],["ΚΟΙΝΟΧΡΗΣΤΑ",50.0,1,"Κοινόχρηστα"],["ΔΟΣΗ ΣΥΣΚΕΥΕΣ",122.0,1,"Εξοπλισμός Σπιτιού"],["ΣΟΥΠΕΡ",25.0,0,"Σούπερ Μάρκετ"],["ΦΑΓΗΤΟ",15.0,0,"Φαγητό"],["ΦΑΓΗΤΟ",25.0,1,"Φαγητό"],["ΣΟΥΒΛΑΚΙΑ",22.0,1,"Φαγητό"],["ΔΩΡΟ ΑΝΔΡΙΑΝΝΑΣ",26.0,0,"Δώρα"]]},"2025-12":{"resT":0,"resP":0,"items":[["ΔΕΗ",59.0,1,"Ρεύμα"],["ΝΕΡΟ",17.0,1,"Νερό"],["ΒΙΤΣΑΞΗΣ",22.0,0,"Μανάβης"],["ΣΟΥΠΕΡ",28.0,0,"Σούπερ Μάρκετ"],["ΣΟΥΠΕΡ",109.0,1,"Σούπερ Μάρκετ"],["ΦΑΓΗΤΟ",60.0,1,"Φαγητό"],["ΚΑΦΕΣ",15.0,0,"Καφές-Ποτό-Κρασί"],["ΦΑΓΗΤΟ",28.0,1,"Φαγητό"],["ΤΖΑΚΙ",15.0,1,"Εξοπλισμός Σπιτιού"],["ΒΙΤΣΑΞΗΣ",25.0,1,"Μανάβης"],["ΣΟΥΠΕΡ",32.0,1,"Σούπερ Μάρκετ"],["ΤΖΑΚΙ",20.0,0,"Εξοπλισμός Σπιτιού"],["ΔΩΡΟ ΜΑΜΑΣ",24.0,0,"Δώρα"],["ΦΑΓΗΤΟ",50.0,0,"Φαγητό"],["ΚΑΦΕΣ",5.3,0,"Καφές-Ποτό-Κρασί"],["ΞΗΡΟΙ ΚΑΡΠΟΙ",29.0,0,"Σούπερ Μάρκετ"],["ΣΥΝΤΗΡΗΣΗ ΤΖΑΚΙ",45.0,1,"Εξοπλισμός Σπιτιού"],["ΣΟΥΠΕΡ",157.0,1,"Σούπερ Μάρκετ"],["ΓΛΥΚΟ Γ",23.0,0,"Φαγητό"],["ΣΟΥΠΕΡ",25.0,1,"Σούπερ Μάρκετ"],["ΣΥΣΚΕΥΕΣ ΔΟΣΗ",122.0,1,"Εξοπλισμός Σπιτιού"],["ΣΟΥΠΕΡ",23.0,1,"Σούπερ Μάρκετ"],["ΣΙΝΕΜΑ",17.0,1,"Καφές-Ποτό-Κρασί"],["ΔΩΡΑ ΑΡΕΟΠΟΛΗ",18.0,0,"Δώρα"]]},"2026-01":{"resT":0,"resP":0,"items":[["ΚΟΙΝΟΧΡΗΣΤΑ",80.0,1,"Κοινόχρηστα"],["ΖΥΜΑΡΙΚΑ ΜΑΝΗ",18.0,0,"Σούπερ Μάρκετ"],["ΜΑΝΑΒΗΣ",19.0,1,"Μανάβης"],["ΣΟΥΠΕΡ",48.0,1,"Σούπερ Μάρκετ"],["ΚΡΕΑΣ",35.0,0,"Κρέας"],["ΓΛΥΚΟ",25.0,1,"Φαγητό"],["ΠΟΤΟ",15.0,1,"Καφές-Ποτό-Κρασί"],["ΦΥΣΤΙΚΟΒΟΥΤΥΡΟ",38.0,1,"Σούπερ Μάρκετ"],["ΣΥΝΤΗΡΗΣΗ ΗΛΙΑΚΟΥ",25.0,0,"Εξοπλισμός Σπιτιού"],["ΣΟΥΠΕΡ",40.0,1,"Σούπερ Μάρκετ"],["ΘΕΡΜΟΣΤΑΤΗΣ",40.0,1,"Εξοπλισμός Σπιτιού"],["ΤΖΑΜΠΟ",10.0,0,"Εξοπλισμός Σπιτιού"],["ΡΕΥΜΑ",74.0,1,"Ρεύμα"],["ΘΕΑΤΡΟ",36.0,0,"Καφές-Ποτό-Κρασί"],["ΦΑΓΗΤΟ",15.0,0,"Φαγητό"],["ΤΟΠΟΘΕΤΗΣΗ ΗΛΙΑΚΟΥ",135.0,1,"Εξοπλισμός Σπιτιού"],["ΜΑΝΑΒΗΣ",20.0,0,"Μανάβης"],["ΜΑΝΑΒΗΣ",10.0,1,"Μανάβης"],["ΣΟΥΠΕΡ",20.0,0,"Σούπερ Μάρκετ"],["ΣΟΥΠΕΡ",41.0,1,"Σούπερ Μάρκετ"],["ΦΑΓΗΤΟ",52.0,1,"Φαγητό"],["ΙΝΤΕΡΝΕΤ",75.0,1,"Ίντερνετ"],["ΟΜΠΡΕΛΕΣ",29.0,1,"Εξοπλισμός Σπιτιού"],["ΣΟΥΒΛΑΚΙΑ",20.0,0,"Φαγητό"],["ΣΟΥΠΕΡ",94.0,0,"Σούπερ Μάρκετ"],["ΔΟΣΗ ΣΥΣΚΕΥΕΣ",122.0,1,"Εξοπλισμός Σπιτιού"],["LUNCH BOX",19.0,1,"Εξοπλισμός Σπιτιού"]]},"2026-02":{"resT":0,"resP":0,"items":[["ΚΟΙΝΟΧΡΗΣΤΑ",110.28,1,"Κοινόχρηστα"],["ΡΕΥΜΑ",98.0,1,"Ρεύμα"],["ΦΑΓΗΤΟ",30.0,0,"Φαγητό"],["ΦΑΓΗΤΟ",25.0,1,"Φαγητό"],["ΑΛΛΑΓΗ ΑΣΦΑΛΙΣΤΙΚΟΥ",40.0,0,"Λοιπά"],["ΜΠΙΣΚΟΤΑ",5.0,0,"Σούπερ Μάρκετ"],["ΣΟΥΠΕΡ",40.0,1,"Σούπερ Μάρκετ"],["ΘΕΑΤΡΟ",35.0,0,"Καφές-Ποτό-Κρασί"],["ΣΟΥΠΕΡ",11.0,1,"Σούπερ Μάρκετ"],["ΚΡΕΑΣ",24.0,1,"Κρέας"],["ΣΟΥΠΕΡ",97.0,1,"Σούπερ Μάρκετ"],["ΜΑΝΑΒΗΣ",38.0,1,"Μανάβης"],["ΦΑΓΗΤΟ",37.0,0,"Φαγητό"],["ΜΠΟΥΖΟΥΚΙΑ",150.0,1,"Καφές-Ποτό-Κρασί"],["ΤΑΞΙ",24.0,0,"Λοιπά"],["ΦΥΣΤΙΚΟΒΟΥΤΥΡΑ",50.0,1,"Σούπερ Μάρκετ"],["ΓΛΥΚΟ",16.0,0,"Φαγητό"],["ΚΑΦΕΣ",10.0,0,"Καφές-Ποτό-Κρασί"],["ΧΑΛΒΑΣ",24.0,0,"Σούπερ Μάρκετ"],["ΦΑΓΗΤΟ",22.0,1,"Φαγητό"],["ΣΟΥΠΕΡ",96.0,1,"Σούπερ Μάρκετ"],["ΔΩΡΟ ΚΟΙ",29.0,0,"Δώρα"],["ΜΑΝΑΒΗΣ",16.0,1,"Μανάβης"],["ΚΡΕΑΣ",17.0,1,"Κρέας"],["ΦΑΓΗΤΟ",10.0,0,"Φαγητό"]]},"2026-03":{"resT":0,"resP":0,"items":[["ΔΕΗ",56.0,1,"Ρεύμα"],["ΝΕΡΟ",24.0,1,"Νερό"],["ΚΟΙΝΟΧΡΗΣΤΑ",138.0,1,"Κοινόχρηστα"],["ΔΩΡΟ ΗΛΕΚΤΡΑΣ",30.0,0,"Δώρα"],["ΜΑΝΑΒΗΣ",30.0,1,"Μανάβης"],["ΣΟΥΠΕΡ",66.0,0,"Σούπερ Μάρκετ"],["Δώρο ΓΡΗΓΟΡΗ",40.0,1,"Δώρα"],["ΔΟΣΗ ΘΕΡΜΟΣΙΦΩΝΑ",61.0,1,"Εξοπλισμός Σπιτιού"],["ΚΡΑΣΙΑ",37.0,1,"Καφές-Ποτό-Κρασί"],["ΛΟΥΛΟΥΔΙΑ",12.0,0,"Λοιπά"],["ΚΑΦΕΣ",7.0,0,"Καφές-Ποτό-Κρασί"],["ΠΆΡΚΙΝΓΚ",10.0,0,"Λοιπά"],["ΡΕΥΜΑ",11.6,1,"Ρεύμα"],["ΙΝΤΕΡΝΕΤ",60.0,1,"Ίντερνετ"],["ΣΟΥΠΕΡ",5.0,0,"Σούπερ Μάρκετ"],["ΜΑΝΑΒΗΣ",10.0,0,"Μανάβης"],["ΚΑΦΕΣ",5.5,1,"Καφές-Ποτό-Κρασί"],["ΜΑΝΑΒΗΣ",39.0,0,"Μανάβης"],["ΚΡΕΑΣ",10.0,1,"Κρέας"],["ΣΟΥΠΕΡ",49.0,1,"Σούπερ Μάρκετ"],["ΚΟΙΝΟΧΡΗΣΤΑ",110.0,1,"Κοινόχρηστα"],["ΚΡΑΣΙ",40.0,0,"Καφές-Ποτό-Κρασί"],["ΦΑΓΗΤΟ",47.0,1,"Φαγητό"],["ΚΑΦΕΣ",6.0,1,"Καφές-Ποτό-Κρασί"]]},"2026-04":{"resT":0,"resP":0,"items":[["ΜΑΝΑΒΗΣ",22.0,0,"Μανάβης"],["ΣΟΥΠΕΡ",11.0,0,"Σούπερ Μάρκετ"],["ΣΟΥΠΕΡ",41.0,1,"Σούπερ Μάρκετ"],["ΚΡΑΣΙ",46.0,1,"Καφές-Ποτό-Κρασί"],["ΤΑΙΝΙΑ",19.0,1,"Καφές-Ποτό-Κρασί"],["ΔΟΣΗ ΗΛΙΑΚΟΥ",62.0,1,"Εξοπλισμός Σπιτιού"],["ΣΟΥΠΕΡ",47.0,0,"Σούπερ Μάρκετ"],["ΦΑΓΗΤΟ",46.0,1,"Φαγητό"],["ΨΗΣΤΑΡΙΑ ΠΙΕΣΤΙΚΟ",98.0,1,"Εξοπλισμός Σπιτιού"],["ΤΡΑΠΕΖΙ",60.0,1,"Εξοπλισμός Σπιτιού"],["ΜΑΝΑΒΗΣ",10.0,1,"Μανάβης"],["ΜΑΝΑΒΗΣ",20.0,0,"Μανάβης"],["ΦΑΓΗΤΟ",75.0,1,"Φαγητό"],["ΡΕΥΜΑ",70.0,1,"Ρεύμα"],["ΓΡΑΦΕΙΟ",80.0,1,"Εξοπλισμός Σπιτιού"],["ΔΩΡΟ ΜΠΑΜΠΑ",55.0,0,"Δώρα"],["ΜΑΝΑΒΗΣ",37.0,0,"Μανάβης"],["ΚΡΕΑΣ",33.0,0,"Κρέας"],["ΚΡΕΑΣ",12.0,1,"Κρέας"],["ΣΟΥΠΕΡ",77.0,1,"Σούπερ Μάρκετ"],["ΚΟΙΝΟΧΡΗΣΤΑ",58.0,1,"Κοινόχρηστα"],["ΦΑΓΗΤΟ",22.0,0,"Φαγητό"]]},"2026-05":{"resT":0,"resP":0,"items":[["ΦΟΥΡΝΟΣ",10.0,0,"Λοιπά"],["ΣΟΥΠΕΡ",13.0,1,"Σούπερ Μάρκετ"],["ΦΑΓΗΤΟ",43.0,1,"Φαγητό"],["ΜΕΛΙΑ",20.0,1,"Λοιπά"],["ΚΑΦΕΔΕΣ",15.0,0,"Καφές-Ποτό-Κρασί"],["ΓΛΥΚΑ",20.0,1,"Φαγητό"],["ΠΙΕΣΟΜΕΤΡΟ",64.0,1,"Λοιπά"],["ΜΑΝΑΒΗΣ",39.0,1,"Μανάβης"],["ΣΟΥΠΕΡ",8.0,1,"Σούπερ Μάρκετ"],["ΣΟΥΠΕΡ",40.0,1,"Σούπερ Μάρκετ"],["ΣΟΥΠΕΡ",50.0,0,"Σούπερ Μάρκετ"],["ΦΑΓΗΤΟ",9.0,1,"Φαγητό"],["ΦΑΓΗΤΟ",82.0,1,"Φαγητό"],["ΣΚΑΛΑ",30.0,1,"Εξοπλισμός Σπιτιού"],["ΣΚΑΛΑ",56.0,0,"Εξοπλισμός Σπιτιού"],["ΚΑΦΕΣ",10.0,1,"Καφές-Ποτό-Κρασί"],["ΛΟΥΛΟΥΔΙΑ",12.5,0,"Λοιπά"],["ΨΗΣΤΑΡΙΑ ΠΙΕΣΤΙΚΟ",98.0,1,"Εξοπλισμός Σπιτιού"],["ΤΡΑΠΕΖΙ",60.0,1,"Εξοπλισμός Σπιτιού"],["ΙΝΤΕΡΝΕΤ",84.0,1,"Ίντερνετ"],["ΣΟΥΠΕΡ",30.0,1,"Σούπερ Μάρκετ"],["ΡΕΥΜΑ",62.0,1,"Ρεύμα"],["ΣΟΥΠΕΡ",7.0,0,"Σούπερ Μάρκετ"],["ΣΟΥΠΕΡ",60.0,0,"Σούπερ Μάρκετ"],["ΣΟΥΠΕΡ",7.0,1,"Σούπερ Μάρκετ"],["ΚΑΦΕΣ",10.0,0,"Καφές-Ποτό-Κρασί"],["ΦΑΓΗΤΟ",52.0,1,"Φαγητό"],["ΚΑΦΕΣ",20.0,0,"Καφές-Ποτό-Κρασί"]]},"2026-06":{"resT":0,"resP":0,"items":[["ΜΑΝΑΒΗΣ",51.0,1,"Μανάβης"],["ΚΡΕΑΣ",40.0,0,"Κρέας"],["ΦΑΓΗΤΟ",20.0,0,"Φαγητό"],["ΝΕΡΟ",23.5,1,"Νερό"],["ΚΟΙΝΟΧΡΗΣΤΑ",43.5,1,"Κοινόχρηστα"],["ΦΥΣΤΙΚΟΒΟΥΤΥΡΑ",38.6,1,"Σούπερ Μάρκετ"],["ΦΙΛΤΡΟ ΝΕΡΟΥ",29.0,1,"Νερό"],["ΣΟΥΠΕΡ",50.0,0,"Σούπερ Μάρκετ"],["ΣΟΥΠΕΡ",48.0,1,"Σούπερ Μάρκετ"],["ΘΥΡΟΤΗΛΕΟΡΑΣΗ",45.0,1,"Εξοπλισμός Σπιτιού"],["ΔΟΣΗ ΣΥΣΚΕΥΩΝ",98.0,1,"Εξοπλισμός Σπιτιού"],["ΣΟΥΠΕΡ",51.0,1,"Σούπερ Μάρκετ"],["ΚΡΑΣΙ",40.0,0,"Καφές-Ποτό-Κρασί"],["ΜΑΝΑΒΗΣ",39.0,1,"Μανάβης"],["ΦΑΓΗΤΟ",65.0,1,"Φαγητό"],["ΦΥΣΤΙΚΟΒΟΥΤΥΡΑ",38.0,1,"Σούπερ Μάρκετ"],["ΑΝΤΙΚΟΥΝΟΥΠΙΚΟ",8.0,0,"Λοιπά"],["ΦΑΓΗΤΟ",5.0,1,"Φαγητό"],["ΦΑΓΗΤΟ",20.0,0,"Φαγητό"],["ΣΟΥΠΕΡ",15.0,0,"Σούπερ Μάρκετ"],["ΜΑΝΑΒΗΣ",29.0,1,"Μανάβης"],["ΦΑΓΗΤΟ",55.0,1,"Φαγητό"],["ΡΕΥΜΑ",64.0,1,"Ρεύμα"],["ΦΑΓΗΤΟ",36.0,1,"Φαγητό"],["ΦΑΓΗΤΟ",50.0,1,"Φαγητό"],["ΔΩΡΟ ΔΗΜΗΤΡΗ",50.0,0,"Δώρα"],["ΕΙΣΙΤΗΡΙΑ",44.0,1,"Καφές-Ποτό-Κρασί"],["ΣΟΥΠΕΡ",86.0,1,"Σούπερ Μάρκετ"],["ΜΑΝΑΒΗΣ",30.0,0,"Μανάβης"],["ΨΑΡΙΑ",38.0,0,"Ψάρια"],["ΓΛΥΚΑ",10.0,0,"Φαγητό"]]},"2026-07":{"resT":0,"resP":0,"items":[["ΤΑΞΙ",15.0,0,"Λοιπά"],["ΣΟΥΠΕΡ",23.0,0,"Σούπερ Μάρκετ"],["ΚΟΙΝΟΧΡΗΣΤΑ",42.0,1,"Κοινόχρηστα"],["ΦΑΓΗΤΟ",57.0,1,"Φαγητό"],["ΣΟΥΠΕΡ",134.0,1,"Σούπερ Μάρκετ"],["ΜΑΝΑΒΗΣ",41.0,0,"Μανάβης"],["ΦΑΓΗΤΟ",27.0,1,"Φαγητό"],["ΠΑΝΗΓΥΡΙ",10.0,1,"Καφές-Ποτό-Κρασί"],["ΠΑΤΑΤΕΣ",16.0,0,"Μανάβης"],["ΚΟΡΝΙΖΕΣ",30.0,1,"Εξοπλισμός Σπιτιού"],["ΚΑΘΑΡΙΣΤΡΙΑ",35.0,0,"Καθαρίστρια"],["ΚΡΕΑΣ",73.0,1,"Κρέας"],["ΚΑΘΑΡΙΣΤΡΙΑ",20.0,0,"Καθαρίστρια"],["ΚΑΦΕΔΕΣ",14.0,1,"Καφές-Ποτό-Κρασί"],["ΦΑΓΗΤΟ",39.0,1,"Φαγητό"],["ΚΑΦΕΔΕΣ",13.0,1,"Καφές-Ποτό-Κρασί"],["ΔΙΟΔΙΑ",10.0,1,"Λοιπά"],["ΔΩΡΟ ΓΙΑΝΝΗ",50.0,1,"Δώρα"],["ΙΝΤΕΡΝΕΤ",94.0,1,"Ίντερνετ"],["ΚΟΙΝΟΧΡΗΣΤΑ",40.0,1,"Κοινόχρηστα"],["ΡΕΥΜΑ",63.0,1,"Ρεύμα"],["ΚΑΘΑΡΙΣΤΡΙΑ",20.0,1,"Καθαρίστρια"],["ΦΑΓΗΤΟ",68.0,0,"Φαγητό"],["ΣΟΥΠΕΡ",27.0,0,"Σούπερ Μάρκετ"],["ΜΑΝΑΒΗΣ",12.0,1,"Μανάβης"],["ΔΩΡΟ ΒΑΣΙΛΗ",30.0,0,"Δώρα"],["ΔΩΡΟ ΒΑΣΙΛΗ",70.0,1,"Δώρα"]]},"2026-08":{"resT":0,"resP":6.7,"items":[["ΣΟΥΠΕΡ",31.0,1,"Σούπερ Μάρκετ"],["ΜΑΝΑΒΗΣ",12.0,1,"Μανάβης"],["ΗΛΕΚΤΡΟΛΟΓΟΣ",100.0,1,"Εξοπλισμός Σπιτιού"],["ΔΩΡΕΑ",32.0,0,"Δώρα"],["ΦΑΓΗΤΟ",54.0,1,"Φαγητό"],["ΔΩΡΟ",25.0,0,"Δώρα"],["ΚΡΗΤΗ",41.0,0,"Λοιπά"],["ΡΕΥΜΑ",63.0,1,"Ρεύμα"],["ΣΟΥΠΕΡ",190.0,0,"Σούπερ Μάρκετ"],["ΜΑΝΑΒΗΣ",43.0,1,"Μανάβης"],["ΚΡΕΑΣ",43.0,1,"Κρέας"],["ΔΩΡΟ ΚΩΝΣΤΑΝΤΙΝΟΥ",40.0,1,"Δώρα"],["ΚΑΘΑΡΙΣΤΡΙΑ",25.0,1,"Καθαρίστρια"],["ΠΟΤΟ",22.0,1,"Καφές-Ποτό-Κρασί"],["ΦΑΓΗΤΟ",38.0,1,"Φαγητό"],["ΚΟΙΝΟΧΡΗΣΤΑ",38.5,1,"Κοινόχρηστα"],["ΣΟΥΠΕΡ",46.0,1,"Σούπερ Μάρκετ"]]},"2026-09":{"resT":15.0,"resP":83.82,"items":[["ΔΩΡΟ ΤΣΑΝΤΑ",51.0,0,"Δώρα"],["ΔΩΡΟ ΑΝΙΨΙΑ",45.0,1,"Δώρα"],["ΠΕΖΟΠΟΡΙΑ",70.0,1,"Καφές-Ποτό-Κρασί"],["ΚΡΑΣΙΑ",43.0,1,"Καφές-Ποτό-Κρασί"],["ΦΑΓΗΤΟ",20.0,1,"Φαγητό"],["ΝΕΡΟ",22.0,1,"Νερό"],["ΠΟΤΟ",60.0,1,"Καφές-Ποτό-Κρασί"],["ΣΟΥΠΕΡ",47.0,1,"Σούπερ Μάρκετ"],["ΦΑΓΗΤΟ",10.0,1,"Φαγητό"],["ΦΑΓΗΤΟ",73.0,1,"Φαγητό"],["ΣΟΥΠΕΡ",20.0,1,"Σούπερ Μάρκετ"],["ΕΙΔΗ ΠΕΖΟΠΟΡΙΑΣ",162.0,1,"Καφές-Ποτό-Κρασί"],["ΣΟΥΠΕΡ",15.0,0,"Σούπερ Μάρκετ"],["ΚΑΘΑΡΙΣΤΡΙΑ",45.0,0,"Καθαρίστρια"],["ΡΕΥΜΑ",63.0,1,"Ρεύμα"],["ΙΝΤΕΡΝΕΤ",94.0,1,"Ίντερνετ"],["ΣΟΥΠΕΡ",57.0,1,"Σούπερ Μάρκετ"],["ΜΑΝΑΒΗΣ",35.0,1,"Μανάβης"],["ΚΟΙΝΟΧΡΗΣΤΑ",39.0,0,"Κοινόχρηστα"],["ΚΑΦΕΣ",6.0,0,"Καφές-Ποτό-Κρασί"],["ΚΑΦΕΣ",20.0,1,"Καφές-Ποτό-Κρασί"]]},"2026-10":{"resT":220.0,"resP":0,"items":[["ΣΟΥΠΕΡ",16.0,0,"Σούπερ Μάρκετ"],["ΓΛΥΚΟ ΓΙΑΝΝΗ",12.0,0,"Φαγητό"],["ΤΑΞΙ",20.0,0,"Λοιπά"],["ΣΟΥΠΕΡ",50.0,0,"Σούπερ Μάρκετ"],["ΔΩΡΟ ΑΝΔΡΙΆΝΑ",50.0,0,"Δώρα"],["ΣΟΥΠΕΡ",20.0,0,"Σούπερ Μάρκετ"],["ΚΟΙΝΟΧΡΗΣΤΑ",38.19,0,"Κοινόχρηστα"],["ΡΕΥΜΑ",63.92,0,"Ρεύμα"],["ΣΟΥΠΕΡ",68.0,1,"Σούπερ Μάρκετ"],["ΜΑΝΑΒΗΣ",43.0,1,"Μανάβης"],["ΠΟΤΟ",20.0,0,"Καφές-Ποτό-Κρασί"],["ΣΑΝΤΟΥΙΤΣ",12.0,0,"Φαγητό"],["PARKING",15.0,0,"Λοιπά"],["ΚΑΘΑΡΙΣΤΡΙΑ",50.0,0,"Καθαρίστρια"],["ΚΕΡΑΣΜΑΤΑ",45.0,0,"Φαγητό"],["ΠΟΤΟ",60.0,1,"Καφές-Ποτό-Κρασί"],["ΦΑΓΗΤΟ",42.0,0,"Φαγητό"],["ΦΑΓΗΤΟ",50.0,1,"Φαγητό"]]},"2026-11":{"resT":0,"resP":95.0,"items":[["ΣΟΥΠΕΡ",117.0,1,"Σούπερ Μάρκετ"],["ΣΟΥΠΕΡ",17.0,1,"Σούπερ Μάρκετ"],["ΦΑΓΗΤΟ",45.0,1,"Φαγητό"],["ΔΩΡΟ ΖΕΦΗΣ",42.0,0,"Δώρα"],["ΑΡΩΜΑΤΙΚΑ",25.0,0,"Εξοπλισμός Σπιτιού"],["ΚΑΘΑΡΙΣΤΡΙΑ",10.0,0,"Καθαρίστρια"],["ΚΑΘΑΡΙΣΤΡΙΑ",10.0,1,"Καθαρίστρια"],["ΣΟΥΠΕΡ",6.0,1,"Σούπερ Μάρκετ"],["ΦΑΓΗΤΟ",30.0,1,"Φαγητό"],["ΦΑΓΗΤΟ",10.0,0,"Φαγητό"],["ΦΑΓΗΤΟ",40.0,1,"Φαγητό"],["ΣΟΥΠΕΡ",140.0,1,"Σούπερ Μάρκετ"],["ΙΝΤΕΡΝΕΤ",96.0,1,"Ίντερνετ"],["ΡΕΥΜΑ",63.22,1,"Ρεύμα"],["ΦΑΓΗΤΟ",27.0,1,"Φαγητό"],["ΔΟΣΗ ΕΠΙΠΛΑ",62.0,1,"Εξοπλισμός Σπιτιού"],["ΦΑΓΗΤΟ",45.0,1,"Φαγητό"],["ΦΑΓΗΤΟ",19.0,0,"Φαγητό"],["ΣΟΥΠΕΡ",49.0,1,"Σούπερ Μάρκετ"],["ΦΑΡΜΑΚΕΙΟ",30.0,1,"Λοιπά"],["ΝΕΡΟ",20.0,1,"Νερό"],["ΣΟΥΠΕΡ",10.0,0,"Σούπερ Μάρκετ"]]},"2026-12":{"resT":0,"resP":0,"items":[["ΣΟΥΠΕΡ",26.0,0,"Σούπερ Μάρκετ"],["ΕΙΣΙΤΗΡΙΑ ΡΙΖΟΥ",52.0,0,"Καφές-Ποτό-Κρασί"],["ΚΟΙΝΟΧΡΗΣΤΑ",62.0,1,"Κοινόχρηστα"]]}};
 
 let sbClient = null;
-let activeSupabaseRowId = 'main';
+const ACTIVE_ROW_ID = 'main'; // Γράφουμε ΠΑΝΤΑ στο main — το backup_old μένει ανέπαφο
 let state = null;
 let activeTab = 'shared';
 let sharedYear = new Date().getFullYear();
 let sharedMonth = new Date().getMonth() + 1;
 let summaryYear = new Date().getFullYear();
 let expenseViewMode = 'month';
-let personalYear = { thanos: 2026, paraskevi: 2026 };
+let personalYear = { thanos: new Date().getFullYear(), paraskevi: new Date().getFullYear() };
 let charts = {};
 let saveTimer = null;
 let isRemoteUpdate = false;
+let pendingMigration = null; // { sourceId, sharedMonthsCount, sharedItemsCount, total2026, unknownKeys }
 let autoRestoredUnsynced = false;
-let localBackupCandidate = null;
 
 // ==================== PWA ICON & MANIFEST ====================
 (function initPWA() {
@@ -421,7 +428,7 @@ let localBackupCandidate = null;
   } catch (e) {}
 })();
 
-// ==================== EXCEL BUILDERS & RECOVERY ====================
+// ==================== DEFAULT BUILDERS & MIGRATION (OLD SUPABASE SCHEMA -> NEW) ====================
 function buildExcelShared() {
   const out = {};
   Object.keys(EXCEL_SHARED_RAW).forEach(ym => {
@@ -429,6 +436,7 @@ function buildExcelShared() {
     out[ym] = {
       resT: Number(src.resT) || 0,
       resP: Number(src.resP) || 0,
+      ratioT: 75,
       items: src.items.map((arr, idx) => ({
         id: `xl_${ym}_${idx + 1}`,
         desc: String(arr[0]),
@@ -457,6 +465,7 @@ function defaultWedding() {
 function getDefaultState() {
   return {
     categories: [...DEFAULT_CATEGORIES],
+    sharedYears: [2025, 2026, 2027],
     ratioThanos: 75,
     shared: buildExcelShared(),
     personal: {
@@ -466,7 +475,7 @@ function getDefaultState() {
           incomes: [{ name: 'Ερευνητικό', annual: 4680 }, { name: 'Πρόωση', annual: 2200 }, { name: 'Δουλειά', annual: 24000 }, { name: 'Πρόωση Operation', annual: 1800 }],
           monthly: [{ name: 'Βενζίνη', amount: 160 }, { name: 'Κινητό', amount: 35 }, { name: 'Συνδρομές', amount: 25 }, { name: 'Χρύσα', amount: 160 }, { name: 'Μπουζούκι', amount: 80 }, { name: 'Κοινά (μερίδιο)', amount: 450 }, { name: 'Διασκέδαση', amount: 300 }, { name: 'Λοιπά', amount: 150 }],
           annual: [{ name: 'Service Αμάξι', amount: 450 }, { name: 'Ασφάλεια Αμάξι', amount: 420 }, { name: 'Γυμναστήριο', amount: 600 }, { name: 'ΕΝΦΙΑ', amount: 175 }, { name: 'Ασφάλεια Σπίτι', amount: 160 }, { name: 'Διακοπές', amount: 2500 }, { name: 'Ρούχα-Παπούτσια', amount: 800 }, { name: 'Εξετάσεις-Γιατρός', amount: 300 }],
-          extra: [{ name: 'Ηλιακός', amount: 270 }, { name: 'Φόρος 2025', amount: 725 }, { name: 'Πρόωση', amount: 175 }, { name: 'D', amount: 800 }, { name: 'Ρούχα Δουλειάς', amount: 350 }],
+          extra: [{ name: 'Ηλιακός', amount: 270 }, { name: 'Φόρος 2025', amount: 725 }, { name: 'STEM', amount: 175 }, { name: 'D', amount: 800 }, { name: 'Ρούχα Δουλειάς', amount: 350 }],
           monthlyIncomes: [
             [{ label: 'Μισθός', amount: 2000 }],
             [{ label: 'Μισθός', amount: 1900 }, { label: 'Πρόωση', amount: 150 }],
@@ -501,134 +510,310 @@ function getDefaultState() {
       { id: 'u4', name: 'ΠΟΣΤΕΡ', cost: 50, done: false }
     ],
     homeProjects: [
-      { id: 'p1', priority: 1, name: 'ΑΛΛΑΓΗ ΝΕΡΟΧΥΤΗ', min: 250, max: 300, done: false },
-      { id: 'p2', priority: 2, name: 'ΑΛΛΑΓΗ ΠΟΡΤΩΝ ΔΩΜΑΤΙΩΝ', min: 1500, max: 2000, done: false },
-      { id: 'p3', priority: 3, name: 'ΑΛΛΑΓΗ ΝΤΟΥΛΑΠΩΝ', min: 2000, max: 2500, done: false },
-      { id: 'p4', priority: 4, name: 'ΣΥΝΑΓΕΡΜΟΣ', min: 500, max: 800, done: false },
-      { id: 'p5', priority: 5, name: 'ΑΝΑΚΑΙΝΙΣΗ ΜΠΑΝΙΟΥ', min: 4000, max: 6000, done: false },
-      { id: 'p6', priority: 6, name: 'ΕΝΕΡΓΕΙΑΚΟ ΤΖΑΚΙ', min: 3000, max: 4000, done: false }
+      { id: 'p1', priority: 1, name: 'Αλλαγή Νεροχύτη', min: 250, max: 300, done: false },
+      { id: 'p2', priority: 2, name: 'Αλλαγή Πορτών Δωματίων', min: 1500, max: 2000, done: false },
+      { id: 'p3', priority: 3, name: 'Αλλαγή Ντουλαπών', min: 2000, max: 2500, done: false },
+      { id: 'p4', priority: 4, name: 'Συναγερμός', min: 500, max: 800, done: false },
+      { id: 'p5', priority: 5, name: 'Ανακαίνιση Μπάνιου', min: 4000, max: 6000, done: false },
+      { id: 'p6', priority: 6, name: 'Ενεργειακό Τζάκι', min: 3000, max: 4000, done: false }
     ],
     wedding: defaultWedding()
   };
 }
 
-function extractSharedMap(s) {
-  if (!s || typeof s !== 'object') return null;
-  const candidate = s.shared || s.sharedExpenses || s.sharedMonths || s.sharedData || s.months || s.expensesByMonth;
+function normPayer(p) {
+  const s = String(p ?? '').trim().toUpperCase();
+  if (s === 'Θ' || s.startsWith('ΘΑΝ')) return 'Θάνος';
+  if (s === 'Π' || s.startsWith('ΠΑΡ')) return 'Παρασκευή';
+  return 'Θάνος';
+}
+
+function isOldSchema(raw) {
+  return Boolean(raw && typeof raw === 'object' && (raw.sharedMonths || raw.sharedYears || raw.house || raw.customCategories) && !raw.shared);
+}
+
+function extractSharedMap(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const candidate = raw.shared || raw.sharedMonths || raw.sharedExpenses || raw.sharedData || raw.months || raw.expensesByMonth;
   return (candidate && typeof candidate === 'object') ? candidate : null;
 }
 
 function countSharedItems(sharedMap) {
   if (!sharedMap || typeof sharedMap !== 'object') return 0;
-  return Object.values(sharedMap).reduce((sum, m) => sum + (Array.isArray(m?.items) ? m.items.length : (Array.isArray(m) ? m.length : 0)), 0);
+  return Object.values(sharedMap).reduce((sum, m) => {
+    if (Array.isArray(m)) return sum + m.length;
+    if (m && typeof m === 'object') {
+      const arr = Array.isArray(m.items) ? m.items : (Array.isArray(m.expenses) ? m.expenses : []);
+      return sum + arr.length;
+    }
+    return sum;
+  }, 0);
 }
 
 function isBroken3ItemState(sharedMap) {
-  if (!sharedMap || typeof sharedMap !== 'object') return false;
+  if (!sharedMap || typeof sharedMap !== 'object') return true;
   const keys = Object.keys(sharedMap);
   if (keys.length === 0) return true;
   const total = countSharedItems(sharedMap);
   if (total === 0) return true;
   if (total <= 5 && keys.every(k => k === '2026-12')) {
-    const items = sharedMap['2026-12']?.items || [];
-    const hasDummy = items.some(x => x && (x.id === 'd1' || x.id === 'd2' || x.id === 'd3'));
-    if (hasDummy) return true;
+    const m = sharedMap['2026-12'];
+    const arr = Array.isArray(m?.items) ? m.items : (Array.isArray(m?.expenses) ? m.expenses : []);
+    if (arr.some(x => x && (x.id === 'd1' || x.id === 'd2' || x.id === 'd3'))) return true;
   }
   return false;
+}
+
+function pickKey(obj, candidates) {
+  for (const k of candidates) {
+    if (obj && Object.prototype.hasOwnProperty.call(obj, k) && obj[k] !== undefined && obj[k] !== null) return { key: k, val: obj[k] };
+  }
+  return { key: null, val: undefined };
+}
+
+function normalizeIncomeEntries(arr) {
+  if (Array.isArray(arr)) {
+    return arr.map(e => {
+      if (typeof e === 'number') return { label: 'Έσοδο', amount: e };
+      if (e && typeof e === 'object') {
+        return { label: String(e.label ?? e.name ?? e.desc ?? 'Έσοδο'), amount: Number(e.amount ?? e.val ?? e.value ?? 0) || 0 };
+      }
+      return null;
+    }).filter(Boolean);
+  }
+  if (typeof arr === 'number' && arr !== 0) return [{ label: 'Έσοδο', amount: arr }];
+  return [];
+}
+
+function normalizeMonthlyIncomes(rawVal) {
+  const result = Array.from({ length: 12 }, () => []);
+  if (!rawVal) return result;
+  if (Array.isArray(rawVal)) {
+    for (let i = 0; i < Math.min(12, rawVal.length); i++) {
+      const el = rawVal[i];
+      if (Array.isArray(el)) result[i] = normalizeIncomeEntries(el);
+      else if (typeof el === 'number') result[i] = el ? [{ label: 'Έσοδο', amount: el }] : [];
+      else if (el && typeof el === 'object') {
+        if (Array.isArray(el.incomes)) result[i] = normalizeIncomeEntries(el.incomes);
+        else if (Array.isArray(el.entries)) result[i] = normalizeIncomeEntries(el.entries);
+        else if (Array.isArray(el.items)) result[i] = normalizeIncomeEntries(el.items);
+        else if (el.income !== undefined || el.amount !== undefined) {
+          const amt = Number(el.income ?? el.amount) || 0;
+          if (amt) result[i] = [{ label: String(el.label ?? el.name ?? 'Έσοδο'), amount: amt }];
+        }
+      }
+    }
+    return result;
+  }
+  if (typeof rawVal === 'object') {
+    const keys = Object.keys(rawVal);
+    keys.forEach(k => {
+      let idx = -1;
+      const num = Number(k);
+      if (!isNaN(num)) idx = (num >= 1 && num <= 12 && !keys.includes('0')) ? num - 1 : num;
+      else {
+        const mIdx = MONTHS.findIndex(mn => mn.toLowerCase().startsWith(k.toLowerCase().slice(0, 3)));
+        if (mIdx >= 0) idx = mIdx;
+      }
+      if (idx >= 0 && idx < 12) result[idx] = normalizeIncomeEntries(rawVal[k]);
+    });
+  }
+  return result;
+}
+
+function isStatusDone(x) {
+  if (typeof x.done === 'boolean') return x.done;
+  const st = String(x.status ?? '').trim().toLowerCase();
+  return st.includes('ολοκληρ') || st.includes('έγινε') || st === 'done' || st === 'completed';
+}
+
+function normalizeState(raw, collectMeta) {
+  const def = getDefaultState();
+  if (!raw || typeof raw !== 'object') return def;
+  const unknownKeys = [];
+
+  // 1. Shared months (supports BOTH new `shared` and old `sharedMonths`)
+  const sharedCandidate = extractSharedMap(raw);
+  const normShared = {};
+  const cats = new Set(DEFAULT_CATEGORIES);
+  if (Array.isArray(raw.categories)) raw.categories.forEach(c => { if (c && String(c).trim()) cats.add(String(c).trim()); });
+  if (Array.isArray(raw.customCategories)) raw.customCategories.forEach(c => { if (c && String(c).trim()) cats.add(String(c).trim()); });
+
+  let lastRatio = typeof raw.ratioThanos === 'number' ? raw.ratioThanos : 75;
+  if (sharedCandidate) {
+    Object.keys(sharedCandidate).forEach(ym => {
+      const m = sharedCandidate[ym];
+      const rawArr = Array.isArray(m) ? m : (Array.isArray(m?.items) ? m.items : (Array.isArray(m?.expenses) ? m.expenses : []));
+      const rT = (m && typeof m.ratioT === 'number') ? m.ratioT : undefined;
+      if (typeof rT === 'number') lastRatio = rT;
+      normShared[ym] = {
+        resT: Number(m?.resT) || 0,
+        resP: Number(m?.resP) || 0,
+        ratioT: rT,
+        items: rawArr.map((x, idx) => {
+          const catVal = String(x.cat ?? x.category ?? 'Λοιπά').trim() || 'Λοιπά';
+          cats.add(catVal);
+          return {
+            id: x.id || `m_${ym}_${idx + 1}`,
+            desc: String(x.desc ?? x.name ?? catVal).trim() || catVal,
+            amount: Number(x.amount ?? x.val ?? 0) || 0,
+            payer: normPayer(x.payer),
+            cat: catVal,
+            date: String(x.date ?? '').trim()
+          };
+        })
+      };
+    });
+  } else {
+    Object.assign(normShared, def.shared);
+  }
+
+  // 2. Shared years
+  const yearSet = new Set([2025, 2026, new Date().getFullYear()]);
+  if (Array.isArray(raw.sharedYears)) raw.sharedYears.forEach(y => { if (Number(y) > 2000) yearSet.add(Number(y)); });
+  Object.keys(normShared).forEach(k => { const y = Number(k.split('-')[0]); if (y > 2000) yearSet.add(y); });
+
+  // 3. Personal (supports old `startBank`, `incomes[].amount`, `extraExpenses`, `monthlyExpenses`, `annualExpenses`)
+  const normPersonal = {};
+  ['thanos', 'paraskevi'].forEach(who => {
+    const srcWho = raw.personal?.[who];
+    if (srcWho && typeof srcWho === 'object') {
+      normPersonal[who] = {};
+      Object.keys(srcWho).forEach(yr => {
+        const yObj = srcWho[yr];
+        if (!yObj || typeof yObj !== 'object') return;
+        const used = new Set();
+
+        const sbPick = pickKey(yObj, ['initialBank', 'startBank', 'openingBank']);
+        if (sbPick.key) used.add(sbPick.key);
+
+        const incPick = pickKey(yObj, ['incomes', 'annualIncomes', 'income']);
+        if (incPick.key) used.add(incPick.key);
+
+        const monPick = pickKey(yObj, ['monthly', 'monthlyExpenses', 'monthExpenses', 'fixedExpenses', 'fixed']);
+        if (monPick.key) used.add(monPick.key);
+
+        const annPick = pickKey(yObj, ['annual', 'annualExpenses', 'yearlyExpenses', 'yearExpenses']);
+        if (annPick.key) used.add(annPick.key);
+
+        const extPick = pickKey(yObj, ['extra', 'extraExpenses', 'oneTimeExpenses', 'extras']);
+        if (extPick.key) used.add(extPick.key);
+
+        const miPick = pickKey(yObj, ['monthlyIncomes', 'monthIncomes', 'monthlyProj', 'monthlyProjection', 'projection', 'bankProjection', 'bankMonths', 'monthlyData', 'months', 'incomeByMonth', 'incomeEntries', 'incomeRows', 'monthlyIncomeEntries']);
+        if (miPick.key) used.add(miPick.key);
+
+        if (collectMeta) {
+          Object.keys(yObj).forEach(k => {
+            if (!used.has(k) && yObj[k] !== null && yObj[k] !== undefined && yObj[k] !== '') {
+              unknownKeys.push(`personal.${who}.${yr}.${k}`);
+            }
+          });
+        }
+
+        normPersonal[who][yr] = {
+          initialBank: Number(sbPick.val) || 0,
+          incomes: Array.isArray(incPick.val) ? incPick.val.map(it => ({
+            name: String(it.name ?? it.desc ?? it.label ?? ''),
+            annual: Number(it.annual ?? it.amount ?? it.val ?? 0) || 0
+          })) : [],
+          monthly: Array.isArray(monPick.val) ? monPick.val.map(it => ({
+            name: String(it.name ?? it.desc ?? it.label ?? ''),
+            amount: Number(it.amount ?? it.val ?? it.cost ?? 0) || 0
+          })) : [],
+          annual: Array.isArray(annPick.val) ? annPick.val.map(it => ({
+            name: String(it.name ?? it.desc ?? it.label ?? ''),
+            amount: Number(it.amount ?? it.val ?? it.cost ?? 0) || 0
+          })) : [],
+          extra: Array.isArray(extPick.val) ? extPick.val.map(it => ({
+            name: String(it.name ?? it.desc ?? it.label ?? ''),
+            amount: Number(it.amount ?? it.val ?? it.cost ?? 0) || 0
+          })) : [],
+          monthlyIncomes: normalizeMonthlyIncomes(miPick.val)
+        };
+      });
+    } else {
+      normPersonal[who] = def.personal[who];
+    }
+  });
+
+  // 4. Home projects & upcoming (supports old `house.projects` with `status`, and `homeProjects`/`homeUpcoming`)
+  let normProjects = def.homeProjects;
+  let normUpcoming = def.homeUpcoming;
+  if (raw.house && typeof raw.house === 'object') {
+    const pPick = pickKey(raw.house, ['projects', 'works', 'renovations']);
+    const uPick = pickKey(raw.house, ['upcoming', 'upcomingExpenses', 'nextExpenses', 'soon', 'items']);
+    if (Array.isArray(pPick.val)) {
+      normProjects = pPick.val.map((p, i) => ({
+        id: p.id || `hp_${i + 1}`,
+        priority: Number(p.priority) || (i + 1),
+        name: String(p.name ?? p.desc ?? ''),
+        min: Number(p.min) || 0,
+        max: Number(p.max) || 0,
+        done: isStatusDone(p)
+      }));
+    }
+    if (Array.isArray(uPick.val)) {
+      normUpcoming = uPick.val.map((u, i) => ({
+        id: u.id || `hu_${i + 1}`,
+        name: String(u.name ?? u.desc ?? ''),
+        cost: Number(u.cost ?? u.amount ?? u.price ?? 0) || 0,
+        done: isStatusDone(u)
+      }));
+    }
+    if (collectMeta) {
+      Object.keys(raw.house).forEach(k => {
+        if (k !== pPick.key && k !== uPick.key) unknownKeys.push(`house.${k}`);
+      });
+    }
+  } else {
+    if (Array.isArray(raw.homeProjects)) normProjects = raw.homeProjects;
+    if (Array.isArray(raw.homeUpcoming)) normUpcoming = raw.homeUpcoming;
+  }
+
+  // 5. Wedding
+  const normWedding = Array.isArray(raw.wedding) ? raw.wedding : defaultWedding();
+
+  const out = {
+    categories: Array.from(cats),
+    sharedYears: Array.from(yearSet).sort((a, b) => a - b),
+    ratioThanos: lastRatio,
+    shared: normShared,
+    personal: normPersonal,
+    homeUpcoming: normUpcoming,
+    homeProjects: normProjects,
+    wedding: normWedding
+  };
+  if (collectMeta) out._unknownKeys = unknownKeys;
+  return out;
 }
 
 function mergeExcelIntoState(targetState) {
   const xl = buildExcelShared();
   const cur = targetState.shared || {};
   Object.keys(xl).forEach(ym => {
-    if (!cur[ym] || !Array.isArray(cur[ym].items) || cur[ym].items.length === 0) {
-      cur[ym] = xl[ym];
-    } else if (ym === '2026-12') {
-      const existing = cur[ym].items;
-      const customExtra = existing.filter(x => !['d1','d2','d3'].includes(x.id) && !String(x.id || '').startsWith('xl_2026-12_'));
-      const seenDescAmt = new Set(xl[ym].items.map(x => `${x.desc}|${x.amount}|${x.payer}`));
-      const uniqueCustom = customExtra.filter(x => !seenDescAmt.has(`${x.desc}|${x.amount}|${x.payer}`));
-      cur[ym] = {
-        resT: cur[ym].resT || xl[ym].resT,
-        resP: cur[ym].resP || xl[ym].resP,
-        items: [...xl[ym].items, ...uniqueCustom]
-      };
-    }
+    if (!cur[ym] || !Array.isArray(cur[ym].items) || cur[ym].items.length === 0) cur[ym] = xl[ym];
   });
   targetState.shared = cur;
-  DEFAULT_CATEGORIES.forEach(c => {
-    if (!targetState.categories.includes(c)) targetState.categories.push(c);
-  });
+  DEFAULT_CATEGORIES.forEach(c => { if (!targetState.categories.includes(c)) targetState.categories.push(c); });
   return targetState;
 }
 
-function normalizeState(s) {
-  const def = getDefaultState();
-  if (!s || typeof s !== 'object') return def;
-  const out = { ...s };
-  const sharedCandidate = extractSharedMap(s);
-  if (sharedCandidate) {
-    const normShared = {};
-    Object.keys(sharedCandidate).forEach(k => {
-      const v = sharedCandidate[k];
-      if (Array.isArray(v)) normShared[k] = { resT: 0, resP: 0, items: v };
-      else if (v && typeof v === 'object') normShared[k] = { resT: Number(v.resT) || 0, resP: Number(v.resP) || 0, items: Array.isArray(v.items) ? v.items : [] };
-    });
-    out.shared = normShared;
-  } else {
-    out.shared = def.shared;
-  }
-  if (!Array.isArray(out.categories)) out.categories = [...DEFAULT_CATEGORIES];
-  if (typeof out.ratioThanos !== 'number') out.ratioThanos = 75;
-  if (!out.personal || typeof out.personal !== 'object') out.personal = def.personal;
-  if (!Array.isArray(out.homeUpcoming)) out.homeUpcoming = def.homeUpcoming;
-  if (!Array.isArray(out.homeProjects)) out.homeProjects = def.homeProjects;
-  if (!Array.isArray(out.wedding)) out.wedding = defaultWedding();
-  return out;
-}
-
-function findRichestLegacyLocalStorage() {
-  let best = null, bestKey = null, bestCount = 0;
-  for (const key of LEGACY_KEYS) {
-    try {
-      const raw = localStorage.getItem(key);
-      if (!raw) continue;
-      const parsed = normalizeState(JSON.parse(raw));
-      const cnt = countSharedItems(parsed.shared);
-      if (cnt > bestCount) { best = parsed; bestKey = key; bestCount = cnt; }
-    } catch (e) {}
-  }
-  return best ? { state: best, key: bestKey, count: bestCount } : null;
+function saveMigratedToCloud() {
+  pendingMigration = null;
+  autoRestoredUnsynced = false;
+  saveState();
+  pushToSupabase();
+  updateRecoveryBanner();
 }
 
 function restoreExcelAndSync() {
   state = mergeExcelIntoState(state);
+  pendingMigration = null;
   autoRestoredUnsynced = false;
-  localBackupCandidate = null;
   saveState();
   pushToSupabase();
   updateRecoveryBanner();
   renderAll();
-}
-
-function applyLocalBackupAndSync() {
-  if (!localBackupCandidate) return;
-  const keepWedding = state.wedding;
-  state = normalizeState(localBackupCandidate.state);
-  if ((!state.wedding || !state.wedding.length) && keepWedding?.length) state.wedding = keepWedding;
-  autoRestoredUnsynced = false;
-  localBackupCandidate = null;
-  saveState();
-  pushToSupabase();
-  updateRecoveryBanner();
-  renderAll();
-}
-
-function saveRestoredToCloud() {
-  autoRestoredUnsynced = false;
-  saveState();
-  pushToSupabase();
-  updateRecoveryBanner();
 }
 
 function updateRecoveryBanner() {
@@ -638,17 +823,20 @@ function updateRecoveryBanner() {
   if (!banner || !txt || !act) return;
   const cnt = countSharedItems(state.shared);
 
-  if (localBackupCandidate && localBackupCandidate.count > cnt) {
+  if (pendingMigration) {
     banner.classList.add('show');
-    txt.innerHTML = `⚠️ Βρέθηκαν <strong>${localBackupCandidate.count}</strong> παλαιότερες καταχωρήσεις στην τοπική μνήμη (<code>${localBackupCandidate.key}</code>), περισσότερες από τις τρέχουσες (${cnt}).`;
-    act.innerHTML = `<button class="btn btn-primary btn-sm" onclick="applyLocalBackupAndSync()">🔄 Ανάκτηση (${localBackupCandidate.count} εγγραφές)</button>`;
+    const uk = pendingMigration.unknownKeys?.length
+      ? `<br><span style="font-size:0.78rem;color:var(--muted);">Επιπλέον πεδία που έμειναν στο <code>backup_old</code>: ${esc(pendingMigration.unknownKeys.join(', '))}</span>`
+      : '';
+    txt.innerHTML = `✅ Μεταφέρθηκαν τα παλιά σου δεδομένα από το Cloud (<code>${esc(pendingMigration.sourceId)}</code>): <strong>${pendingMigration.sharedMonthsCount} μήνες (${pendingMigration.sharedItemsCount} κοινά έξοδα)</strong>, σύνολο 2026: <strong>${fmt(pendingMigration.total2026)}</strong>, ατομικά &amp; εργασίες σπιτιού. Έλεγξέ τα και πάτα αποθήκευση (το <code>backup_old</code> μένει άθικτο).${uk}`;
+    act.innerHTML = `<button class="btn btn-primary btn-sm" onclick="saveMigratedToCloud()">☁️ Αποθήκευση νέας μορφής στο Cloud</button>`;
   } else if (autoRestoredUnsynced) {
     banner.classList.add('show');
-    txt.innerHTML = `✅ Επαναφέρθηκαν προσωρινά και οι <strong>16 μήνες (${cnt} καταχωρήσεις)</strong> από το αρχικό Excel (Σεπ 2025 – Δεκ 2026) χωρίς να χαθούν οι ρυθμίσεις σου. Πάτα αποθήκευση για να συγχρονιστούν σε κινητό &amp; laptop.`;
-    act.innerHTML = `<button class="btn btn-primary btn-sm" onclick="saveRestoredToCloud()">☁️ Αποθήκευση στο Cloud</button>`;
+    txt.innerHTML = `⚠️ Δεν βρέθηκαν τα δεδομένα στο Cloud, οπότε φορτώθηκαν προσωρινά οι 16 μήνες (${cnt} εγγραφές) από το αρχικό Excel.`;
+    act.innerHTML = `<button class="btn btn-primary btn-sm" onclick="saveMigratedToCloud()">☁️ Αποθήκευση στο Cloud</button>`;
   } else if (cnt < 20) {
     banner.classList.add('show');
-    txt.innerHTML = `⚠️ Εμφανίζονται μόνο <strong>${cnt}</strong> κοινά έξοδα. Μπορείς να επαναφέρεις/συγχωνεύσεις όλους τους 16 μήνες από το Excel (358 καταχωρήσεις) διατηρώντας τυχόν νέα έξοδα.`;
+    txt.innerHTML = `⚠️ Εμφανίζονται μόνο <strong>${cnt}</strong> κοινά έξοδα.`;
     act.innerHTML = `<button class="btn btn-amber btn-sm" onclick="restoreExcelAndSync()">🔄 Επαναφορά 16 μηνών Excel</button>`;
   } else {
     banner.classList.remove('show');
@@ -692,18 +880,21 @@ function saveState() {
 
 async function pushToSupabase() {
   try {
+    const cleanState = { ...state };
+    delete cleanState._unknownKeys;
     const res = await fetch(`${SUPABASE_URL}/rest/v1/spitaki_data`, {
       method: 'POST',
       headers: {
         'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}`,
         'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates'
       },
-      body: JSON.stringify({ id: activeSupabaseRowId, payload: state, updated_at: new Date().toISOString() })
+      body: JSON.stringify({ id: ACTIVE_ROW_ID, payload: cleanState, updated_at: new Date().toISOString() })
     });
     if (!res.ok) throw new Error(await res.text());
+    pendingMigration = null;
     autoRestoredUnsynced = false;
     updateRecoveryBanner();
-    setSyncStatus('ok', `Συγχρονισμένο με Supabase (${activeSupabaseRowId})`);
+    setSyncStatus('ok', 'Συγχρονισμένο με Supabase (main)');
   } catch (e) {
     console.error('Supabase push error:', e);
     setSyncStatus('warn', 'Σφάλμα: ' + (e.message || e));
@@ -718,45 +909,61 @@ async function pullFromSupabase() {
     if (!res.ok) throw new Error(await res.text());
     const rows = await res.json();
     if (!Array.isArray(rows) || rows.length === 0) {
-      setSyncStatus('warn', 'Δεν βρέθηκε εγγραφή στο Cloud — πάτα αποθήκευση για ανέβασμα');
+      autoRestoredUnsynced = true;
+      setSyncStatus('warn', 'Δεν βρέθηκε εγγραφή στο Cloud — πάτα αποθήκευση');
       updateRecoveryBanner();
       return;
     }
 
-    // Επιλέγουμε αυτόματα τη γραμμή με τα περισσότερα κοινά έξοδα (προστασία αν υπήρχε άλλο id)
+    // Διαλέγουμε τη γραμμή με τα περισσότερα κοινά έξοδα (υποστηρίζει main & backup_old), αλλά γράφουμε ΠΑΝΤΑ στο main
     let bestRow = null, bestCnt = -1;
     rows.forEach(r => {
       if (!r || !r.payload) return;
       const cnt = countSharedItems(extractSharedMap(r.payload));
-      if (cnt > bestCnt || (cnt === bestCnt && r.id === 'main')) {
+      if (cnt > bestCnt || (cnt === bestCnt && r.id === ACTIVE_ROW_ID)) {
         bestRow = r; bestCnt = cnt;
       }
     });
 
     if (!bestRow) return;
-    activeSupabaseRowId = bestRow.id;
-    const remoteState = normalizeState(bestRow.payload);
-    const localCnt = countSharedItems(state.shared);
+    const rawOld = isOldSchema(bestRow.payload);
+    const migrated = normalizeState(bestRow.payload, rawOld);
+    const migratedCnt = countSharedItems(migrated.shared);
 
-    // Αν το Cloud έχει το σπασμένο state των 3 εγγραφών, μην σβήσεις τα 358 που επαναφέραμε
-    if (isBroken3ItemState(remoteState.shared) && localCnt > 10) {
+    if (isBroken3ItemState(migrated.shared) && countSharedItems(state.shared) > 10) {
       autoRestoredUnsynced = true;
-      setSyncStatus('warn', 'Το Cloud έχει μόνο 3 παλιές εγγραφές — πάτα «Αποθήκευση στο Cloud»');
+      setSyncStatus('warn', 'Το Cloud έχει μόνο 3 παλιές εγγραφές');
       updateRecoveryBanner();
       return;
     }
 
     isRemoteUpdate = true;
-    state = remoteState;
-    if (isBroken3ItemState(state.shared)) {
-      state = mergeExcelIntoState(state);
-      autoRestoredUnsynced = true;
-    }
+    state = migrated;
+    delete state._unknownKeys;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+    if (rawOld || bestRow.id !== ACTIVE_ROW_ID) {
+      const mKeys = Object.keys(state.shared).filter(k => (state.shared[k]?.items || []).length > 0);
+      const total2026 = Object.keys(state.shared)
+        .filter(k => k.startsWith('2026-'))
+        .reduce((s, k) => s + (state.shared[k]?.items || []).reduce((ss, x) => ss + (Number(x.amount) || 0), 0), 0);
+      pendingMigration = {
+        sourceId: bestRow.id,
+        sharedMonthsCount: mKeys.length,
+        sharedItemsCount: migratedCnt,
+        total2026,
+        unknownKeys: migrated._unknownKeys || []
+      };
+      setSyncStatus('warn', `Μεταφορά από ${bestRow.id} — πάτα αποθήκευση στο Cloud`);
+    } else {
+      pendingMigration = null;
+      autoRestoredUnsynced = false;
+      setSyncStatus('ok', 'Συγχρονισμένο με Supabase (main)');
+    }
+
     updateRecoveryBanner();
     renderAll();
     isRemoteUpdate = false;
-    setSyncStatus(autoRestoredUnsynced ? 'warn' : 'ok', autoRestoredUnsynced ? 'Αναμονή αποθήκευσης στο Cloud' : `Συγχρονισμένο (${bestRow.id})`);
   } catch (e) {
     console.error('Supabase pull error:', e);
     setSyncStatus('warn', 'Σφάλμα: ' + (e.message || e));
@@ -768,13 +975,15 @@ function initRealtime() {
     if (window.supabase && window.supabase.createClient) {
       sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
       sbClient.channel('spitaki-live')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'spitaki_data' }, payload => {
-          if (payload.new && payload.new.payload && payload.new.id === activeSupabaseRowId) {
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'spitaki_data', filter: `id=eq.${ACTIVE_ROW_ID}` }, payload => {
+          if (payload.new && payload.new.payload) {
+            if (isOldSchema(payload.new.payload)) return;
             const remote = normalizeState(payload.new.payload);
             if (isBroken3ItemState(remote.shared) && countSharedItems(state.shared) > 10) return;
             isRemoteUpdate = true;
             state = remote;
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            pendingMigration = null;
             updateRecoveryBanner();
             renderAll();
             isRemoteUpdate = false;
@@ -786,7 +995,7 @@ function initRealtime() {
 }
 
 function manualSync() { setSyncStatus('saving', 'Έλεγχος...'); pullFromSupabase(); }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) pullFromSupabase(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !pendingMigration) pullFromSupabase(); });
 
 // ==================== NAVIGATION & THEME ====================
 function switchTab(tab) {
@@ -807,6 +1016,7 @@ function toggleTheme() {
 // ==================== 1. SHARED EXPENSES ====================
 function getSharedYears() {
   const ys = new Set([2025, 2026, new Date().getFullYear(), sharedYear, summaryYear]);
+  if (Array.isArray(state.sharedYears)) state.sharedYears.forEach(y => { if (Number(y) > 2000) ys.add(Number(y)); });
   Object.keys(state.shared).forEach(k => {
     const yr = Number(k.split('-')[0]);
     if (!isNaN(yr) && yr > 2000) ys.add(yr);
@@ -816,7 +1026,7 @@ function getSharedYears() {
 
 function ensureMonth(y, m) {
   const k = ymKey(y, m);
-  if (!state.shared[k]) state.shared[k] = { resT: 0, resP: 0, items: [] };
+  if (!state.shared[k]) state.shared[k] = { resT: 0, resP: 0, ratioT: state.ratioThanos, items: [] };
   return state.shared[k];
 }
 
@@ -824,14 +1034,21 @@ function onSharedYearChange() { sharedYear = Number(document.getElementById('sha
 function onSharedMonthChange() { sharedMonth = Number(document.getElementById('sharedMonthSelect').value); renderShared(); }
 function addNextSharedYear() {
   const maxY = Math.max(...getSharedYears());
-  sharedYear = maxY + 1; sharedMonth = 1; ensureMonth(sharedYear, 1); saveState(); renderShared();
+  sharedYear = maxY + 1; sharedMonth = 1;
+  if (!Array.isArray(state.sharedYears)) state.sharedYears = [];
+  if (!state.sharedYears.includes(sharedYear)) state.sharedYears.push(sharedYear);
+  ensureMonth(sharedYear, 1); saveState(); renderShared();
 }
 function goNextSharedMonth() {
   if (sharedMonth === 12) { sharedYear++; sharedMonth = 1; } else { sharedMonth++; }
+  if (!Array.isArray(state.sharedYears)) state.sharedYears = [];
+  if (!state.sharedYears.includes(sharedYear)) state.sharedYears.push(sharedYear);
   ensureMonth(sharedYear, sharedMonth); saveState(); renderShared();
 }
 function setRatio(val) {
-  state.ratioThanos = Math.max(0, Math.min(100, Number(val) || 0));
+  const r = Math.max(0, Math.min(100, Number(val) || 0));
+  state.ratioThanos = r;
+  ensureMonth(sharedYear, sharedMonth).ratioT = r;
   saveState(); renderShared();
 }
 function setExpenseViewMode(mode) {
@@ -907,13 +1124,14 @@ function renderShared() {
     return `<option value="${i+1}" ${i+1===sharedMonth?'selected':''}>${mn} (${cnt})</option>`;
   }).join('');
 
-  const rT = state.ratioThanos, rP = 100 - rT;
+  const mObj = ensureMonth(sharedYear, sharedMonth);
+  const rT = (typeof mObj.ratioT === 'number') ? mObj.ratioT : state.ratioThanos;
+  const rP = 100 - rT;
   document.getElementById('ratio75').className = 'btn btn-sm ' + (rT === 75 ? 'btn-primary' : '');
   document.getElementById('ratio50').className = 'btn btn-sm ' + (rT === 50 ? 'btn-primary' : '');
   document.getElementById('ratioCustom').value = rT;
   document.getElementById('ratioLabel').textContent = `% / ${rP}%`;
 
-  const mObj = ensureMonth(sharedYear, sharedMonth);
   const total = mObj.items.reduce((s, x) => s + (Number(x.amount) || 0), 0);
   const paidT = mObj.items.filter(x => x.payer === 'Θάνος').reduce((s, x) => s + (Number(x.amount) || 0), 0);
   const paidP = total - paidT;
@@ -979,6 +1197,7 @@ function renderSharedList() {
   const fp = document.getElementById('sharedFilterPayer').value;
   const fc = document.getElementById('sharedFilterCat').value;
   const tbody = document.getElementById('sharedListBody');
+  const hint = document.getElementById('sharedSearchHint');
 
   const filterFn = (x, ym) => {
     if (fp !== 'ALL' && x.payer !== fp) return false;
@@ -1001,7 +1220,21 @@ function renderSharedList() {
     count = items.length;
     document.getElementById('sharedListTitle').textContent = `Αναλυτική Λίστα — ${MONTHS[sharedMonth-1]} ${sharedYear} (${count})`;
     html = items.map(x => renderSharedRow(ym, x)).join('');
+
+    if (q || fp !== 'ALL' || fc !== 'ALL') {
+      let otherCount = 0;
+      Object.keys(state.shared).forEach(k => {
+        if (k === ym) return;
+        otherCount += (state.shared[k]?.items || []).filter(x => filterFn(x, k)).length;
+      });
+      hint.innerHTML = otherCount > 0
+        ? `<div class="search-hint"><span>🔎 Βρέθηκαν <strong>${otherCount}</strong> επιπλέον καταχωρήσεις σε άλλους μήνες/έτη.</span><button class="btn btn-sm btn-primary" onclick="setExpenseViewMode('all')">Προβολή σε Όλα τα Έτη</button></div>`
+        : '';
+    } else {
+      hint.innerHTML = '';
+    }
   } else {
+    hint.innerHTML = '';
     const keys = Object.keys(state.shared)
       .filter(ym => expenseViewMode === 'all' || ym.startsWith(sharedYear + '-'))
       .sort()
@@ -1096,8 +1329,13 @@ function getPersonalObj(who) {
       ? JSON.parse(JSON.stringify(state.personal[who][prevY]))
       : { initialBank: 0, incomes: [], monthly: [], annual: [], extra: [], monthlyIncomes: Array.from({ length: 12 }, () => []) };
   }
-  if (!Array.isArray(state.personal[who][y].monthlyIncomes)) state.personal[who][y].monthlyIncomes = Array.from({ length: 12 }, () => []);
-  return state.personal[who][y];
+  const p = state.personal[who][y];
+  if (!Array.isArray(p.incomes)) p.incomes = [];
+  if (!Array.isArray(p.monthly)) p.monthly = [];
+  if (!Array.isArray(p.annual)) p.annual = [];
+  if (!Array.isArray(p.extra)) p.extra = [];
+  if (!Array.isArray(p.monthlyIncomes) || p.monthlyIncomes.length < 12) p.monthlyIncomes = Array.from({ length: 12 }, (_, i) => Array.isArray(p.monthlyIncomes?.[i]) ? p.monthlyIncomes[i] : []);
+  return p;
 }
 
 function renderPersonal(who) {
@@ -1406,18 +1644,15 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('themeBtn').textContent = savedTheme === 'dark' ? '☀️' : '🌙';
   }
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('spitaki_finance_v6');
     state = raw ? normalizeState(JSON.parse(raw)) : getDefaultState();
+    delete state._unknownKeys;
     if (isBroken3ItemState(state.shared)) {
       state = mergeExcelIntoState(state);
       autoRestoredUnsynced = true;
     }
   } catch (e) {
     state = getDefaultState();
-  }
-  const legacy = findRichestLegacyLocalStorage();
-  if (legacy && legacy.count > countSharedItems(state.shared)) {
-    localBackupCandidate = legacy;
   }
   updateRecoveryBanner();
   renderAll();
