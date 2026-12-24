@@ -156,6 +156,29 @@
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
       font-size: 0.84rem;
     }
+    .wed-preview {
+      margin: 10px 0 12px; padding: 11px 13px; border-radius: 10px;
+      background: rgba(236, 72, 153, 0.08); border: 1px solid rgba(236, 72, 153, 0.35);
+      font-size: 0.84rem; line-height: 1.5;
+    }
+    .wed-toast {
+      margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+      background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.45);
+      font-size: 0.84rem; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .mini-bar {
+      width: 100%; min-width: 72px; height: 6px; background: var(--bg);
+      border-radius: 999px; overflow: hidden; margin-top: 4px;
+    }
+    .mini-bar > div { height: 100%; border-radius: 999px; transition: width 0.25s; }
+    .pct-badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: 0.74rem; font-weight: 700; font-variant-numeric: tabular-nums;
+    }
+    .pct-zero { background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
+    .pct-part { background: rgba(236, 72, 153, 0.14); color: var(--pink); border: 1px solid rgba(236, 72, 153, 0.35); }
+    .pct-done { background: rgba(16, 185, 129, 0.15); color: var(--accent); border: 1px solid rgba(16, 185, 129, 0.4); }
+    .pct-over { background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.4); }
     @media (max-width: 640px) {
       .header-inner { padding: 10px 12px; }
       .container { padding: 10px; }
@@ -329,54 +352,129 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">💍 Πρόοδος Προϋπολογισμού Γάμου</div>
+            <div class="card-title">💍 Πρόοδος Συνολικού Προϋπολογισμού Γάμου</div>
             <div class="card-sub" id="weddingProgressText"></div>
           </div>
+          <span id="weddingProgressBadge" class="pct-badge pct-zero">0,0%</span>
         </div>
         <div class="progress-bar"><div class="progress-fill pink" id="weddingProgressBar" style="width:0%;"></div></div>
       </div>
 
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <div class="card-title">+ Προσθήκη Κατηγορίας / Εξόδου Γάμου</div>
-            <div class="card-sub">Βάλε την κατηγορία, το ποσό που υπολογίζετε να δώσετε και τι έχει βάλει ο καθένας</div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">💳 Καταχώρηση Πληρωμής Γάμου</div>
+              <div class="card-sub">Επίλεξε κατηγορία από το dropdown, ημερομηνία &amp; ποσό — βλέπεις άμεσα το % κάλυψης</div>
+            </div>
+            <div class="toolbar-group">
+              <button class="btn btn-sm" onclick="quickAddWeddingCategory()">+ Νέα Κατηγορία</button>
+              <button class="btn btn-sm" onclick="scrollToWeddingCategories()">⚙️ Λίστα</button>
+            </div>
           </div>
+          <div class="form-row">
+            <select id="wedPayCat" onchange="updateWeddingPayPreview()"></select>
+            <input type="date" id="wedPayDate" title="Ημερομηνία πληρωμής" />
+          </div>
+          <div class="form-row">
+            <input type="number" id="wedPayAmount" step="0.01" min="0" placeholder="Ποσό πληρωμής (€)" oninput="updateWeddingPayPreview()" />
+            <select id="wedPayPayer">
+              <option value="Θάνος">Θάνος</option>
+              <option value="Παρασκευή">Παρασκευή</option>
+            </select>
+          </div>
+          <div class="form-row" style="grid-template-columns:1fr;">
+            <input type="text" id="wedPayDesc" placeholder="Περιγραφή / Σημείωση (π.χ. Προκαταβολή, Δόση 1, Εξόφληση)" />
+          </div>
+          <div id="wedPayPreview" class="wed-preview"></div>
+          <button class="btn btn-pink" style="width:100%;justify-content:center;padding:11px;" onclick="addWeddingPayment()">+ Καταχώρηση Πληρωμής</button>
+          <div id="wedPayToast"></div>
         </div>
-        <div class="form-row">
-          <input type="text" id="wedCat" placeholder="Κατηγορία (π.χ. Κτήμα, Φωτογράφος, DJ)" />
-          <input type="number" id="wedBudget" step="0.01" placeholder="Εκτίμηση / Σύνολο (€)" />
-          <input type="number" id="wedThanos" step="0.01" placeholder="Έβαλε Θάνος (€)" />
-          <input type="number" id="wedPar" step="0.01" placeholder="Έβαλε Παρασκευή (€)" />
-          <input type="text" id="wedNotes" placeholder="Σημειώσεις (προαιρετικό)" />
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">📊 Projected vs Πληρωμένα ανά Κατηγορία</div>
+              <div class="card-sub">Οπτική σύγκριση προϋπολογισμού &amp; καλυμμένου ποσού</div>
+            </div>
+          </div>
+          <div class="chart-box" style="height:290px;"><canvas id="weddingChart"></canvas></div>
         </div>
-        <button class="btn btn-pink" onclick="addWeddingItem()">+ Προσθήκη στον Γάμο</button>
       </div>
 
+      <!-- ΔΙΑΧΕΙΡΙΣΗ ΚΑΤΗΓΟΡΙΩΝ & PROJECTED (Τροφοδοτεί το dropdown) -->
+      <div class="card" id="wedCategoriesCard">
+        <div class="card-header">
+          <div>
+            <div class="card-title">📋 Κατηγορίες Εξόδων &amp; Projected Προϋπολογισμός</div>
+            <div class="card-sub">Αυτή η λίστα τροφοδοτεί το dropdown πληρωμών — πρόσθεσε, επεξεργάσου ή αφαίρεσε κατηγορίες και βάλε projected ποσό</div>
+          </div>
+        </div>
+        <div class="form-row" style="grid-template-columns:2fr 1fr 1.5fr auto;align-items:center;">
+          <input type="text" id="wedNewCatName" placeholder="Νέα κατηγορία (π.χ. Βέρες, Τούρτα, Ταξίδι)" />
+          <input type="number" id="wedNewCatProjected" step="0.01" min="0" placeholder="Projected (€)" />
+          <input type="text" id="wedNewCatNotes" placeholder="Σημειώσεις (προαιρετικό)" />
+          <button class="btn btn-pink" onclick="addWeddingCategory()">+ Προσθήκη</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="min-width:170px;">Κατηγορία</th>
+                <th class="num" style="min-width:105px;">Projected (€)</th>
+                <th class="num text-green">Θάνος (€)</th>
+                <th class="num text-blue">Παρασκευή (€)</th>
+                <th class="num">Πληρωμένα (€)</th>
+                <th class="num text-amber">Υπόλοιπο (€)</th>
+                <th style="min-width:118px;">% Κάλυψης</th>
+                <th style="min-width:130px;">Σημειώσεις</th>
+                <th style="width:48px;"></th>
+              </tr>
+            </thead>
+            <tbody id="wedCatTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ΙΣΤΟΡΙΚΟ ΠΛΗΡΩΜΩΝ ΜΕ ΗΜΕΡΟΜΗΝΙΕΣ & ΑΘΡΟΙΣΤΙΚΟ -->
       <div class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">Αναλυτικός Πίνακας Γάμου (Πλήρως Επεξεργάσιμος)</div>
-            <div class="card-sub">Τροποποίησε οποιοδήποτε πεδίο απευθείας — τα σύνολα και τα υπόλοιπα υπολογίζονται αυτόματα</div>
+            <div class="card-title" id="wedPaymentsTitle">🧾 Ιστορικό Πληρωμών Γάμου</div>
+            <div class="card-sub">Κάθε πληρωμή με ημερομηνία, αθροιστικό σύνολο πληρωμών &amp; % κάλυψης της κατηγορίας</div>
+          </div>
+          <div class="toolbar-group">
+            <div class="seg-group">
+              <button class="seg-btn active" id="wedSortAscBtn" onclick="setWeddingPaySort('asc')">Χρονολογικά ↑</button>
+              <button class="seg-btn" id="wedSortDescBtn" onclick="setWeddingPaySort('desc')">Νεότερες ↓</button>
+            </div>
+            <input type="text" id="wedPaySearch" placeholder="Αναζήτηση περιγραφής ή ημερ/νίας..." oninput="renderWeddingPayments()" style="min-width:190px;" />
+            <select id="wedPayFilterCat" onchange="renderWeddingPayments()"></select>
+            <select id="wedPayFilterPayer" onchange="renderWeddingPayments()">
+              <option value="ALL">Όλοι οι Πληρωτές</option>
+              <option value="Θάνος">Θάνος</option>
+              <option value="Παρασκευή">Παρασκευή</option>
+            </select>
           </div>
         </div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Κατηγορία</th>
-                <th class="num">Εκτίμηση (€)</th>
-                <th class="num text-green">Θάνος (€)</th>
-                <th class="num text-blue">Παρασκευή (€)</th>
-                <th class="num">Δόθηκαν (€)</th>
-                <th class="num text-amber">Υπόλοιπο (€)</th>
-                <th>Σημειώσεις</th>
-                <th style="width:50px;"></th>
+                <th style="width:140px;">Ημερομηνία</th>
+                <th style="min-width:165px;">Κατηγορία</th>
+                <th style="min-width:150px;">Περιγραφή</th>
+                <th style="min-width:118px;">Πληρωτής</th>
+                <th class="num" style="min-width:105px;">Ποσό (€)</th>
+                <th class="num text-pink" style="min-width:120px;">Αθροιστικό (€)</th>
+                <th style="min-width:130px;">Κάλυψη Κατηγ.</th>
+                <th style="width:48px;"></th>
               </tr>
             </thead>
-            <tbody id="weddingTableBody"></tbody>
+            <tbody id="wedPaymentsTableBody"></tbody>
           </table>
         </div>
+        <div id="wedPayFilterSummary"></div>
       </div>
     </section>
   </main>
@@ -407,6 +505,8 @@ let saveTimer = null;
 let isRemoteUpdate = false;
 let pendingMigration = null; // { sourceId, sharedMonthsCount, sharedItemsCount, total2026, unknownKeys }
 let autoRestoredUnsynced = false;
+let wedPaySort = 'asc';
+let wedLastToast = '';
 
 // ==================== PWA ICON & MANIFEST ====================
 (function initPWA() {
@@ -451,15 +551,59 @@ function buildExcelShared() {
 }
 
 function defaultWedding() {
-  return [
-    { id: 'w1', category: 'Κτήμα / Χώρος Δεξίωσης', budget: 0, thanos: 0, paraskevi: 0, notes: '' },
-    { id: 'w2', category: 'Catering / Φαγητό & Ποτά', budget: 0, thanos: 0, paraskevi: 0, notes: '' },
-    { id: 'w3', category: 'Φωτογράφος & Βίντεο', budget: 0, thanos: 0, paraskevi: 0, notes: '' },
-    { id: 'w4', category: 'DJ / Μουσική', budget: 0, thanos: 0, paraskevi: 0, notes: '' },
-    { id: 'w5', category: 'Στολισμός & Λουλούδια', budget: 0, thanos: 0, paraskevi: 0, notes: '' },
-    { id: 'w6', category: 'Νυφικό & Κοστούμι', budget: 0, thanos: 0, paraskevi: 0, notes: '' },
-    { id: 'w7', category: 'Προσκλητήρια & Μπομπονιέρες', budget: 0, thanos: 0, paraskevi: 0, notes: '' }
-  ];
+  return {
+    version: 2,
+    categories: [
+      { id: 'wc1', name: 'Κτήμα / Χώρος Δεξίωσης', projected: 0, notes: '' },
+      { id: 'wc2', name: 'Catering / Φαγητό & Ποτά', projected: 0, notes: '' },
+      { id: 'wc3', name: 'Φωτογράφος & Βίντεο', projected: 0, notes: '' },
+      { id: 'wc4', name: 'DJ / Μουσική', projected: 0, notes: '' },
+      { id: 'wc5', name: 'Στολισμός & Λουλούδια', projected: 0, notes: '' },
+      { id: 'wc6', name: 'Νυφικό & Κοστούμι', projected: 0, notes: '' },
+      { id: 'wc7', name: 'Προσκλητήρια & Μπομπονιέρες', projected: 0, notes: '' }
+    ],
+    payments: []
+  };
+}
+
+function normalizeWedding(rawWed) {
+  if (!rawWed) return defaultWedding();
+  // Μεταφορά από παλιό array format [{ id, category, budget, thanos, paraskevi, notes }]
+  if (Array.isArray(rawWed)) {
+    const categories = [];
+    const payments = [];
+    rawWed.forEach((x, idx) => {
+      if (!x || typeof x !== 'object') return;
+      const cid = String(x.id || ('wc_' + (idx + 1)));
+      const name = String(x.category ?? x.name ?? 'Κατηγορία ' + (idx + 1)).trim() || ('Κατηγορία ' + (idx + 1));
+      const projected = Number(x.budget ?? x.projected ?? 0) || 0;
+      const notes = String(x.notes ?? '').trim();
+      categories.push({ id: cid, name, projected, notes });
+      const tAmt = Number(x.thanos) || 0;
+      const pAmt = Number(x.paraskevi) || 0;
+      if (tAmt > 0) payments.push({ id: 'wm_t_' + cid, categoryId: cid, date: todayISO(), amount: tAmt, payer: 'Θάνος', desc: 'Μεταφορά από παλιά εγγραφή' });
+      if (pAmt > 0) payments.push({ id: 'wm_p_' + cid, categoryId: cid, date: todayISO(), amount: pAmt, payer: 'Παρασκευή', desc: 'Μεταφορά από παλιά εγγραφή' });
+    });
+    return { version: 2, categories: categories.length ? categories : defaultWedding().categories, payments };
+  }
+  if (typeof rawWed === 'object' && Array.isArray(rawWed.categories)) {
+    const categories = rawWed.categories.map((c, idx) => ({
+      id: String(c.id || ('wc_' + (idx + 1))),
+      name: String(c.name ?? c.category ?? 'Κατηγορία ' + (idx + 1)).trim() || ('Κατηγορία ' + (idx + 1)),
+      projected: Number(c.projected ?? c.budget ?? 0) || 0,
+      notes: String(c.notes ?? '').trim()
+    }));
+    const payments = Array.isArray(rawWed.payments) ? rawWed.payments.map((p, idx) => ({
+      id: String(p.id || ('wp_' + (idx + 1))),
+      categoryId: String(p.categoryId ?? ''),
+      date: String(p.date ?? '').trim(),
+      amount: Number(p.amount) || 0,
+      payer: normPayer(p.payer),
+      desc: String(p.desc ?? '').trim()
+    })) : [];
+    return { version: 2, categories, payments };
+  }
+  return defaultWedding();
 }
 
 function getDefaultState() {
@@ -771,7 +915,7 @@ function normalizeState(raw, collectMeta) {
   }
 
   // 5. Wedding
-  const normWedding = Array.isArray(raw.wedding) ? raw.wedding : defaultWedding();
+  const normWedding = normalizeWedding(raw.wedding);
 
   const out = {
     categories: Array.from(cats),
@@ -1011,6 +1155,7 @@ function toggleTheme() {
   html.setAttribute('data-theme', next);
   document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️' : '🌙';
   localStorage.setItem('spitaki_theme', next);
+  renderAll();
 }
 
 // ==================== 1. SHARED EXPENSES ====================
@@ -1523,73 +1668,483 @@ function renderHome() {
 }
 
 // ==================== 5. WEDDING (ΓΑΜΟΣ) ====================
-function addWeddingItem() {
-  const category = document.getElementById('wedCat').value.trim();
-  const budget = parseFloat(document.getElementById('wedBudget').value) || 0;
-  const thanos = parseFloat(document.getElementById('wedThanos').value) || 0;
-  const paraskevi = parseFloat(document.getElementById('wedPar').value) || 0;
-  const notes = document.getElementById('wedNotes').value.trim();
-  if (!category) return alert('Γράψε όνομα κατηγορίας.');
-  state.wedding.push({ id: uid(), category, budget, thanos, paraskevi, notes });
-  ['wedCat','wedBudget','wedThanos','wedPar','wedNotes'].forEach(id => document.getElementById(id).value = '');
-  saveState(); renderWedding();
+function ensureWeddingObj() {
+  if (!state.wedding || Array.isArray(state.wedding) || !Array.isArray(state.wedding.categories)) {
+    state.wedding = normalizeWedding(state.wedding);
+  }
+  if (!Array.isArray(state.wedding.payments)) state.wedding.payments = [];
+  return state.wedding;
 }
 
-function updateWeddingField(idx, field, val) {
-  state.wedding[idx][field] = (field === 'category' || field === 'notes') ? val : (parseFloat(val) || 0);
-  saveState(); renderWedding();
+function getWeddingCatName(catId) {
+  const w = ensureWeddingObj();
+  const c = w.categories.find(x => x.id === catId);
+  return c ? c.name : 'Χωρίς κατηγορία';
 }
 
-function deleteWeddingItem(idx) {
-  if (!confirm('Διαγραφή κατηγορίας γάμου;')) return;
-  state.wedding.splice(idx, 1); saveState(); renderWedding();
+function getWeddingStatsByCat() {
+  const w = ensureWeddingObj();
+  const map = {};
+  w.categories.forEach(c => {
+    map[c.id] = { thanos: 0, paraskevi: 0, paid: 0, count: 0, projected: Number(c.projected) || 0 };
+  });
+  w.payments.forEach(p => {
+    const amt = Number(p.amount) || 0;
+    if (!map[p.categoryId]) map[p.categoryId] = { thanos: 0, paraskevi: 0, paid: 0, count: 0, projected: 0 };
+    if (p.payer === 'Θάνος') map[p.categoryId].thanos += amt;
+    else map[p.categoryId].paraskevi += amt;
+    map[p.categoryId].paid += amt;
+    map[p.categoryId].count++;
+  });
+  return map;
+}
+
+function formatPct(paid, projected) {
+  if (!projected || projected <= 0) return null;
+  return (paid / projected) * 100;
+}
+
+function pctBadgeHtml(paid, projected) {
+  const pct = formatPct(paid, projected);
+  if (pct === null) return `<span class="pct-badge pct-zero">—</span>`;
+  const txt = pct.toLocaleString('el-GR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
+  const cls = pct > 100.05 ? 'pct-over' : pct >= 99.95 ? 'pct-done' : pct > 0 ? 'pct-part' : 'pct-zero';
+  const barCol = pct > 100.05 ? '#ef4444' : pct >= 99.95 ? '#10b981' : '#ec4899';
+  return `<div>
+    <span class="pct-badge ${cls}">${txt}</span>
+    <div class="mini-bar"><div style="width:${Math.min(100, Math.max(0, pct))}%;background:${barCol};"></div></div>
+  </div>`;
+}
+
+function scrollToWeddingCategories() {
+  const el = document.getElementById('wedCategoriesCard');
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function quickAddWeddingCategory() {
+  const name = prompt('Όνομα νέας κατηγορίας εξόδων γάμου (π.χ. Βέρες, Τούρτα):');
+  if (!name || !name.trim()) return;
+  const projRaw = prompt('Εκτιμώμενο (Projected) ποσό (€) για «' + name.trim() + '»:', '0');
+  const projected = Math.max(0, parseFloat(String(projRaw || '0').replace(',', '.')) || 0);
+  const w = ensureWeddingObj();
+  const id = 'wc_' + uid();
+  w.categories.push({ id, name: name.trim(), projected, notes: '' });
+  saveState();
+  renderWedding();
+  const sel = document.getElementById('wedPayCat');
+  if (sel) { sel.value = id; updateWeddingPayPreview(); }
+}
+
+function addWeddingCategory() {
+  const name = document.getElementById('wedNewCatName').value.trim();
+  const projected = Math.max(0, parseFloat(document.getElementById('wedNewCatProjected').value) || 0);
+  const notes = document.getElementById('wedNewCatNotes').value.trim();
+  if (!name) return alert('Γράψε όνομα κατηγορίας.');
+  const w = ensureWeddingObj();
+  const id = 'wc_' + uid();
+  w.categories.push({ id, name, projected: Math.round(projected * 100) / 100, notes });
+  document.getElementById('wedNewCatName').value = '';
+  document.getElementById('wedNewCatProjected').value = '';
+  document.getElementById('wedNewCatNotes').value = '';
+  saveState();
+  renderWedding();
+  const sel = document.getElementById('wedPayCat');
+  if (sel) { sel.value = id; updateWeddingPayPreview(); }
+}
+
+function updateWeddingCatField(id, field, val) {
+  const w = ensureWeddingObj();
+  const c = w.categories.find(x => x.id === id);
+  if (!c) return;
+  if (field === 'projected') c.projected = Math.max(0, Math.round((parseFloat(val) || 0) * 100) / 100);
+  else if (field === 'name') c.name = val.trim() || c.name;
+  else c[field] = val;
+  saveState();
+  renderWedding();
+}
+
+function deleteWeddingCategory(id) {
+  const w = ensureWeddingObj();
+  const c = w.categories.find(x => x.id === id);
+  if (!c) return;
+  const related = w.payments.filter(p => p.categoryId === id);
+  if (related.length > 0) {
+    if (!confirm(`Η κατηγορία «${c.name}» έχει ${related.length} πληρωμές. Να αφαιρεθεί από το dropdown και να μεταφερθούν οι πληρωμές της στην κατηγορία «Λοιπά» για να μην χαθούν;`)) return;
+    let fallback = w.categories.find(x => x.id !== id && x.name.toLowerCase() === 'λοιπά');
+    if (!fallback) {
+      fallback = { id: 'wc_' + uid(), name: 'Λοιπά', projected: 0, notes: '' };
+      w.categories.push(fallback);
+    }
+    related.forEach(p => { p.categoryId = fallback.id; });
+  } else {
+    if (!confirm(`Διαγραφή κατηγορίας «${c.name}» από το dropdown;`)) return;
+  }
+  w.categories = w.categories.filter(x => x.id !== id);
+  saveState();
+  renderWedding();
+}
+
+function addWeddingPayment() {
+  const w = ensureWeddingObj();
+  const categoryId = document.getElementById('wedPayCat').value;
+  if (!categoryId || !w.categories.find(c => c.id === categoryId)) {
+    return alert('Επίλεξε πρώτα μια κατηγορία εξόδων (ή πρόσθεσε νέα).');
+  }
+  const amount = parseFloat(document.getElementById('wedPayAmount').value);
+  if (!amount || amount <= 0) return alert('Βάλε έγκυρο ποσό πληρωμής.');
+  const date = document.getElementById('wedPayDate').value || todayISO();
+  const payer = document.getElementById('wedPayPayer').value;
+  const desc = document.getElementById('wedPayDesc').value.trim();
+  const cleanAmt = Math.round(amount * 100) / 100;
+
+  w.payments.push({ id: 'wp_' + uid(), categoryId, date, amount: cleanAmt, payer, desc });
+  document.getElementById('wedPayAmount').value = '';
+  document.getElementById('wedPayDesc').value = '';
+
+  // Υπολογισμός κάλυψης για το μήνυμα επιβεβαίωσης
+  const cat = w.categories.find(c => c.id === categoryId);
+  const catPaid = w.payments.filter(p => p.categoryId === categoryId).reduce((s, p) => s + (Number(p.amount) || 0), 0);
+  const totProj = w.categories.reduce((s, c) => s + (Number(c.projected) || 0), 0);
+  const totPaid = w.payments.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+  const catPct = formatPct(catPaid, cat.projected);
+  const totPct = formatPct(totPaid, totProj);
+
+  const catPart = catPct !== null
+    ? `κάλυψη <strong>${catPct.toLocaleString('el-GR',{minimumFractionDigits:1,maximumFractionDigits:1})}%</strong> (${fmt(catPaid)} / ${fmt(cat.projected)})`
+    : `πληρωμένα κατηγορίας: <strong>${fmt(catPaid)}</strong> (βάλε projected ποσό για %)`;
+  const totPart = totPct !== null
+    ? `Σύνολο γάμου: <strong>${fmt(totPaid)}</strong> / ${fmt(totProj)} (<strong>${totPct.toLocaleString('el-GR',{minimumFractionDigits:1,maximumFractionDigits:1})}%</strong>)`
+    : `Αθροιστικά γάμου: <strong>${fmt(totPaid)}</strong>`;
+
+  wedLastToast = `✅ Καταχωρήθηκαν <strong>${fmt(cleanAmt)}</strong> (${esc(payer)}, ${fmtDateGR(date)}) στο «<strong>${esc(cat.name)}</strong>» → ${catPart} • ${totPart}`;
+  saveState();
+  renderWedding();
+}
+
+function dismissWeddingToast() {
+  wedLastToast = '';
+  const t = document.getElementById('wedPayToast');
+  if (t) t.innerHTML = '';
+}
+
+function updateWeddingPayment(id, field, val) {
+  const w = ensureWeddingObj();
+  const p = w.payments.find(x => x.id === id);
+  if (!p) return;
+  if (field === 'amount') p.amount = Math.max(0, Math.round((parseFloat(val) || 0) * 100) / 100);
+  else if (field === 'payer') p.payer = normPayer(val);
+  else p[field] = val;
+  saveState();
+  renderWedding();
+}
+
+function deleteWeddingPayment(id) {
+  if (!confirm('Διαγραφή πληρωμής γάμου;')) return;
+  const w = ensureWeddingObj();
+  w.payments = w.payments.filter(p => p.id !== id);
+  saveState();
+  renderWedding();
+}
+
+function setWeddingPaySort(mode) {
+  wedPaySort = mode;
+  document.getElementById('wedSortAscBtn').classList.toggle('active', mode === 'asc');
+  document.getElementById('wedSortDescBtn').classList.toggle('active', mode === 'desc');
+  renderWeddingPayments();
+}
+
+function getChronologicalWeddingPayments() {
+  const w = ensureWeddingObj();
+  const catProjMap = {};
+  w.categories.forEach(c => { catProjMap[c.id] = Number(c.projected) || 0; });
+  const indexed = w.payments.map((p, idx) => ({ ...p, _origIdx: idx }));
+  indexed.sort((a, b) => {
+    const da = a.date || '9999-99-99';
+    const db = b.date || '9999-99-99';
+    if (da !== db) return da.localeCompare(db);
+    return a._origIdx - b._origIdx;
+  });
+  let runningTotal = 0;
+  const runningByCat = {};
+  return indexed.map(p => {
+    const amt = Number(p.amount) || 0;
+    runningTotal += amt;
+    runningByCat[p.categoryId] = (runningByCat[p.categoryId] || 0) + amt;
+    const catProj = catProjMap[p.categoryId] || 0;
+    return {
+      ...p,
+      _cumTotal: runningTotal,
+      _catCum: runningByCat[p.categoryId],
+      _catProj: catProj,
+      _catPct: formatPct(runningByCat[p.categoryId], catProj)
+    };
+  });
+}
+
+function updateWeddingPayPreview() {
+  const box = document.getElementById('wedPayPreview');
+  if (!box) return;
+  const w = ensureWeddingObj();
+  const catSel = document.getElementById('wedPayCat');
+  const amtEl = document.getElementById('wedPayAmount');
+  const catId = catSel ? catSel.value : '';
+  const amt = Math.max(0, parseFloat(amtEl ? amtEl.value : '0') || 0);
+  const cat = w.categories.find(c => c.id === catId);
+  if (!cat) {
+    box.innerHTML = 'Πρόσθεσε πρώτα μια κατηγορία εξόδων γάμου από το «+ Νέα Κατηγορία».';
+    return;
+  }
+  const catPaid = w.payments.filter(p => p.categoryId === catId).reduce((s, p) => s + (Number(p.amount) || 0), 0);
+  const catProj = Number(cat.projected) || 0;
+  const totProj = w.categories.reduce((s, c) => s + (Number(c.projected) || 0), 0);
+  const totPaid = w.payments.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+
+  const curCatPct = formatPct(catPaid, catProj);
+  const newCatPaid = catPaid + amt;
+  const newCatPct = formatPct(newCatPaid, catProj);
+  const curTotPct = formatPct(totPaid, totProj);
+  const newTotPaid = totPaid + amt;
+  const newTotPct = formatPct(newTotPaid, totProj);
+
+  const fmtP = v => v === null ? '—' : v.toLocaleString('el-GR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
+  const remAfter = catProj - newCatPaid;
+  const barCol = (newCatPct !== null && newCatPct > 100.05) ? '#ef4444' : (newCatPct !== null && newCatPct >= 99.95) ? '#10b981' : '#ec4899';
+
+  if (amt > 0) {
+    const remTxt = catProj > 0
+      ? (remAfter >= 0 ? `Υπόλοιπο: <strong>${fmt(remAfter)}</strong>` : `<span class="text-danger">Υπέρβαση: <strong>+${fmt(-remAfter)}</strong></span>`)
+      : 'Δεν έχει οριστεί projected ποσό';
+    box.innerHTML = `
+      <div><strong>${esc(cat.name)}</strong>: ${fmt(catPaid)} → <strong>${fmt(newCatPaid)}</strong> ${catProj > 0 ? `/ ${fmt(catProj)}` : ''}
+        <span style="margin-left:6px;">(${fmtP(curCatPct)} → <strong class="${newCatPct !== null && newCatPct >= 99.95 && newCatPct <= 100.05 ? 'text-green' : 'text-pink'}">${fmtP(newCatPct)}</strong>)</span> • ${remTxt}</div>
+      ${catProj > 0 ? `<div class="mini-bar" style="height:7px;margin:6px 0;"><div style="width:${Math.min(100, Math.max(0, newCatPct || 0))}%;background:${barCol};"></div></div>` : ''}
+      <div style="font-size:0.79rem;color:var(--muted);">Συνολικά Γάμος: ${fmt(totPaid)} → <strong style="color:var(--text);">${fmt(newTotPaid)}</strong> ${totProj > 0 ? `/ ${fmt(totProj)} (${fmtP(curTotPct)} → <strong>${fmtP(newTotPct)}</strong>)` : ''}</div>`;
+  } else {
+    box.innerHTML = `
+      <div><strong>${esc(cat.name)}</strong>: Πληρωμένα <strong>${fmt(catPaid)}</strong> ${catProj > 0 ? `από ${fmt(catProj)} (<strong>${fmtP(curCatPct)}</strong> καλυμμένο • Υπόλοιπο: <strong>${fmt(catProj - catPaid)}</strong>)` : '(όρισε projected ποσό στον πίνακα παρακάτω για υπολογισμό %)'}</div>
+      ${catProj > 0 ? `<div class="mini-bar" style="height:6px;margin-top:6px;"><div style="width:${Math.min(100, Math.max(0, curCatPct || 0))}%;background:${(curCatPct >= 99.95 && curCatPct <= 100.05) ? '#10b981' : '#ec4899'};"></div></div>` : ''}`;
+  }
 }
 
 function renderWedding() {
-  const list = state.wedding || [];
-  const totalBudget = list.reduce((s, x) => s + (Number(x.budget) || 0), 0);
-  const totalThanos = list.reduce((s, x) => s + (Number(x.thanos) || 0), 0);
-  const totalPar = list.reduce((s, x) => s + (Number(x.paraskevi) || 0), 0);
+  const w = ensureWeddingObj();
+  const catStats = getWeddingStatsByCat();
+
+  const totalProjected = w.categories.reduce((s, c) => s + (Number(c.projected) || 0), 0);
+  const totalThanos = w.payments.filter(p => p.payer === 'Θάνος').reduce((s, p) => s + (Number(p.amount) || 0), 0);
+  const totalPar = w.payments.filter(p => p.payer === 'Παρασκευή').reduce((s, p) => s + (Number(p.amount) || 0), 0);
   const totalPaid = totalThanos + totalPar;
-  const totalRemaining = Math.max(0, totalBudget - totalPaid);
-  const pct = totalBudget > 0 ? Math.min(100, Math.round((totalPaid / totalBudget) * 100)) : 0;
+  const remaining = totalProjected - totalPaid;
+  const overallPct = formatPct(totalPaid, totalProjected);
+  const pctVal = overallPct !== null ? overallPct : 0;
+  const pctText = overallPct !== null ? overallPct.toLocaleString('el-GR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%' : '—';
+  const thanosShare = totalPaid > 0 ? Math.round((totalThanos / totalPaid) * 100) : 0;
+  const parShare = totalPaid > 0 ? (100 - thanosShare) : 0;
 
   document.getElementById('weddingKpis').innerHTML = `
-    <div class="kpi"><div class="kpi-label">Συνολική Εκτίμηση Γάμου</div><div class="kpi-val text-pink">${fmt(totalBudget)}</div><div class="kpi-sub">${list.length} κατηγορίες</div></div>
-    <div class="kpi"><div class="kpi-label">Σύνολο που Έχει Δοθεί</div><div class="kpi-val text-green">${fmt(totalPaid)}</div><div class="kpi-sub">Θάνος: ${fmt(totalThanos)} • Παρασκευή: ${fmt(totalPar)}</div></div>
-    <div class="kpi"><div class="kpi-label">Έβαλε ο Θάνος / Η Παρασκευή</div><div class="kpi-val" style="font-size:1.1rem;"><span class="text-green">${fmt(totalThanos)}</span> / <span class="text-blue">${fmt(totalPar)}</span></div></div>
-    <div class="kpi" style="border-color:rgba(245,158,11,0.45);"><div class="kpi-label">Υπόλοιπο (Εκτίμηση)</div><div class="kpi-val text-amber">${fmt(totalRemaining)}</div><div class="kpi-sub">Μένει να δοθεί</div></div>
+    <div class="kpi">
+      <div class="kpi-label">Σύνολο Γάμου (Projected)</div>
+      <div class="kpi-val text-pink">${fmt(totalProjected)}</div>
+      <div class="kpi-sub">${w.categories.length} κατηγορίες προϋπολογισμού</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Αθροιστικά Πληρωμένα</div>
+      <div class="kpi-val text-green">${fmt(totalPaid)}</div>
+      <div class="kpi-sub">${w.payments.length} πληρωμές • Κάλυψη: <strong>${pctText}</strong></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Θάνος / Παρασκευή</div>
+      <div class="kpi-val" style="font-size:1.1rem;"><span class="text-green">${fmt(totalThanos)}</span> / <span class="text-blue">${fmt(totalPar)}</span></div>
+      <div class="kpi-sub">${totalPaid > 0 ? `Συμμετοχή: ${thanosShare}% / ${parShare}%` : 'Δεν έχουν μπει πληρωμές'}</div>
+    </div>
+    <div class="kpi" style="border-color:${remaining < 0 ? 'rgba(239,68,68,0.5)' : 'rgba(245,158,11,0.45)'};">
+      <div class="kpi-label">${remaining < 0 ? 'Υπέρβαση Προϋπολογισμού' : 'Υπόλοιπο Γάμου'}</div>
+      <div class="kpi-val ${remaining < 0 ? 'text-danger' : remaining === 0 && totalProjected > 0 ? 'text-green' : 'text-amber'}">${remaining < 0 ? '+' + fmt(-remaining) : fmt(remaining)}</div>
+      <div class="kpi-sub">${overallPct !== null ? (remaining <= 0 ? 'Ο προϋπολογισμός καλύφθηκε!' : `Απομένει το ${(100 - Math.min(100, pctVal)).toLocaleString('el-GR',{minimumFractionDigits:1,maximumFractionDigits:1})}%`) : 'Βάλε projected ποσά'}</div>
+    </div>
   `;
 
-  document.getElementById('weddingProgressText').textContent = `Έχει καλυφθεί το ${pct}% του συνολικού προϋπολογισμού (${fmt(totalPaid)} από ${fmt(totalBudget)})`;
-  document.getElementById('weddingProgressBar').style.width = pct + '%';
+  document.getElementById('weddingProgressText').textContent = totalProjected > 0
+    ? `Έχει καλυφθεί το ${pctText} του συνολικού γάμου (${fmt(totalPaid)} από ${fmt(totalProjected)})`
+    : `Έχουν πληρωθεί ${fmt(totalPaid)} — όρισε projected ποσό σε κάθε κατηγορία για να υπολογιστεί το ποσοστό`;
+  const badge = document.getElementById('weddingProgressBadge');
+  badge.textContent = pctText;
+  badge.className = 'pct-badge ' + (overallPct === null ? 'pct-zero' : overallPct > 100.05 ? 'pct-over' : overallPct >= 99.95 ? 'pct-done' : overallPct > 0 ? 'pct-part' : 'pct-zero');
+  document.getElementById('weddingProgressBar').style.width = Math.min(100, Math.max(0, pctVal)) + '%';
 
-  let rows = list.map((x, i) => {
-    const paid = (Number(x.thanos) || 0) + (Number(x.paraskevi) || 0);
-    const rem = (Number(x.budget) || 0) - paid;
+  // Dropdown επιλογής κατηγορίας στις πληρωμές (κρατώντας την προηγούμενη επιλογή)
+  const payCatSel = document.getElementById('wedPayCat');
+  const prevCat = payCatSel.value;
+  payCatSel.innerHTML = w.categories.length
+    ? w.categories.map(c => {
+        const st = catStats[c.id] || { paid: 0, projected: 0 };
+        const pTxt = formatPct(st.paid, c.projected);
+        const hint = c.projected > 0 ? ` (${pTxt.toLocaleString('el-GR',{maximumFractionDigits:0})}%)` : '';
+        return `<option value="${esc(c.id)}">${esc(c.name)}${hint}</option>`;
+      }).join('')
+    : `<option value="">— Πρόσθεσε κατηγορία —</option>`;
+  if (prevCat && w.categories.some(c => c.id === prevCat)) payCatSel.value = prevCat;
+
+  const dateInput = document.getElementById('wedPayDate');
+  if (!dateInput.value) dateInput.value = todayISO();
+
+  updateWeddingPayPreview();
+
+  const toastEl = document.getElementById('wedPayToast');
+  toastEl.innerHTML = wedLastToast
+    ? `<div class="wed-toast"><span>${wedLastToast}</span><button class="btn btn-sm" style="padding:2px 7px;" onclick="dismissWeddingToast()">✕</button></div>`
+    : '';
+
+  // Dropdown φίλτρου κατηγορίας στο ιστορικό πληρωμών
+  const filtCatSel = document.getElementById('wedPayFilterCat');
+  const prevFilt = filtCatSel.value || 'ALL';
+  filtCatSel.innerHTML = `<option value="ALL">Όλες οι Κατηγορίες</option>` + w.categories.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+  filtCatSel.value = (prevFilt === 'ALL' || w.categories.some(c => c.id === prevFilt)) ? prevFilt : 'ALL';
+
+  // Πίνακας Κατηγοριών & Projected Προϋπολογισμού
+  let catRows = w.categories.map(c => {
+    const st = catStats[c.id] || { thanos: 0, paraskevi: 0, paid: 0 };
+    const rem = (Number(c.projected) || 0) - st.paid;
     return `<tr>
-      <td><input type="text" value="${esc(x.category)}" class="inline-input" onchange="updateWeddingField(${i},'category',this.value)" /></td>
-      <td class="num"><input type="number" step="0.01" value="${x.budget}" class="inline-num" onchange="updateWeddingField(${i},'budget',this.value)" /></td>
-      <td class="num"><input type="number" step="0.01" value="${x.thanos}" class="inline-num" onchange="updateWeddingField(${i},'thanos',this.value)" /></td>
-      <td class="num"><input type="number" step="0.01" value="${x.paraskevi}" class="inline-num" onchange="updateWeddingField(${i},'paraskevi',this.value)" /></td>
-      <td class="num"><strong>${fmt(paid)}</strong></td>
-      <td class="num ${rem>0?'text-amber':'text-green'}"><strong>${fmt(rem)}</strong></td>
-      <td><input type="text" value="${esc(x.notes || '')}" class="inline-input" placeholder="Σημείωση..." onchange="updateWeddingField(${i},'notes',this.value)" /></td>
-      <td><button class="btn btn-danger" onclick="deleteWeddingItem(${i})">✕</button></td>
+      <td><input type="text" value="${esc(c.name)}" class="inline-input" onchange="updateWeddingCatField('${esc(c.id)}','name',this.value)" /></td>
+      <td class="num"><input type="number" step="0.01" min="0" value="${c.projected}" class="inline-num" onchange="updateWeddingCatField('${esc(c.id)}','projected',this.value)" /></td>
+      <td class="num text-green">${fmt(st.thanos)}</td>
+      <td class="num text-blue">${fmt(st.paraskevi)}</td>
+      <td class="num"><strong>${fmt(st.paid)}</strong></td>
+      <td class="num ${rem < 0 ? 'text-danger' : rem === 0 && c.projected > 0 ? 'text-green' : 'text-amber'}"><strong>${rem < 0 ? '+' + fmt(-rem) : fmt(rem)}</strong></td>
+      <td>${pctBadgeHtml(st.paid, Number(c.projected) || 0)}</td>
+      <td><input type="text" value="${esc(c.notes || '')}" class="inline-input" placeholder="Σημείωση..." onchange="updateWeddingCatField('${esc(c.id)}','notes',this.value)" /></td>
+      <td><button class="btn btn-danger" onclick="deleteWeddingCategory('${esc(c.id)}')" title="Διαγραφή κατηγορίας">✕</button></td>
     </tr>`;
   }).join('');
 
-  rows += `<tr style="background:rgba(236,72,153,0.1);font-weight:800;">
+  catRows += `<tr style="background:rgba(236,72,153,0.1);font-weight:800;">
     <td>ΣΥΝΟΛΟ ΓΑΜΟΥ</td>
-    <td class="num">${fmt(totalBudget)}</td>
+    <td class="num">${fmt(totalProjected)}</td>
     <td class="num text-green">${fmt(totalThanos)}</td>
     <td class="num text-blue">${fmt(totalPar)}</td>
     <td class="num">${fmt(totalPaid)}</td>
-    <td class="num text-amber">${fmt(totalBudget - totalPaid)}</td>
+    <td class="num ${remaining < 0 ? 'text-danger' : 'text-amber'}">${remaining < 0 ? '+' + fmt(-remaining) : fmt(remaining)}</td>
+    <td>${pctBadgeHtml(totalPaid, totalProjected)}</td>
     <td colspan="2"></td>
   </tr>`;
 
-  document.getElementById('weddingTableBody').innerHTML = rows;
+  document.getElementById('wedCatTableBody').innerHTML = catRows;
+
+  renderWeddingPayments();
+  renderWeddingChart(w, catStats);
+}
+
+function renderWeddingPayments() {
+  const w = ensureWeddingObj();
+  const q = (document.getElementById('wedPaySearch').value || '').trim().toLowerCase();
+  const fc = document.getElementById('wedPayFilterCat').value || 'ALL';
+  const fp = document.getElementById('wedPayFilterPayer').value || 'ALL';
+
+  const allChrono = getChronologicalWeddingPayments();
+  const filtered = allChrono.filter(p => {
+    if (fc !== 'ALL' && p.categoryId !== fc) return false;
+    if (fp !== 'ALL' && p.payer !== fp) return false;
+    if (q) {
+      const catName = getWeddingCatName(p.categoryId);
+      const hay = `${p.desc || ''} ${catName} ${p.payer} ${p.date || ''} ${fmtDateGR(p.date)}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const displayList = wedPaySort === 'desc' ? [...filtered].reverse() : filtered;
+  document.getElementById('wedPaymentsTitle').textContent = `🧾 Ιστορικό Πληρωμών Γάμου (${filtered.length})`;
+
+  const catOptionsForRow = selectedId => w.categories.map(c =>
+    `<option value="${esc(c.id)}" ${c.id === selectedId ? 'selected' : ''}>${esc(c.name)}</option>`
+  ).join('');
+
+  let rows = displayList.map(p => {
+    const pctTxt = p._catPct !== null ? p._catPct.toLocaleString('el-GR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%' : '—';
+    const cls = p._catPct === null ? 'pct-zero' : p._catPct > 100.05 ? 'pct-over' : p._catPct >= 99.95 ? 'pct-done' : 'pct-part';
+    return `<tr>
+      <td><input type="date" value="${esc(p.date || '')}" class="inline-input" style="width:134px;padding:4px 6px;" onchange="updateWeddingPayment('${esc(p.id)}','date',this.value)" /></td>
+      <td><select class="inline-input" style="padding:5px 7px;" onchange="updateWeddingPayment('${esc(p.id)}','categoryId',this.value)">${catOptionsForRow(p.categoryId)}</select></td>
+      <td><input type="text" value="${esc(p.desc || '')}" class="inline-input" placeholder="Περιγραφή..." onchange="updateWeddingPayment('${esc(p.id)}','desc',this.value)" /></td>
+      <td>
+        <select class="inline-input" style="padding:5px 7px;color:${p.payer==='Θάνος'?'var(--accent)':'var(--blue)'};font-weight:700;" onchange="updateWeddingPayment('${esc(p.id)}','payer',this.value)">
+          <option value="Θάνος" ${p.payer==='Θάνος'?'selected':''}>Θάνος</option>
+          <option value="Παρασκευή" ${p.payer==='Παρασκευή'?'selected':''}>Παρασκευή</option>
+        </select>
+      </td>
+      <td class="num"><input type="number" step="0.01" min="0" value="${p.amount}" class="inline-num" onchange="updateWeddingPayment('${esc(p.id)}','amount',this.value)" /></td>
+      <td class="num text-pink"><strong>${fmt(p._cumTotal)}</strong></td>
+      <td>
+        <span class="pct-badge ${cls}">${pctTxt}</span>
+        <div style="font-size:0.72rem;color:var(--muted);margin-top:2px;">${fmtPlain(p._catCum)}${p._catProj > 0 ? ' / ' + fmtPlain(p._catProj) + ' €' : ' €'}</div>
+      </td>
+      <td><button class="btn btn-danger" onclick="deleteWeddingPayment('${esc(p.id)}')" title="Διαγραφή πληρωμής">✕</button></td>
+    </tr>`;
+  }).join('');
+
+  const filtSum = filtered.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+  const filtT = filtered.filter(p => p.payer === 'Θάνος').reduce((s, p) => s + (Number(p.amount) || 0), 0);
+  const filtP = filtSum - filtT;
+  const totalProjected = w.categories.reduce((s, c) => s + (Number(c.projected) || 0), 0);
+  const totalPaid = w.payments.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+
+  if (filtered.length > 0) {
+    rows += `<tr style="background:rgba(236,72,153,0.1);font-weight:800;">
+      <td colspan="4">${(q || fc !== 'ALL' || fp !== 'ALL') ? 'ΣΥΝΟΛΟ ΦΙΛΤΡΑΡΙΣΜΕΝΩΝ' : 'ΑΘΡΟΙΣΤΙΚΟ ΣΥΝΟΛΟ ΠΛΗΡΩΜΩΝ'} <span style="font-weight:500;color:var(--muted);font-size:0.8rem;">(Θάνος: ${fmt(filtT)} • Παρασκευή: ${fmt(filtP)})</span></td>
+      <td class="num">${fmt(filtSum)}</td>
+      <td class="num text-pink">${fmt(totalPaid)}</td>
+      <td colspan="2" style="font-size:0.8rem;">${totalProjected > 0 ? `Υπόλοιπο: <span class="text-amber">${fmt(totalProjected - totalPaid)}</span>` : ''}</td>
+    </tr>`;
+  } else {
+    rows = `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:20px;">Δεν υπάρχουν ακόμα καταχωρημένες πληρωμές γάμου.</td></tr>`;
+  }
+  document.getElementById('wedPaymentsTableBody').innerHTML = rows;
+
+  const summaryDiv = document.getElementById('wedPayFilterSummary');
+  if (fc !== 'ALL') {
+    const cat = w.categories.find(c => c.id === fc);
+    if (cat) {
+      const catPaid = w.payments.filter(p => p.categoryId === fc).reduce((s, p) => s + (Number(p.amount) || 0), 0);
+      const cp = formatPct(catPaid, Number(cat.projected) || 0);
+      summaryDiv.innerHTML = `<div class="search-hint"><span>💍 Κατηγορία «<strong>${esc(cat.name)}</strong>»: Πληρωμένα <strong>${fmt(catPaid)}</strong>${cat.projected > 0 ? ` από <strong>${fmt(cat.projected)}</strong> (${cp.toLocaleString('el-GR',{minimumFractionDigits:1,maximumFractionDigits:1})}%) • Υπόλοιπο: <strong>${fmt(cat.projected - catPaid)}</strong>` : ''}</span></div>`;
+    } else summaryDiv.innerHTML = '';
+  } else {
+    summaryDiv.innerHTML = '';
+  }
+}
+
+function renderWeddingChart(w, catStats) {
+  try {
+    const ctx = document.getElementById('weddingChart');
+    if (!ctx) return;
+    if (charts.wedding) charts.wedding.destroy();
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    const tickColor = isLight ? '#475569' : '#94a3b8';
+    const gridColor = isLight ? 'rgba(15,23,42,0.08)' : 'rgba(148,163,184,0.12)';
+    const labels = w.categories.map(c => c.name.length > 18 ? c.name.slice(0, 17) + '…' : c.name);
+    const projData = w.categories.map(c => Number(c.projected) || 0);
+    const paidData = w.categories.map(c => (catStats[c.id]?.paid) || 0);
+    charts.wedding = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: labels.length ? labels : ['—'],
+        datasets: [
+          { label: 'Projected (€)', data: projData.length ? projData : [0], backgroundColor: 'rgba(148,163,184,0.45)', borderRadius: 6 },
+          { label: 'Πληρωμένα (€)', data: paidData.length ? paidData : [0], backgroundColor: 'rgba(236,72,153,0.85)', borderRadius: 6 }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom', labels: { color: tickColor, boxWidth: 12 } } },
+        scales: {
+          x: { ticks: { color: tickColor, maxRotation: 30, minRotation: 0 }, grid: { display: false } },
+          y: { beginAtZero: true, ticks: { color: tickColor }, grid: { color: gridColor } }
+        }
+      }
+    });
+  } catch (e) {}
 }
 
 // ==================== EXCEL EXPORT ====================
@@ -1620,11 +2175,34 @@ function exportExcel() {
   ];
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(homeRows), 'Εργασίες Σπιτιού');
 
-  const wedRows = (state.wedding || []).map(x => {
-    const paid = (Number(x.thanos) || 0) + (Number(x.paraskevi) || 0);
-    return { Κατηγορία: x.category, Εκτίμηση: x.budget, Θάνος: x.thanos, Παρασκευή: x.paraskevi, Σύνολο_Δοθέντων: paid, Υπόλοιπο: (Number(x.budget)||0) - paid, Σημειώσεις: x.notes || '' };
+  const wObj = ensureWeddingObj();
+  const wStats = getWeddingStatsByCat();
+  const wedCatRows = wObj.categories.map(c => {
+    const st = wStats[c.id] || { thanos: 0, paraskevi: 0, paid: 0 };
+    const pVal = formatPct(st.paid, Number(c.projected) || 0);
+    return {
+      Κατηγορία: c.name,
+      Projected: Number(c.projected) || 0,
+      Θάνος: st.thanos,
+      Παρασκευή: st.paraskevi,
+      Πληρωμένα: st.paid,
+      Υπόλοιπο: (Number(c.projected) || 0) - st.paid,
+      Κάλυψη_Ποσοστό: pVal !== null ? +(pVal.toFixed(1)) : '',
+      Σημειώσεις: c.notes || ''
+    };
   });
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(wedRows), 'Γάμος');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(wedCatRows), 'Γάμος - Κατηγορίες');
+
+  const wedPayRows = getChronologicalWeddingPayments().map(p => ({
+    Ημερομηνία: p.date || '',
+    Κατηγορία: getWeddingCatName(p.categoryId),
+    Περιγραφή: p.desc || '',
+    Πληρωτής: p.payer,
+    Ποσό: p.amount,
+    Αθροιστικό_Πληρωμών: +(p._cumTotal.toFixed(2)),
+    Κάλυψη_Κατηγορίας_Ποσοστό: p._catPct !== null ? +(p._catPct.toFixed(1)) : ''
+  }));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(wedPayRows), 'Γάμος - Πληρωμές');
   XLSX.writeFile(wb, 'Spitaki_Thanos_Paraskevi.xlsx');
 }
 
