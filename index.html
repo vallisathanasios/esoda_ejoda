@@ -107,6 +107,7 @@
     .text-amber { color: var(--amber); }
     .text-danger { color: var(--danger); }
     .text-pink { color: var(--pink); }
+    .text-purple { color: var(--purple); }
     input, select {
       background: var(--surface2); color: var(--text); border: 1px solid var(--border);
       padding: 9px 12px; border-radius: 9px; font-size: 0.88rem; outline: none;
@@ -381,6 +382,7 @@
             <select id="wedPayPayer">
               <option value="Θάνος">Θάνος</option>
               <option value="Παρασκευή">Παρασκευή</option>
+              <option value="Γονείς">Γονείς</option>
             </select>
           </div>
           <div class="form-row" style="grid-template-columns:1fr;">
@@ -424,6 +426,7 @@
                 <th class="num" style="min-width:105px;">Projected (€)</th>
                 <th class="num text-green">Θάνος (€)</th>
                 <th class="num text-blue">Παρασκευή (€)</th>
+                <th class="num text-purple">Γονείς (€)</th>
                 <th class="num">Πληρωμένα (€)</th>
                 <th class="num text-amber">Υπόλοιπο (€)</th>
                 <th style="min-width:118px;">% Κάλυψης</th>
@@ -454,6 +457,7 @@
               <option value="ALL">Όλοι οι Πληρωτές</option>
               <option value="Θάνος">Θάνος</option>
               <option value="Παρασκευή">Παρασκευή</option>
+              <option value="Γονείς">Γονείς</option>
             </select>
           </div>
         </div>
@@ -566,6 +570,21 @@ function defaultWedding() {
   };
 }
 
+const WED_PAYERS = ['Θάνος', 'Παρασκευή', 'Γονείς'];
+function normWeddingPayer(p) {
+  const s = String(p ?? '').trim();
+  if (WED_PAYERS.includes(s)) return s;
+  const u = s.toUpperCase();
+  if (u.includes('ΓΟΝ') || u.includes('PARENT')) return 'Γονείς';
+  if (u === 'Π' || u.startsWith('ΠΑΡ')) return 'Παρασκευή';
+  return 'Θάνος';
+}
+function weddingPayerColor(p) {
+  if (p === 'Θάνος') return 'var(--accent)';
+  if (p === 'Παρασκευή') return 'var(--blue)';
+  return 'var(--purple)';
+}
+
 function normalizeWedding(rawWed) {
   if (!rawWed) return defaultWedding();
   // Μεταφορά από παλιό array format [{ id, category, budget, thanos, paraskevi, notes }]
@@ -598,7 +617,7 @@ function normalizeWedding(rawWed) {
       categoryId: String(p.categoryId ?? ''),
       date: String(p.date ?? '').trim(),
       amount: Number(p.amount) || 0,
-      payer: normPayer(p.payer),
+      payer: normWeddingPayer(p.payer),
       desc: String(p.desc ?? '').trim()
     })) : [];
     return { version: 2, categories, payments };
@@ -1685,16 +1704,20 @@ function getWeddingCatName(catId) {
 function getWeddingStatsByCat() {
   const w = ensureWeddingObj();
   const map = {};
+  const emptyStat = (proj) => ({ thanos: 0, paraskevi: 0, parents: 0, paid: 0, count: 0, projected: proj });
   w.categories.forEach(c => {
-    map[c.id] = { thanos: 0, paraskevi: 0, paid: 0, count: 0, projected: Number(c.projected) || 0 };
+    map[c.id] = emptyStat(Number(c.projected) || 0);
   });
   w.payments.forEach(p => {
     const amt = Number(p.amount) || 0;
-    if (!map[p.categoryId]) map[p.categoryId] = { thanos: 0, paraskevi: 0, paid: 0, count: 0, projected: 0 };
-    if (p.payer === 'Θάνος') map[p.categoryId].thanos += amt;
-    else map[p.categoryId].paraskevi += amt;
-    map[p.categoryId].paid += amt;
-    map[p.categoryId].count++;
+    const payer = normWeddingPayer(p.payer);
+    if (!map[p.categoryId]) map[p.categoryId] = emptyStat(0);
+    const st = map[p.categoryId];
+    if (payer === 'Θάνος') st.thanos += amt;
+    else if (payer === 'Παρασκευή') st.paraskevi += amt;
+    else st.parents += amt;
+    st.paid += amt;
+    st.count++;
   });
   return map;
 }
@@ -1793,7 +1816,7 @@ function addWeddingPayment() {
   const amount = parseFloat(document.getElementById('wedPayAmount').value);
   if (!amount || amount <= 0) return alert('Βάλε έγκυρο ποσό πληρωμής.');
   const date = document.getElementById('wedPayDate').value || todayISO();
-  const payer = document.getElementById('wedPayPayer').value;
+  const payer = normWeddingPayer(document.getElementById('wedPayPayer').value);
   const desc = document.getElementById('wedPayDesc').value.trim();
   const cleanAmt = Math.round(amount * 100) / 100;
 
@@ -1832,7 +1855,7 @@ function updateWeddingPayment(id, field, val) {
   const p = w.payments.find(x => x.id === id);
   if (!p) return;
   if (field === 'amount') p.amount = Math.max(0, Math.round((parseFloat(val) || 0) * 100) / 100);
-  else if (field === 'payer') p.payer = normPayer(val);
+  else if (field === 'payer') p.payer = normWeddingPayer(val);
   else p[field] = val;
   saveState();
   renderWedding();
@@ -1931,15 +1954,16 @@ function renderWedding() {
   const catStats = getWeddingStatsByCat();
 
   const totalProjected = w.categories.reduce((s, c) => s + (Number(c.projected) || 0), 0);
-  const totalThanos = w.payments.filter(p => p.payer === 'Θάνος').reduce((s, p) => s + (Number(p.amount) || 0), 0);
-  const totalPar = w.payments.filter(p => p.payer === 'Παρασκευή').reduce((s, p) => s + (Number(p.amount) || 0), 0);
-  const totalPaid = totalThanos + totalPar;
+  const totalThanos = w.payments.filter(p => normWeddingPayer(p.payer) === 'Θάνος').reduce((s, p) => s + (Number(p.amount) || 0), 0);
+  const totalPar = w.payments.filter(p => normWeddingPayer(p.payer) === 'Παρασκευή').reduce((s, p) => s + (Number(p.amount) || 0), 0);
+  const totalParents = w.payments.filter(p => normWeddingPayer(p.payer) === 'Γονείς').reduce((s, p) => s + (Number(p.amount) || 0), 0);
+  const totalCouple = totalThanos + totalPar;
+  const totalPaid = totalCouple + totalParents;
   const remaining = totalProjected - totalPaid;
   const overallPct = formatPct(totalPaid, totalProjected);
   const pctVal = overallPct !== null ? overallPct : 0;
   const pctText = overallPct !== null ? overallPct.toLocaleString('el-GR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%' : '—';
-  const thanosShare = totalPaid > 0 ? Math.round((totalThanos / totalPaid) * 100) : 0;
-  const parShare = totalPaid > 0 ? (100 - thanosShare) : 0;
+  const share = val => totalPaid > 0 ? Math.round((val / totalPaid) * 100) : 0;
 
   document.getElementById('weddingKpis').innerHTML = `
     <div class="kpi">
@@ -1953,14 +1977,17 @@ function renderWedding() {
       <div class="kpi-sub">${w.payments.length} πληρωμές • Κάλυψη: <strong>${pctText}</strong></div>
     </div>
     <div class="kpi">
-      <div class="kpi-label">Θάνος / Παρασκευή</div>
-      <div class="kpi-val" style="font-size:1.1rem;"><span class="text-green">${fmt(totalThanos)}</span> / <span class="text-blue">${fmt(totalPar)}</span></div>
-      <div class="kpi-sub">${totalPaid > 0 ? `Συμμετοχή: ${thanosShare}% / ${parShare}%` : 'Δεν έχουν μπει πληρωμές'}</div>
+      <div class="kpi-label">Συμμετοχή ανά Πληρωτή</div>
+      <div style="font-size:0.88rem;line-height:1.55;font-weight:700;">
+        <div style="display:flex;justify-content:space-between;"><span class="text-green">Θάνος (${share(totalThanos)}%)</span><span>${fmt(totalThanos)}</span></div>
+        <div style="display:flex;justify-content:space-between;"><span class="text-blue">Παρασκευή (${share(totalPar)}%)</span><span>${fmt(totalPar)}</span></div>
+        <div style="display:flex;justify-content:space-between;"><span class="text-purple">Γονείς (${share(totalParents)}%)</span><span>${fmt(totalParents)}</span></div>
+      </div>
     </div>
     <div class="kpi" style="border-color:${remaining < 0 ? 'rgba(239,68,68,0.5)' : 'rgba(245,158,11,0.45)'};">
       <div class="kpi-label">${remaining < 0 ? 'Υπέρβαση Προϋπολογισμού' : 'Υπόλοιπο Γάμου'}</div>
       <div class="kpi-val ${remaining < 0 ? 'text-danger' : remaining === 0 && totalProjected > 0 ? 'text-green' : 'text-amber'}">${remaining < 0 ? '+' + fmt(-remaining) : fmt(remaining)}</div>
-      <div class="kpi-sub">${overallPct !== null ? (remaining <= 0 ? 'Ο προϋπολογισμός καλύφθηκε!' : `Απομένει το ${(100 - Math.min(100, pctVal)).toLocaleString('el-GR',{minimumFractionDigits:1,maximumFractionDigits:1})}%`) : 'Βάλε projected ποσά'}</div>
+      <div class="kpi-sub">${overallPct !== null ? (remaining <= 0 ? 'Ο προϋπολογισμός καλύφθηκε!' : `Απομένει το ${(100 - Math.min(100, pctVal)).toLocaleString('el-GR',{minimumFractionDigits:1,maximumFractionDigits:1})}%`) : 'Βάλε projected ποσά'}${totalParents > 0 ? ` • Εσείς: ${fmt(totalCouple)}` : ''}</div>
     </div>
   `;
 
@@ -2003,13 +2030,14 @@ function renderWedding() {
 
   // Πίνακας Κατηγοριών & Projected Προϋπολογισμού
   let catRows = w.categories.map(c => {
-    const st = catStats[c.id] || { thanos: 0, paraskevi: 0, paid: 0 };
+    const st = catStats[c.id] || { thanos: 0, paraskevi: 0, parents: 0, paid: 0 };
     const rem = (Number(c.projected) || 0) - st.paid;
     return `<tr>
       <td><input type="text" value="${esc(c.name)}" class="inline-input" onchange="updateWeddingCatField('${esc(c.id)}','name',this.value)" /></td>
       <td class="num"><input type="number" step="0.01" min="0" value="${c.projected}" class="inline-num" onchange="updateWeddingCatField('${esc(c.id)}','projected',this.value)" /></td>
       <td class="num text-green">${fmt(st.thanos)}</td>
       <td class="num text-blue">${fmt(st.paraskevi)}</td>
+      <td class="num text-purple">${fmt(st.parents)}</td>
       <td class="num"><strong>${fmt(st.paid)}</strong></td>
       <td class="num ${rem < 0 ? 'text-danger' : rem === 0 && c.projected > 0 ? 'text-green' : 'text-amber'}"><strong>${rem < 0 ? '+' + fmt(-rem) : fmt(rem)}</strong></td>
       <td>${pctBadgeHtml(st.paid, Number(c.projected) || 0)}</td>
@@ -2023,6 +2051,7 @@ function renderWedding() {
     <td class="num">${fmt(totalProjected)}</td>
     <td class="num text-green">${fmt(totalThanos)}</td>
     <td class="num text-blue">${fmt(totalPar)}</td>
+    <td class="num text-purple">${fmt(totalParents)}</td>
     <td class="num">${fmt(totalPaid)}</td>
     <td class="num ${remaining < 0 ? 'text-danger' : 'text-amber'}">${remaining < 0 ? '+' + fmt(-remaining) : fmt(remaining)}</td>
     <td>${pctBadgeHtml(totalPaid, totalProjected)}</td>
@@ -2043,8 +2072,9 @@ function renderWeddingPayments() {
 
   const allChrono = getChronologicalWeddingPayments();
   const filtered = allChrono.filter(p => {
+    const np = normWeddingPayer(p.payer);
     if (fc !== 'ALL' && p.categoryId !== fc) return false;
-    if (fp !== 'ALL' && p.payer !== fp) return false;
+    if (fp !== 'ALL' && np !== fp) return false;
     if (q) {
       const catName = getWeddingCatName(p.categoryId);
       const hay = `${p.desc || ''} ${catName} ${p.payer} ${p.date || ''} ${fmtDateGR(p.date)}`.toLowerCase();
@@ -2068,9 +2098,8 @@ function renderWeddingPayments() {
       <td><select class="inline-input" style="padding:5px 7px;" onchange="updateWeddingPayment('${esc(p.id)}','categoryId',this.value)">${catOptionsForRow(p.categoryId)}</select></td>
       <td><input type="text" value="${esc(p.desc || '')}" class="inline-input" placeholder="Περιγραφή..." onchange="updateWeddingPayment('${esc(p.id)}','desc',this.value)" /></td>
       <td>
-        <select class="inline-input" style="padding:5px 7px;color:${p.payer==='Θάνος'?'var(--accent)':'var(--blue)'};font-weight:700;" onchange="updateWeddingPayment('${esc(p.id)}','payer',this.value)">
-          <option value="Θάνος" ${p.payer==='Θάνος'?'selected':''}>Θάνος</option>
-          <option value="Παρασκευή" ${p.payer==='Παρασκευή'?'selected':''}>Παρασκευή</option>
+        <select class="inline-input" style="padding:5px 7px;color:${weddingPayerColor(normWeddingPayer(p.payer))};font-weight:700;" onchange="updateWeddingPayment('${esc(p.id)}','payer',this.value)">
+          ${WED_PAYERS.map(opt => `<option value="${opt}" ${normWeddingPayer(p.payer)===opt?'selected':''}>${opt}</option>`).join('')}
         </select>
       </td>
       <td class="num"><input type="number" step="0.01" min="0" value="${p.amount}" class="inline-num" onchange="updateWeddingPayment('${esc(p.id)}','amount',this.value)" /></td>
@@ -2084,14 +2113,15 @@ function renderWeddingPayments() {
   }).join('');
 
   const filtSum = filtered.reduce((s, p) => s + (Number(p.amount) || 0), 0);
-  const filtT = filtered.filter(p => p.payer === 'Θάνος').reduce((s, p) => s + (Number(p.amount) || 0), 0);
-  const filtP = filtSum - filtT;
+  const filtT = filtered.filter(p => normWeddingPayer(p.payer) === 'Θάνος').reduce((s, p) => s + (Number(p.amount) || 0), 0);
+  const filtP = filtered.filter(p => normWeddingPayer(p.payer) === 'Παρασκευή').reduce((s, p) => s + (Number(p.amount) || 0), 0);
+  const filtPar = filtered.filter(p => normWeddingPayer(p.payer) === 'Γονείς').reduce((s, p) => s + (Number(p.amount) || 0), 0);
   const totalProjected = w.categories.reduce((s, c) => s + (Number(c.projected) || 0), 0);
   const totalPaid = w.payments.reduce((s, p) => s + (Number(p.amount) || 0), 0);
 
   if (filtered.length > 0) {
     rows += `<tr style="background:rgba(236,72,153,0.1);font-weight:800;">
-      <td colspan="4">${(q || fc !== 'ALL' || fp !== 'ALL') ? 'ΣΥΝΟΛΟ ΦΙΛΤΡΑΡΙΣΜΕΝΩΝ' : 'ΑΘΡΟΙΣΤΙΚΟ ΣΥΝΟΛΟ ΠΛΗΡΩΜΩΝ'} <span style="font-weight:500;color:var(--muted);font-size:0.8rem;">(Θάνος: ${fmt(filtT)} • Παρασκευή: ${fmt(filtP)})</span></td>
+      <td colspan="4">${(q || fc !== 'ALL' || fp !== 'ALL') ? 'ΣΥΝΟΛΟ ΦΙΛΤΡΑΡΙΣΜΕΝΩΝ' : 'ΑΘΡΟΙΣΤΙΚΟ ΣΥΝΟΛΟ ΠΛΗΡΩΜΩΝ'} <span style="font-weight:500;color:var(--muted);font-size:0.8rem;">(Θάνος: ${fmt(filtT)} • Παρασκευή: ${fmt(filtP)} • Γονείς: ${fmt(filtPar)})</span></td>
       <td class="num">${fmt(filtSum)}</td>
       <td class="num text-pink">${fmt(totalPaid)}</td>
       <td colspan="2" style="font-size:0.8rem;">${totalProjected > 0 ? `Υπόλοιπο: <span class="text-amber">${fmt(totalProjected - totalPaid)}</span>` : ''}</td>
@@ -2124,14 +2154,18 @@ function renderWeddingChart(w, catStats) {
     const gridColor = isLight ? 'rgba(15,23,42,0.08)' : 'rgba(148,163,184,0.12)';
     const labels = w.categories.map(c => c.name.length > 18 ? c.name.slice(0, 17) + '…' : c.name);
     const projData = w.categories.map(c => Number(c.projected) || 0);
-    const paidData = w.categories.map(c => (catStats[c.id]?.paid) || 0);
+    const thanosData = w.categories.map(c => (catStats[c.id]?.thanos) || 0);
+    const parData = w.categories.map(c => (catStats[c.id]?.paraskevi) || 0);
+    const parentsData = w.categories.map(c => (catStats[c.id]?.parents) || 0);
     charts.wedding = new Chart(ctx, {
       type: 'bar',
       data: {
         labels: labels.length ? labels : ['—'],
         datasets: [
-          { label: 'Projected (€)', data: projData.length ? projData : [0], backgroundColor: 'rgba(148,163,184,0.45)', borderRadius: 6 },
-          { label: 'Πληρωμένα (€)', data: paidData.length ? paidData : [0], backgroundColor: 'rgba(236,72,153,0.85)', borderRadius: 6 }
+          { label: 'Projected (€)', data: projData.length ? projData : [0], backgroundColor: 'rgba(148,163,184,0.42)', borderRadius: 6, stack: 'budget' },
+          { label: 'Θάνος (€)', data: thanosData.length ? thanosData : [0], backgroundColor: 'rgba(16,185,129,0.88)', borderRadius: 4, stack: 'paid' },
+          { label: 'Παρασκευή (€)', data: parData.length ? parData : [0], backgroundColor: 'rgba(56,189,248,0.88)', borderRadius: 4, stack: 'paid' },
+          { label: 'Γονείς (€)', data: parentsData.length ? parentsData : [0], backgroundColor: 'rgba(167,139,250,0.9)', borderRadius: 4, stack: 'paid' }
         ]
       },
       options: {
@@ -2139,8 +2173,8 @@ function renderWeddingChart(w, catStats) {
         maintainAspectRatio: false,
         plugins: { legend: { position: 'bottom', labels: { color: tickColor, boxWidth: 12 } } },
         scales: {
-          x: { ticks: { color: tickColor, maxRotation: 30, minRotation: 0 }, grid: { display: false } },
-          y: { beginAtZero: true, ticks: { color: tickColor }, grid: { color: gridColor } }
+          x: { stacked: true, ticks: { color: tickColor, maxRotation: 30, minRotation: 0 }, grid: { display: false } },
+          y: { stacked: true, beginAtZero: true, ticks: { color: tickColor }, grid: { color: gridColor } }
         }
       }
     });
@@ -2178,13 +2212,14 @@ function exportExcel() {
   const wObj = ensureWeddingObj();
   const wStats = getWeddingStatsByCat();
   const wedCatRows = wObj.categories.map(c => {
-    const st = wStats[c.id] || { thanos: 0, paraskevi: 0, paid: 0 };
+    const st = wStats[c.id] || { thanos: 0, paraskevi: 0, parents: 0, paid: 0 };
     const pVal = formatPct(st.paid, Number(c.projected) || 0);
     return {
       Κατηγορία: c.name,
       Projected: Number(c.projected) || 0,
       Θάνος: st.thanos,
       Παρασκευή: st.paraskevi,
+      Γονείς: st.parents,
       Πληρωμένα: st.paid,
       Υπόλοιπο: (Number(c.projected) || 0) - st.paid,
       Κάλυψη_Ποσοστό: pVal !== null ? +(pVal.toFixed(1)) : '',
