@@ -58,6 +58,13 @@
     .tab-btn.wedding-tab.active { background: rgba(236, 72, 153, 0.16); color: var(--pink); border-color: var(--pink); }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
+    .recovery-banner {
+      background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.55);
+      border-radius: var(--radius); padding: 14px 16px; margin-bottom: 16px;
+      display: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .recovery-banner.show { display: flex; }
+    .recovery-banner p { font-size: 0.88rem; line-height: 1.45; }
     .btn {
       border: 1px solid var(--border); background: var(--surface2); color: var(--text);
       padding: 8px 14px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 0.85rem;
@@ -68,7 +75,7 @@
     .btn-primary:hover { background: var(--accent-hover); }
     .btn-pink { background: var(--pink); color: #fff; border-color: var(--pink); }
     .btn-pink:hover { opacity: 0.9; }
-    .btn-amber { background: rgba(245, 158, 11, 0.16); color: var(--amber); border-color: rgba(245, 158, 11, 0.4); }
+    .btn-amber { background: rgba(245, 158, 11, 0.18); color: var(--amber); border-color: rgba(245, 158, 11, 0.45); }
     .btn-danger { background: rgba(239, 68, 68, 0.12); color: var(--danger); border-color: rgba(239, 68, 68, 0.3); padding: 5px 9px; }
     .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
     .sync-badge {
@@ -131,9 +138,9 @@
     }
     .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--blue)); transition: width 0.3s; }
     .progress-fill.pink { background: linear-gradient(90deg, var(--pink), var(--purple)); }
-    .seg-group { display: inline-flex; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 3px; gap: 3px; }
+    .seg-group { display: inline-flex; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 3px; gap: 3px; flex-wrap: wrap; }
     .seg-btn {
-      border: none; background: transparent; color: var(--muted); padding: 6px 12px;
+      border: none; background: transparent; color: var(--muted); padding: 6px 11px;
       border-radius: 7px; cursor: pointer; font-size: 0.82rem; font-weight: 600;
     }
     .seg-btn.active { background: var(--accent); color: #fff; }
@@ -176,6 +183,11 @@
   </header>
 
   <main class="container">
+    <div id="recoveryBanner" class="recovery-banner">
+      <p id="recoveryText"></p>
+      <div class="toolbar-group" id="recoveryActions"></div>
+    </div>
+
     <!-- ==================== 1. ΚΟΙΝΑ ΕΞΟΔΑ ==================== -->
     <section id="tab-shared" class="tab-panel active">
       <div class="card">
@@ -232,17 +244,17 @@
         </div>
       </div>
 
-      <!-- ΑΝΑΛΥΤΙΚΗ ΛΙΣΤΑ ΕΞΟΔΩΝ (ΜΕ ΗΜΕΡΟΜΗΝΙΑ & ΧΩΡΙΣΜΟ ΑΝΑ ΜΗΝΑ) -->
       <div class="card">
         <div class="card-header">
           <div>
             <div class="card-title" id="sharedListTitle">Αναλυτική Λίστα Εξόδων</div>
-            <div class="card-sub">Εμφανίζει ημερομηνία καταχώρησης &amp; υποστηρίζει προβολή/αναζήτηση ανά μήνα</div>
+            <div class="card-sub">Εμφανίζει ημερομηνία καταχώρησης &amp; υποστηρίζει προβολή/αναζήτηση ανά μήνα ή σε όλα τα έτη</div>
           </div>
           <div class="toolbar-group">
             <div class="seg-group">
               <button class="seg-btn active" id="viewMonthBtn" onclick="setExpenseViewMode('month')">Τρέχων Μήνας</button>
-              <button class="seg-btn" id="viewAllMonthsBtn" onclick="setExpenseViewMode('all')">Όλοι οι Μήνες (ανά μήνα)</button>
+              <button class="seg-btn" id="viewYearBtn" onclick="setExpenseViewMode('year')">Όλοι οι Μήνες (Έτος)</button>
+              <button class="seg-btn" id="viewAllBtn" onclick="setExpenseViewMode('all')">Όλα τα Έτη</button>
             </div>
             <input type="text" id="sharedSearch" placeholder="Αναζήτηση εξόδου ή ημερομηνίας..." oninput="renderSharedList()" style="min-width:210px;" />
             <select id="sharedFilterPayer" onchange="renderSharedList()">
@@ -257,7 +269,7 @@
           <table>
             <thead>
               <tr>
-                <th style="width:125px;">Ημερομηνία</th>
+                <th style="width:142px;">Ημερομηνία</th>
                 <th>Περιγραφή / Κατηγορία</th>
                 <th>Πληρωτής</th>
                 <th class="num">Ποσό (€)</th>
@@ -269,7 +281,6 @@
         </div>
       </div>
 
-      <!-- ΕΤΗΣΙΟΣ ΣΥΝΟΠΤΙΚΟΣ ΠΙΝΑΚΑΣ -->
       <div class="card">
         <div class="card-header">
           <div>
@@ -304,7 +315,7 @@
     <!-- ==================== 4. ΕΡΓΑΣΙΕΣ ΣΠΙΤΙΟΥ ==================== -->
     <section id="tab-home" class="tab-panel"></section>
 
-    <!-- ==================== 5. ΓΑΜΟΣ (ΝΕΑ ΚΑΡΤΕΛΑ) ==================== -->
+    <!-- ==================== 5. ΓΑΜΟΣ ==================== -->
     <section id="tab-wedding" class="tab-panel">
       <div class="grid-4" id="weddingKpis"></div>
 
@@ -368,20 +379,27 @@
 const SUPABASE_URL = 'https://frasffewhyffvcfwynfx.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZyYXNmZmV3aHlmZnZjZnd5bmZ4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2Mjg2OTEsImV4cCI6MjExMjIwNDY5MX0.oEBXuEzjBVf-YA3oUyq5l6CIPaMnfMfYAPWOK8_QB-Y';
 const STORAGE_KEY = 'spitaki_finance_v6';
+const LEGACY_KEYS = ['spitaki_finance_v6', 'spitaki_finance_v5', 'spitaki_finance_v4', 'spitaki_finance_v3', 'spitaki_finance_v2', 'spitaki_finance_v1'];
 const MONTHS = ['Ιανουάριος','Φεβρουάριος','Μάρτιος','Απρίλιος','Μάιος','Ιούνιος','Ιούλιος','Αύγουστος','Σεπτέμβριος','Οκτώβριος','Νοέμβριος','Δεκέμβριος'];
 const DEFAULT_CATEGORIES = ['Σούπερ Μάρκετ','Κρέας','Μανάβης','Ψάρια','Ρεύμα','Νερό','Ίντερνετ','Κοινόχρηστα','Φαγητό','Καφές-Ποτό-Κρασί','Καθαρίστρια','Εξοπλισμός Σπιτιού','Δώρα','Λοιπά'];
 
+// Πλήρη δεδομένα 16 μηνών (Σεπ 2025 – Δεκ 2026) από το αρχικό ΕΣΟΔΑ-ΕΞΟΔΑ.xlsx (358 καταχωρήσεις)
+const EXCEL_SHARED_RAW = {"2025-09":{"resT":0,"resP":50.0,"items":[["ΒΙΤΣΑΞΗΣ",47.6,1,"Μανάβης"],["ΤΑΤΕΛΟΣ",22.0,0,"Εξοπλισμός Σπιτιού"],["ΣΟΥΠΕΡ",90.8,1,"Σούπερ Μάρκετ"],["ΚΡΕΑΣ",25.0,0,"Κρέας"],["ΥΔΡΑΥΛΙΚΟΣ",50.0,1,"Εξοπλισμός Σπιτιού"],["ΒΡΑΣΤΗΡΑΣ ΝΤΟΥΛΑΠΑ",45.0,1,"Εξοπλισμός Σπιτιού"],["ΦΑΓΗΤΟ",23.0,0,"Φαγητό"],["ΦΑΓΗΤΟ",23.0,1,"Φαγητό"],["ΚΟΙΝΟΧΡΗΣΤΑ",35.0,1,"Κοινόχρηστα"],["ΑΒ",12.0,1,"Σούπερ Μάρκετ"],["SPITISHOP",19.0,1,"Εξοπλισμός Σπιτιού"],["ΙΝΤΕΡΝΕΤ 2 ΜΗΝ",48.0,1,"Ίντερνετ"],["ΣΚΛΑΒΕΝΙΤΗΣ",6.0,0,"Σούπερ Μάρκετ"],["ΣΟΥΒΛΑΚΙΑ",15.0,1,"Φαγητό"],["ΨΑΡΙΑ",20.0,0,"Ψάρια"],["ΒΙΤΣΑΞΗΣ",48.0,0,"Μανάβης"],["ΣΟΥΠΕΡ",98.0,1,"Σούπερ Μάρκετ"],["ΚΡΕΟΠΩΛΗΣ",42.0,1,"Κρέας"]]},"2025-10":{"resT":0,"resP":26.65,"items":[["ΔΕΗ ΣΕΠ",68.0,1,"Ρεύμα"],["Λεκάνη",22.0,1,"Εξοπλισμός Σπιτιού"],["Velcro",10.0,1,"Εξοπλισμός Σπιτιού"],["ΚΡΕΟΠΩΛΕΙΟ",62.0,1,"Κρέας"],["85Μ2",35.0,0,"Εξοπλισμός Σπιτιού"],["ΒΙΤΣΑΞΗΣ",45.9,0,"Μανάβης"],["ΣΟΥΠΕΡ",190.0,1,"Σούπερ Μάρκετ"],["ΠΑΠΟΥΤΣΟΘΗΚΗ",78.26,1,"Εξοπλισμός Σπιτιού"],["ΔΩΡΟ ΓΙΑΝΝΗ",50.0,0,"Δώρα"],["ΚΑΦΕΔΕΣ",10.0,0,"Καφές-Ποτό-Κρασί"],["ΚΑΦΕΔΕΣ",10.0,1,"Καφές-Ποτό-Κρασί"],["ΓΛΥΚΟ ΠΕΣΚΙΕΣΙ",18.0,0,"Φαγητό"],["ΣΟΥΠΕΡ",12.0,1,"Σούπερ Μάρκετ"],["ΒΙΤΣΑΞΗΣ",11.0,1,"Μανάβης"],["ΠΑΝΤΟΦΛΕΣ",32.0,0,"Εξοπλισμός Σπιτιού"],["ΦΑΓΗΤΟ ΣΠΙΤΙ",23.0,1,"Φαγητό"],["ΣΟΥΠΕΡ",75.0,1,"Σούπερ Μάρκετ"],["ΒΙΤΣΑΞΗΣ",25.0,1,"Μανάβης"],["ΨΑΡΙΑ",19.0,1,"Ψάρια"],["ΔΩΡΟ ΑΝΤΡΙΑΝΝΑΣ",45.0,1,"Δώρα"],["ΔΩΡΟ ΑΝΤΡΙΑΝΝΑΣ",15.0,0,"Δώρα"],["ΚΟΙΝΟΧΡΗΣΤΑ",43.0,1,"Κοινόχρηστα"],["ΤΑΞΙ",15.0,0,"Λοιπά"],["ΦΑΓΗΤΌ",40.0,1,"Φαγητό"],["ΧΑΛΙΑ",60.0,1,"Εξοπλισμός Σπιτιού"],["ΦΑΓΗΤΟ",47.0,1,"Φαγητό"]]},"2025-11":{"resT":0,"resP":0,"items":[["ΒΙΤΣΑΞΗΣ",33.0,0,"Μανάβης"],["ΣΟΥΠΕΡ",88.0,1,"Σούπερ Μάρκετ"],["ΚΡΕΟΠΩΛΗΣ",15.0,1,"Κρέας"],["ΦΑΓΗΤΟ",46.0,1,"Φαγητό"],["ΠΟΤΟ",15.0,0,"Καφές-Ποτό-Κρασί"],["ΚΑΦΕΣ",8.0,1,"Καφές-Ποτό-Κρασί"],["ΔΕΗ",61.0,1,"Ρεύμα"],["ΚΟΥΤΣΗ ΚΑΤΣΙΚΑ",20.0,1,"Λοιπά"],["ΣΟΥΠΕΡ",17.0,1,"Σούπερ Μάρκετ"],["ΝΟΝΑ",20.0,0,"Δώρα"],["ΔΕΝΤΡΟ",345.0,1,"Εξοπλισμός Σπιτιού"],["ΣΤΟΛΙΔΙΑ",115.0,0,"Εξοπλισμός Σπιτιού"],["ΣΟΥΠΕΡ",30.0,0,"Σούπερ Μάρκετ"],["ΦΑΓΗΤΟ",35.0,1,"Φαγητό"],["ΙΝΤΕΡΝΕΤ",70.0,1,"Ίντερνετ"],["ΒΙΤΣΑΞΗΣ",25.0,0,"Μανάβης"],["ΣΟΥΠΕΡ",100.0,1,"Σούπερ Μάρκετ"],["ΚΡΕΟΠΩΛΕΊΟ",30.0,0,"Κρέας"],["ΚΟΙΝΟΧΡΗΣΤΑ",50.0,1,"Κοινόχρηστα"],["ΔΟΣΗ ΣΥΣΚΕΥΕΣ",122.0,1,"Εξοπλισμός Σπιτιού"],["ΣΟΥΠΕΡ",25.0,0,"Σούπερ Μάρκετ"],["ΦΑΓΗΤΟ",15.0,0,"Φαγητό"],["ΦΑΓΗΤΟ",25.0,1,"Φαγητό"],["ΣΟΥΒΛΑΚΙΑ",22.0,1,"Φαγητό"],["ΔΩΡΟ ΑΝΔΡΙΑΝΝΑΣ",26.0,0,"Δώρα"]]},"2025-12":{"resT":0,"resP":0,"items":[["ΔΕΗ",59.0,1,"Ρεύμα"],["ΝΕΡΟ",17.0,1,"Νερό"],["ΒΙΤΣΑΞΗΣ",22.0,0,"Μανάβης"],["ΣΟΥΠΕΡ",28.0,0,"Σούπερ Μάρκετ"],["ΣΟΥΠΕΡ",109.0,1,"Σούπερ Μάρκετ"],["ΦΑΓΗΤΟ",60.0,1,"Φαγητό"],["ΚΑΦΕΣ",15.0,0,"Καφές-Ποτό-Κρασί"],["ΦΑΓΗΤΟ",28.0,1,"Φαγητό"],["ΤΖΑΚΙ",15.0,1,"Εξοπλισμός Σπιτιού"],["ΒΙΤΣΑΞΗΣ",25.0,1,"Μανάβης"],["ΣΟΥΠΕΡ",32.0,1,"Σούπερ Μάρκετ"],["ΤΖΑΚΙ",20.0,0,"Εξοπλισμός Σπιτιού"],["ΔΩΡΟ ΜΑΜΑΣ",24.0,0,"Δώρα"],["ΦΑΓΗΤΟ",50.0,0,"Φαγητό"],["ΚΑΦΕΣ",5.3,0,"Καφές-Ποτό-Κρασί"],["ΞΗΡΟΙ ΚΑΡΠΟΙ",29.0,0,"Σούπερ Μάρκετ"],["ΣΥΝΤΗΡΗΣΗ ΤΖΑΚΙ",45.0,1,"Εξοπλισμός Σπιτιού"],["ΣΟΥΠΕΡ",157.0,1,"Σούπερ Μάρκετ"],["ΓΛΥΚΟ Γ",23.0,0,"Φαγητό"],["ΣΟΥΠΕΡ",25.0,1,"Σούπερ Μάρκετ"],["ΣΥΣΚΕΥΕΣ ΔΟΣΗ",122.0,1,"Εξοπλισμός Σπιτιού"],["ΣΟΥΠΕΡ",23.0,1,"Σούπερ Μάρκετ"],["ΣΙΝΕΜΑ",17.0,1,"Καφές-Ποτό-Κρασί"],["ΔΩΡΑ ΑΡΕΟΠΟΛΗ",18.0,0,"Δώρα"]]},"2026-01":{"resT":0,"resP":0,"items":[["ΚΟΙΝΟΧΡΗΣΤΑ",80.0,1,"Κοινόχρηστα"],["ΖΥΜΑΡΙΚΑ ΜΑΝΗ",18.0,0,"Σούπερ Μάρκετ"],["ΜΑΝΑΒΗΣ",19.0,1,"Μανάβης"],["ΣΟΥΠΕΡ",48.0,1,"Σούπερ Μάρκετ"],["ΚΡΕΑΣ",35.0,0,"Κρέας"],["ΓΛΥΚΟ",25.0,1,"Φαγητό"],["ΠΟΤΟ",15.0,1,"Καφές-Ποτό-Κρασί"],["ΦΥΣΤΙΚΟΒΟΥΤΥΡΟ",38.0,1,"Σούπερ Μάρκετ"],["ΣΥΝΤΗΡΗΣΗ ΗΛΙΑΚΟΥ",25.0,0,"Εξοπλισμός Σπιτιού"],["ΣΟΥΠΕΡ",40.0,1,"Σούπερ Μάρκετ"],["ΘΕΡΜΟΣΤΑΤΗΣ",40.0,1,"Εξοπλισμός Σπιτιού"],["ΤΖΑΜΠΟ",10.0,0,"Εξοπλισμός Σπιτιού"],["ΡΕΥΜΑ",74.0,1,"Ρεύμα"],["ΘΕΑΤΡΟ",36.0,0,"Καφές-Ποτό-Κρασί"],["ΦΑΓΗΤΟ",15.0,0,"Φαγητό"],["ΤΟΠΟΘΕΤΗΣΗ ΗΛΙΑΚΟΥ",135.0,1,"Εξοπλισμός Σπιτιού"],["ΜΑΝΑΒΗΣ",20.0,0,"Μανάβης"],["ΜΑΝΑΒΗΣ",10.0,1,"Μανάβης"],["ΣΟΥΠΕΡ",20.0,0,"Σούπερ Μάρκετ"],["ΣΟΥΠΕΡ",41.0,1,"Σούπερ Μάρκετ"],["ΦΑΓΗΤΟ",52.0,1,"Φαγητό"],["ΙΝΤΕΡΝΕΤ",75.0,1,"Ίντερνετ"],["ΟΜΠΡΕΛΕΣ",29.0,1,"Εξοπλισμός Σπιτιού"],["ΣΟΥΒΛΑΚΙΑ",20.0,0,"Φαγητό"],["ΣΟΥΠΕΡ",94.0,0,"Σούπερ Μάρκετ"],["ΔΟΣΗ ΣΥΣΚΕΥΕΣ",122.0,1,"Εξοπλισμός Σπιτιού"],["LUNCH BOX",19.0,1,"Εξοπλισμός Σπιτιού"]]},"2026-02":{"resT":0,"resP":0,"items":[["ΚΟΙΝΟΧΡΗΣΤΑ",110.28,1,"Κοινόχρηστα"],["ΡΕΥΜΑ",98.0,1,"Ρεύμα"],["ΦΑΓΗΤΟ",30.0,0,"Φαγητό"],["ΦΑΓΗΤΟ",25.0,1,"Φαγητό"],["ΑΛΛΑΓΗ ΑΣΦΑΛΙΣΤΙΚΟΥ",40.0,0,"Λοιπά"],["ΜΠΙΣΚΟΤΑ",5.0,0,"Σούπερ Μάρκετ"],["ΣΟΥΠΕΡ",40.0,1,"Σούπερ Μάρκετ"],["ΘΕΑΤΡΟ",35.0,0,"Καφές-Ποτό-Κρασί"],["ΣΟΥΠΕΡ",11.0,1,"Σούπερ Μάρκετ"],["ΚΡΕΑΣ",24.0,1,"Κρέας"],["ΣΟΥΠΕΡ",97.0,1,"Σούπερ Μάρκετ"],["ΜΑΝΑΒΗΣ",38.0,1,"Μανάβης"],["ΦΑΓΗΤΟ",37.0,0,"Φαγητό"],["ΜΠΟΥΖΟΥΚΙΑ",150.0,1,"Καφές-Ποτό-Κρασί"],["ΤΑΞΙ",24.0,0,"Λοιπά"],["ΦΥΣΤΙΚΟΒΟΥΤΥΡΑ",50.0,1,"Σούπερ Μάρκετ"],["ΓΛΥΚΟ",16.0,0,"Φαγητό"],["ΚΑΦΕΣ",10.0,0,"Καφές-Ποτό-Κρασί"],["ΧΑΛΒΑΣ",24.0,0,"Σούπερ Μάρκετ"],["ΦΑΓΗΤΟ",22.0,1,"Φαγητό"],["ΣΟΥΠΕΡ",96.0,1,"Σούπερ Μάρκετ"],["ΔΩΡΟ ΚΟΙ",29.0,0,"Δώρα"],["ΜΑΝΑΒΗΣ",16.0,1,"Μανάβης"],["ΚΡΕΑΣ",17.0,1,"Κρέας"],["ΦΑΓΗΤΟ",10.0,0,"Φαγητό"]]},"2026-03":{"resT":0,"resP":0,"items":[["ΔΕΗ",56.0,1,"Ρεύμα"],["ΝΕΡΟ",24.0,1,"Νερό"],["ΚΟΙΝΟΧΡΗΣΤΑ",138.0,1,"Κοινόχρηστα"],["ΔΩΡΟ ΗΛΕΚΤΡΑΣ",30.0,0,"Δώρα"],["ΜΑΝΑΒΗΣ",30.0,1,"Μανάβης"],["ΣΟΥΠΕΡ",66.0,0,"Σούπερ Μάρκετ"],["Δώρο ΓΡΗΓΟΡΗ",40.0,1,"Δώρα"],["ΔΟΣΗ ΘΕΡΜΟΣΙΦΩΝΑ",61.0,1,"Εξοπλισμός Σπιτιού"],["ΚΡΑΣΙΑ",37.0,1,"Καφές-Ποτό-Κρασί"],["ΛΟΥΛΟΥΔΙΑ",12.0,0,"Λοιπά"],["ΚΑΦΕΣ",7.0,0,"Καφές-Ποτό-Κρασί"],["ΠΆΡΚΙΝΓΚ",10.0,0,"Λοιπά"],["ΡΕΥΜΑ",11.6,1,"Ρεύμα"],["ΙΝΤΕΡΝΕΤ",60.0,1,"Ίντερνετ"],["ΣΟΥΠΕΡ",5.0,0,"Σούπερ Μάρκετ"],["ΜΑΝΑΒΗΣ",10.0,0,"Μανάβης"],["ΚΑΦΕΣ",5.5,1,"Καφές-Ποτό-Κρασί"],["ΜΑΝΑΒΗΣ",39.0,0,"Μανάβης"],["ΚΡΕΑΣ",10.0,1,"Κρέας"],["ΣΟΥΠΕΡ",49.0,1,"Σούπερ Μάρκετ"],["ΚΟΙΝΟΧΡΗΣΤΑ",110.0,1,"Κοινόχρηστα"],["ΚΡΑΣΙ",40.0,0,"Καφές-Ποτό-Κρασί"],["ΦΑΓΗΤΟ",47.0,1,"Φαγητό"],["ΚΑΦΕΣ",6.0,1,"Καφές-Ποτό-Κρασί"]]},"2026-04":{"resT":0,"resP":0,"items":[["ΜΑΝΑΒΗΣ",22.0,0,"Μανάβης"],["ΣΟΥΠΕΡ",11.0,0,"Σούπερ Μάρκετ"],["ΣΟΥΠΕΡ",41.0,1,"Σούπερ Μάρκετ"],["ΚΡΑΣΙ",46.0,1,"Καφές-Ποτό-Κρασί"],["ΤΑΙΝΙΑ",19.0,1,"Καφές-Ποτό-Κρασί"],["ΔΟΣΗ ΗΛΙΑΚΟΥ",62.0,1,"Εξοπλισμός Σπιτιού"],["ΣΟΥΠΕΡ",47.0,0,"Σούπερ Μάρκετ"],["ΦΑΓΗΤΟ",46.0,1,"Φαγητό"],["ΨΗΣΤΑΡΙΑ ΠΙΕΣΤΙΚΟ",98.0,1,"Εξοπλισμός Σπιτιού"],["ΤΡΑΠΕΖΙ",60.0,1,"Εξοπλισμός Σπιτιού"],["ΜΑΝΑΒΗΣ",10.0,1,"Μανάβης"],["ΜΑΝΑΒΗΣ",20.0,0,"Μανάβης"],["ΦΑΓΗΤΟ",75.0,1,"Φαγητό"],["ΡΕΥΜΑ",70.0,1,"Ρεύμα"],["ΓΡΑΦΕΙΟ",80.0,1,"Εξοπλισμός Σπιτιού"],["ΔΩΡΟ ΜΠΑΜΠΑ",55.0,0,"Δώρα"],["ΜΑΝΑΒΗΣ",37.0,0,"Μανάβης"],["ΚΡΕΑΣ",33.0,0,"Κρέας"],["ΚΡΕΑΣ",12.0,1,"Κρέας"],["ΣΟΥΠΕΡ",77.0,1,"Σούπερ Μάρκετ"],["ΚΟΙΝΟΧΡΗΣΤΑ",58.0,1,"Κοινόχρηστα"],["ΦΑΓΗΤΟ",22.0,0,"Φαγητό"]]},"2026-05":{"resT":0,"resP":0,"items":[["ΦΟΥΡΝΟΣ",10.0,0,"Λοιπά"],["ΣΟΥΠΕΡ",13.0,1,"Σούπερ Μάρκετ"],["ΦΑΓΗΤΟ",43.0,1,"Φαγητό"],["ΜΕΛΙΑ",20.0,1,"Λοιπά"],["ΚΑΦΕΔΕΣ",15.0,0,"Καφές-Ποτό-Κρασί"],["ΓΛΥΚΑ",20.0,1,"Φαγητό"],["ΠΙΕΣΟΜΕΤΡΟ",64.0,1,"Λοιπά"],["ΜΑΝΑΒΗΣ",39.0,1,"Μανάβης"],["ΣΟΥΠΕΡ",8.0,1,"Σούπερ Μάρκετ"],["ΣΟΥΠΕΡ",40.0,1,"Σούπερ Μάρκετ"],["ΣΟΥΠΕΡ",50.0,0,"Σούπερ Μάρκετ"],["ΦΑΓΗΤΟ",9.0,1,"Φαγητό"],["ΦΑΓΗΤΟ",82.0,1,"Φαγητό"],["ΣΚΑΛΑ",30.0,1,"Εξοπλισμός Σπιτιού"],["ΣΚΑΛΑ",56.0,0,"Εξοπλισμός Σπιτιού"],["ΚΑΦΕΣ",10.0,1,"Καφές-Ποτό-Κρασί"],["ΛΟΥΛΟΥΔΙΑ",12.5,0,"Λοιπά"],["ΨΗΣΤΑΡΙΑ ΠΙΕΣΤΙΚΟ",98.0,1,"Εξοπλισμός Σπιτιού"],["ΤΡΑΠΕΖΙ",60.0,1,"Εξοπλισμός Σπιτιού"],["ΙΝΤΕΡΝΕΤ",84.0,1,"Ίντερνετ"],["ΣΟΥΠΕΡ",30.0,1,"Σούπερ Μάρκετ"],["ΡΕΥΜΑ",62.0,1,"Ρεύμα"],["ΣΟΥΠΕΡ",7.0,0,"Σούπερ Μάρκετ"],["ΣΟΥΠΕΡ",60.0,0,"Σούπερ Μάρκετ"],["ΣΟΥΠΕΡ",7.0,1,"Σούπερ Μάρκετ"],["ΚΑΦΕΣ",10.0,0,"Καφές-Ποτό-Κρασί"],["ΦΑΓΗΤΟ",52.0,1,"Φαγητό"],["ΚΑΦΕΣ",20.0,0,"Καφές-Ποτό-Κρασί"]]},"2026-06":{"resT":0,"resP":0,"items":[["ΜΑΝΑΒΗΣ",51.0,1,"Μανάβης"],["ΚΡΕΑΣ",40.0,0,"Κρέας"],["ΦΑΓΗΤΟ",20.0,0,"Φαγητό"],["ΝΕΡΟ",23.5,1,"Νερό"],["ΚΟΙΝΟΧΡΗΣΤΑ",43.5,1,"Κοινόχρηστα"],["ΦΥΣΤΙΚΟΒΟΥΤΥΡΑ",38.6,1,"Σούπερ Μάρκετ"],["ΦΙΛΤΡΟ ΝΕΡΟΥ",29.0,1,"Νερό"],["ΣΟΥΠΕΡ",50.0,0,"Σούπερ Μάρκετ"],["ΣΟΥΠΕΡ",48.0,1,"Σούπερ Μάρκετ"],["ΘΥΡΟΤΗΛΕΟΡΑΣΗ",45.0,1,"Εξοπλισμός Σπιτιού"],["ΔΟΣΗ ΣΥΣΚΕΥΩΝ",98.0,1,"Εξοπλισμός Σπιτιού"],["ΣΟΥΠΕΡ",51.0,1,"Σούπερ Μάρκετ"],["ΚΡΑΣΙ",40.0,0,"Καφές-Ποτό-Κρασί"],["ΜΑΝΑΒΗΣ",39.0,1,"Μανάβης"],["ΦΑΓΗΤΟ",65.0,1,"Φαγητό"],["ΦΥΣΤΙΚΟΒΟΥΤΥΡΑ",38.0,1,"Σούπερ Μάρκετ"],["ΑΝΤΙΚΟΥΝΟΥΠΙΚΟ",8.0,0,"Λοιπά"],["ΦΑΓΗΤΟ",5.0,1,"Φαγητό"],["ΦΑΓΗΤΟ",20.0,0,"Φαγητό"],["ΣΟΥΠΕΡ",15.0,0,"Σούπερ Μάρκετ"],["ΜΑΝΑΒΗΣ",29.0,1,"Μανάβης"],["ΦΑΓΗΤΟ",55.0,1,"Φαγητό"],["ΡΕΥΜΑ",64.0,1,"Ρεύμα"],["ΦΑΓΗΤΟ",36.0,1,"Φαγητό"],["ΦΑΓΗΤΟ",50.0,1,"Φαγητό"],["ΔΩΡΟ ΔΗΜΗΤΡΗ",50.0,0,"Δώρα"],["ΕΙΣΙΤΗΡΙΑ",44.0,1,"Καφές-Ποτό-Κρασί"],["ΣΟΥΠΕΡ",86.0,1,"Σούπερ Μάρκετ"],["ΜΑΝΑΒΗΣ",30.0,0,"Μανάβης"],["ΨΑΡΙΑ",38.0,0,"Ψάρια"],["ΓΛΥΚΑ",10.0,0,"Φαγητό"]]},"2026-07":{"resT":0,"resP":0,"items":[["ΤΑΞΙ",15.0,0,"Λοιπά"],["ΣΟΥΠΕΡ",23.0,0,"Σούπερ Μάρκετ"],["ΚΟΙΝΟΧΡΗΣΤΑ",42.0,1,"Κοινόχρηστα"],["ΦΑΓΗΤΟ",57.0,1,"Φαγητό"],["ΣΟΥΠΕΡ",134.0,1,"Σούπερ Μάρκετ"],["ΜΑΝΑΒΗΣ",41.0,0,"Μανάβης"],["ΦΑΓΗΤΟ",27.0,1,"Φαγητό"],["ΠΑΝΗΓΥΡΙ",10.0,1,"Καφές-Ποτό-Κρασί"],["ΠΑΤΑΤΕΣ",16.0,0,"Μανάβης"],["ΚΟΡΝΙΖΕΣ",30.0,1,"Εξοπλισμός Σπιτιού"],["ΚΑΘΑΡΙΣΤΡΙΑ",35.0,0,"Καθαρίστρια"],["ΚΡΕΑΣ",73.0,1,"Κρέας"],["ΚΑΘΑΡΙΣΤΡΙΑ",20.0,0,"Καθαρίστρια"],["ΚΑΦΕΔΕΣ",14.0,1,"Καφές-Ποτό-Κρασί"],["ΦΑΓΗΤΟ",39.0,1,"Φαγητό"],["ΚΑΦΕΔΕΣ",13.0,1,"Καφές-Ποτό-Κρασί"],["ΔΙΟΔΙΑ",10.0,1,"Λοιπά"],["ΔΩΡΟ ΓΙΑΝΝΗ",50.0,1,"Δώρα"],["ΙΝΤΕΡΝΕΤ",94.0,1,"Ίντερνετ"],["ΚΟΙΝΟΧΡΗΣΤΑ",40.0,1,"Κοινόχρηστα"],["ΡΕΥΜΑ",63.0,1,"Ρεύμα"],["ΚΑΘΑΡΙΣΤΡΙΑ",20.0,1,"Καθαρίστρια"],["ΦΑΓΗΤΟ",68.0,0,"Φαγητό"],["ΣΟΥΠΕΡ",27.0,0,"Σούπερ Μάρκετ"],["ΜΑΝΑΒΗΣ",12.0,1,"Μανάβης"],["ΔΩΡΟ ΒΑΣΙΛΗ",30.0,0,"Δώρα"],["ΔΩΡΟ ΒΑΣΙΛΗ",70.0,1,"Δώρα"]]},"2026-08":{"resT":0,"resP":6.7,"items":[["ΣΟΥΠΕΡ",31.0,1,"Σούπερ Μάρκετ"],["ΜΑΝΑΒΗΣ",12.0,1,"Μανάβης"],["ΗΛΕΚΤΡΟΛΟΓΟΣ",100.0,1,"Εξοπλισμός Σπιτιού"],["ΔΩΡΕΑ",32.0,0,"Δώρα"],["ΦΑΓΗΤΟ",54.0,1,"Φαγητό"],["ΔΩΡΟ",25.0,0,"Δώρα"],["ΚΡΗΤΗ",41.0,0,"Λοιπά"],["ΡΕΥΜΑ",63.0,1,"Ρεύμα"],["ΣΟΥΠΕΡ",190.0,0,"Σούπερ Μάρκετ"],["ΜΑΝΑΒΗΣ",43.0,1,"Μανάβης"],["ΚΡΕΑΣ",43.0,1,"Κρέας"],["ΔΩΡΟ ΚΩΝΣΤΑΝΤΙΝΟΥ",40.0,1,"Δώρα"],["ΚΑΘΑΡΙΣΤΡΙΑ",25.0,1,"Καθαρίστρια"],["ΠΟΤΟ",22.0,1,"Καφές-Ποτό-Κρασί"],["ΦΑΓΗΤΟ",38.0,1,"Φαγητό"],["ΚΟΙΝΟΧΡΗΣΤΑ",38.5,1,"Κοινόχρηστα"],["ΣΟΥΠΕΡ",46.0,1,"Σούπερ Μάρκετ"]]},"2026-09":{"resT":15.0,"resP":83.82,"items":[["ΔΩΡΟ ΤΣΑΝΤΑ",51.0,0,"Δώρα"],["ΔΩΡΟ ΑΝΙΨΙΑ",45.0,1,"Δώρα"],["ΠΕΖΟΠΟΡΙΑ",70.0,1,"Καφές-Ποτό-Κρασί"],["ΚΡΑΣΙΑ",43.0,1,"Καφές-Ποτό-Κρασί"],["ΦΑΓΗΤΟ",20.0,1,"Φαγητό"],["ΝΕΡΟ",22.0,1,"Νερό"],["ΠΟΤΟ",60.0,1,"Καφές-Ποτό-Κρασί"],["ΣΟΥΠΕΡ",47.0,1,"Σούπερ Μάρκετ"],["ΦΑΓΗΤΟ",10.0,1,"Φαγητό"],["ΦΑΓΗΤΟ",73.0,1,"Φαγητό"],["ΣΟΥΠΕΡ",20.0,1,"Σούπερ Μάρκετ"],["ΕΙΔΗ ΠΕΖΟΠΟΡΙΑΣ",162.0,1,"Καφές-Ποτό-Κρασί"],["ΣΟΥΠΕΡ",15.0,0,"Σούπερ Μάρκετ"],["ΚΑΘΑΡΙΣΤΡΙΑ",45.0,0,"Καθαρίστρια"],["ΡΕΥΜΑ",63.0,1,"Ρεύμα"],["ΙΝΤΕΡΝΕΤ",94.0,1,"Ίντερνετ"],["ΣΟΥΠΕΡ",57.0,1,"Σούπερ Μάρκετ"],["ΜΑΝΑΒΗΣ",35.0,1,"Μανάβης"],["ΚΟΙΝΟΧΡΗΣΤΑ",39.0,0,"Κοινόχρηστα"],["ΚΑΦΕΣ",6.0,0,"Καφές-Ποτό-Κρασί"],["ΚΑΦΕΣ",20.0,1,"Καφές-Ποτό-Κρασί"]]},"2026-10":{"resT":220.0,"resP":0,"items":[["ΣΟΥΠΕΡ",16.0,0,"Σούπερ Μάρκετ"],["ΓΛΥΚΟ ΓΙΑΝΝΗ",12.0,0,"Φαγητό"],["ΤΑΞΙ",20.0,0,"Λοιπά"],["ΣΟΥΠΕΡ",50.0,0,"Σούπερ Μάρκετ"],["ΔΩΡΟ ΑΝΔΡΙΆΝΑ",50.0,0,"Δώρα"],["ΣΟΥΠΕΡ",20.0,0,"Σούπερ Μάρκετ"],["ΚΟΙΝΟΧΡΗΣΤΑ",38.19,0,"Κοινόχρηστα"],["ΡΕΥΜΑ",63.92,0,"Ρεύμα"],["ΣΟΥΠΕΡ",68.0,1,"Σούπερ Μάρκετ"],["ΜΑΝΑΒΗΣ",43.0,1,"Μανάβης"],["ΠΟΤΟ",20.0,0,"Καφές-Ποτό-Κρασί"],["ΣΑΝΤΟΥΙΤΣ",12.0,0,"Φαγητό"],["PARKING",15.0,0,"Λοιπά"],["ΚΑΘΑΡΙΣΤΡΙΑ",50.0,0,"Καθαρίστρια"],["ΚΕΡΑΣΜΑΤΑ",45.0,0,"Φαγητό"],["ΠΟΤΟ",60.0,1,"Καφές-Ποτό-Κρασί"],["ΦΑΓΗΤΟ",42.0,0,"Φαγητό"],["ΦΑΓΗΤΟ",50.0,1,"Φαγητό"]]},"2026-11":{"resT":0,"resP":95.0,"items":[["ΣΟΥΠΕΡ",117.0,1,"Σούπερ Μάρκετ"],["ΣΟΥΠΕΡ",17.0,1,"Σούπερ Μάρκετ"],["ΦΑΓΗΤΟ",45.0,1,"Φαγητό"],["ΔΩΡΟ ΖΕΦΗΣ",42.0,0,"Δώρα"],["ΑΡΩΜΑΤΙΚΑ",25.0,0,"Εξοπλισμός Σπιτιού"],["ΚΑΘΑΡΙΣΤΡΙΑ",10.0,0,"Καθαρίστρια"],["ΚΑΘΑΡΙΣΤΡΙΑ",10.0,1,"Καθαρίστρια"],["ΣΟΥΠΕΡ",6.0,1,"Σούπερ Μάρκετ"],["ΦΑΓΗΤΟ",30.0,1,"Φαγητό"],["ΦΑΓΗΤΟ",10.0,0,"Φαγητό"],["ΦΑΓΗΤΟ",40.0,1,"Φαγητό"],["ΣΟΥΠΕΡ",140.0,1,"Σούπερ Μάρκετ"],["ΙΝΤΕΡΝΕΤ",96.0,1,"Ίντερνετ"],["ΡΕΥΜΑ",63.22,1,"Ρεύμα"],["ΦΑΓΗΤΟ",27.0,1,"Φαγητό"],["ΔΟΣΗ ΕΠΙΠΛΑ",62.0,1,"Εξοπλισμός Σπιτιού"],["ΦΑΓΗΤΟ",45.0,1,"Φαγητό"],["ΦΑΓΗΤΟ",19.0,0,"Φαγητό"],["ΣΟΥΠΕΡ",49.0,1,"Σούπερ Μάρκετ"],["ΦΑΡΜΑΚΕΙΟ",30.0,1,"Λοιπά"],["ΝΕΡΟ",20.0,1,"Νερό"],["ΣΟΥΠΕΡ",10.0,0,"Σούπερ Μάρκετ"]]},"2026-12":{"resT":0,"resP":0,"items":[["ΣΟΥΠΕΡ",26.0,0,"Σούπερ Μάρκετ"],["ΕΙΣΙΤΗΡΙΑ ΡΙΖΟΥ",52.0,0,"Καφές-Ποτό-Κρασί"],["ΚΟΙΝΟΧΡΗΣΤΑ",62.0,1,"Κοινόχρηστα"]]}};
+
 let sbClient = null;
+let activeSupabaseRowId = 'main';
 let state = null;
 let activeTab = 'shared';
 let sharedYear = new Date().getFullYear();
 let sharedMonth = new Date().getMonth() + 1;
 let summaryYear = new Date().getFullYear();
-let expenseViewMode = 'month'; // 'month' | 'all'
+let expenseViewMode = 'month';
 let personalYear = { thanos: 2026, paraskevi: 2026 };
 let charts = {};
 let saveTimer = null;
 let isRemoteUpdate = false;
+let autoRestoredUnsynced = false;
+let localBackupCandidate = null;
 
 // ==================== PWA ICON & MANIFEST ====================
 (function initPWA() {
@@ -394,8 +412,8 @@ let isRemoteUpdate = false;
     ctx.fillStyle = '#fff'; ctx.font = 'bold 210px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🏡', 256, 250);
     ctx.fillStyle = '#fff'; ctx.font = 'bold 64px sans-serif'; ctx.fillText('Σπιτάκι ❤️', 256, 390);
     const iconUrl = c.toDataURL('image/png');
-    const link1 = document.createElement('link'); link1.rel = 'apple-touch-icon'; link1.href = iconUrl; document.head.appendChild(link1);
-    const link2 = document.createElement('link'); link2.rel = 'icon'; link2.href = iconUrl; document.head.appendChild(link2);
+    const l1 = document.createElement('link'); l1.rel = 'apple-touch-icon'; l1.href = iconUrl; document.head.appendChild(l1);
+    const l2 = document.createElement('link'); l2.rel = 'icon'; l2.href = iconUrl; document.head.appendChild(l2);
     const manifest = { name: 'Σπιτάκι ❤️ - Θάνος & Παρασκευή', short_name: 'Σπιτάκι ❤️', start_url: '.', display: 'standalone', background_color: '#0b1120', theme_color: '#0b1120', icons: [{ src: iconUrl, sizes: '512x512', type: 'image/png' }] };
     const mLink = document.createElement('link'); mLink.rel = 'manifest';
     mLink.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/json' }));
@@ -403,7 +421,27 @@ let isRemoteUpdate = false;
   } catch (e) {}
 })();
 
-// ==================== DEFAULT DATA ====================
+// ==================== EXCEL BUILDERS & RECOVERY ====================
+function buildExcelShared() {
+  const out = {};
+  Object.keys(EXCEL_SHARED_RAW).forEach(ym => {
+    const src = EXCEL_SHARED_RAW[ym];
+    out[ym] = {
+      resT: Number(src.resT) || 0,
+      resP: Number(src.resP) || 0,
+      items: src.items.map((arr, idx) => ({
+        id: `xl_${ym}_${idx + 1}`,
+        desc: String(arr[0]),
+        amount: Number(arr[1]) || 0,
+        payer: arr[2] === 1 ? 'Θάνος' : 'Παρασκευή',
+        cat: String(arr[3]),
+        date: ''
+      }))
+    };
+  });
+  return out;
+}
+
 function defaultWedding() {
   return [
     { id: 'w1', category: 'Κτήμα / Χώρος Δεξίωσης', budget: 0, thanos: 0, paraskevi: 0, notes: '' },
@@ -420,13 +458,7 @@ function getDefaultState() {
   return {
     categories: [...DEFAULT_CATEGORIES],
     ratioThanos: 75,
-    shared: {
-      '2026-12': { resT: 0, resP: 0, items: [
-        { id: 'd1', desc: 'ΣΟΥΠΕΡ', amount: 26, payer: 'Παρασκευή', cat: 'Σούπερ Μάρκετ', date: '2026-12-05' },
-        { id: 'd2', desc: 'ΕΙΣΙΤΗΡΙΑ ΡΙΖΟΥ', amount: 52, payer: 'Παρασκευή', cat: 'Καφές-Ποτό-Κρασί', date: '2026-12-10' },
-        { id: 'd3', desc: 'ΚΟΙΝΟΧΡΗΣΤΑ', amount: 62, payer: 'Θάνος', cat: 'Κοινόχρηστα', date: '2026-12-12' }
-      ]}
-    },
+    shared: buildExcelShared(),
     personal: {
       thanos: {
         2026: {
@@ -435,13 +467,26 @@ function getDefaultState() {
           monthly: [{ name: 'Βενζίνη', amount: 160 }, { name: 'Κινητό', amount: 35 }, { name: 'Συνδρομές', amount: 25 }, { name: 'Χρύσα', amount: 160 }, { name: 'Μπουζούκι', amount: 80 }, { name: 'Κοινά (μερίδιο)', amount: 450 }, { name: 'Διασκέδαση', amount: 300 }, { name: 'Λοιπά', amount: 150 }],
           annual: [{ name: 'Service Αμάξι', amount: 450 }, { name: 'Ασφάλεια Αμάξι', amount: 420 }, { name: 'Γυμναστήριο', amount: 600 }, { name: 'ΕΝΦΙΑ', amount: 175 }, { name: 'Ασφάλεια Σπίτι', amount: 160 }, { name: 'Διακοπές', amount: 2500 }, { name: 'Ρούχα-Παπούτσια', amount: 800 }, { name: 'Εξετάσεις-Γιατρός', amount: 300 }],
           extra: [{ name: 'Ηλιακός', amount: 270 }, { name: 'Φόρος 2025', amount: 725 }, { name: 'Πρόωση', amount: 175 }, { name: 'D', amount: 800 }, { name: 'Ρούχα Δουλειάς', amount: 350 }],
-          monthlyIncomes: Array.from({ length: 12 }, () => [{ label: 'Μισθός', amount: 2000 }])
+          monthlyIncomes: [
+            [{ label: 'Μισθός', amount: 2000 }],
+            [{ label: 'Μισθός', amount: 1900 }, { label: 'Πρόωση', amount: 150 }],
+            [{ label: 'Μισθός', amount: 1500 }, { label: 'Πρόωση', amount: 150 }],
+            [{ label: 'Μισθός', amount: 1500 }, { label: 'Ερευνητικό', amount: 1155 }, { label: 'Πρόωση', amount: 150 }],
+            [{ label: 'Μισθός', amount: 1500 }, { label: 'Πρόωση', amount: 800 }, { label: 'Πρόωση', amount: 150 }],
+            [{ label: 'Μισθός', amount: 1500 }, { label: 'Πρόωση', amount: 800 }, { label: 'Πρόωση', amount: 150 }],
+            [{ label: 'Μισθός', amount: 1500 }, { label: 'Ερευνητικό', amount: 1155 }, { label: 'Πρόωση', amount: 150 }],
+            [{ label: 'Μισθός', amount: 1500 }, { label: 'Επίδομα Στόλου', amount: 1500 }, { label: 'Πρόωση', amount: 150 }],
+            [{ label: 'Μισθός', amount: 1500 }, { label: 'Πρόωση', amount: 150 }],
+            [{ label: 'Μισθός', amount: 1500 }, { label: 'Ερευνητικό', amount: 2300 }, { label: 'Πρόωση', amount: 150 }],
+            [{ label: 'Μισθός', amount: 1500 }, { label: 'Πρόωση', amount: 800 }, { label: 'Πλεύσιμα', amount: 150 }, { label: 'Πρόωση', amount: 150 }],
+            [{ label: 'Μισθός', amount: 1500 }, { label: 'Πρόωση', amount: 800 }, { label: 'Πρόωση', amount: 150 }, { label: 'Επίδομα Στόλου', amount: 2000 }, { label: 'Πλεύσιμα', amount: 500 }]
+          ]
         }
       },
       paraskevi: {
         2026: {
           initialBank: 6250,
-          incomes: [{ name: 'Κατ\' οίκον', annual: 4200 }, { name: 'Δουλειά', annual: 14400 }],
+          incomes: [{ name: "Κατ' οίκον", annual: 4200 }, { name: 'Δουλειά', annual: 14400 }],
           monthly: [{ name: 'Νύχια', amount: 12 }, { name: 'Κινητό', amount: 15 }, { name: 'Ψυχολόγος', amount: 160 }, { name: 'Διασκέδαση', amount: 70 }, { name: 'Λοιπά', amount: 100 }, { name: 'Κοινά (μερίδιο)', amount: 150 }, { name: 'Διασκέδαση με Θάνο', amount: 100 }],
           annual: [{ name: 'Λογιστής', amount: 360 }, { name: 'Κρατήσεις', amount: 1920 }, { name: 'Ψώνια', amount: 600 }, { name: 'Διακοπές', amount: 2500 }, { name: 'Εξετάσεις & Γιατροί', amount: 200 }, { name: 'Βαφτιστήρια', amount: 250 }],
           extra: [{ name: 'Φόρος 2025', amount: 450 }],
@@ -467,28 +512,164 @@ function getDefaultState() {
   };
 }
 
+function extractSharedMap(s) {
+  if (!s || typeof s !== 'object') return null;
+  const candidate = s.shared || s.sharedExpenses || s.sharedMonths || s.sharedData || s.months || s.expensesByMonth;
+  return (candidate && typeof candidate === 'object') ? candidate : null;
+}
+
+function countSharedItems(sharedMap) {
+  if (!sharedMap || typeof sharedMap !== 'object') return 0;
+  return Object.values(sharedMap).reduce((sum, m) => sum + (Array.isArray(m?.items) ? m.items.length : (Array.isArray(m) ? m.length : 0)), 0);
+}
+
+function isBroken3ItemState(sharedMap) {
+  if (!sharedMap || typeof sharedMap !== 'object') return false;
+  const keys = Object.keys(sharedMap);
+  if (keys.length === 0) return true;
+  const total = countSharedItems(sharedMap);
+  if (total === 0) return true;
+  if (total <= 5 && keys.every(k => k === '2026-12')) {
+    const items = sharedMap['2026-12']?.items || [];
+    const hasDummy = items.some(x => x && (x.id === 'd1' || x.id === 'd2' || x.id === 'd3'));
+    if (hasDummy) return true;
+  }
+  return false;
+}
+
+function mergeExcelIntoState(targetState) {
+  const xl = buildExcelShared();
+  const cur = targetState.shared || {};
+  Object.keys(xl).forEach(ym => {
+    if (!cur[ym] || !Array.isArray(cur[ym].items) || cur[ym].items.length === 0) {
+      cur[ym] = xl[ym];
+    } else if (ym === '2026-12') {
+      const existing = cur[ym].items;
+      const customExtra = existing.filter(x => !['d1','d2','d3'].includes(x.id) && !String(x.id || '').startsWith('xl_2026-12_'));
+      const seenDescAmt = new Set(xl[ym].items.map(x => `${x.desc}|${x.amount}|${x.payer}`));
+      const uniqueCustom = customExtra.filter(x => !seenDescAmt.has(`${x.desc}|${x.amount}|${x.payer}`));
+      cur[ym] = {
+        resT: cur[ym].resT || xl[ym].resT,
+        resP: cur[ym].resP || xl[ym].resP,
+        items: [...xl[ym].items, ...uniqueCustom]
+      };
+    }
+  });
+  targetState.shared = cur;
+  DEFAULT_CATEGORIES.forEach(c => {
+    if (!targetState.categories.includes(c)) targetState.categories.push(c);
+  });
+  return targetState;
+}
+
 function normalizeState(s) {
   const def = getDefaultState();
   if (!s || typeof s !== 'object') return def;
-  if (!Array.isArray(s.categories)) s.categories = [...DEFAULT_CATEGORIES];
-  if (typeof s.ratioThanos !== 'number') s.ratioThanos = 75;
-  if (!s.shared) s.shared = def.shared;
-  if (!s.personal) s.personal = def.personal;
-  if (!s.homeUpcoming) s.homeUpcoming = def.homeUpcoming;
-  if (!s.homeProjects) s.homeProjects = def.homeProjects;
-  if (!Array.isArray(s.wedding)) s.wedding = defaultWedding();
-  return s;
+  const out = { ...s };
+  const sharedCandidate = extractSharedMap(s);
+  if (sharedCandidate) {
+    const normShared = {};
+    Object.keys(sharedCandidate).forEach(k => {
+      const v = sharedCandidate[k];
+      if (Array.isArray(v)) normShared[k] = { resT: 0, resP: 0, items: v };
+      else if (v && typeof v === 'object') normShared[k] = { resT: Number(v.resT) || 0, resP: Number(v.resP) || 0, items: Array.isArray(v.items) ? v.items : [] };
+    });
+    out.shared = normShared;
+  } else {
+    out.shared = def.shared;
+  }
+  if (!Array.isArray(out.categories)) out.categories = [...DEFAULT_CATEGORIES];
+  if (typeof out.ratioThanos !== 'number') out.ratioThanos = 75;
+  if (!out.personal || typeof out.personal !== 'object') out.personal = def.personal;
+  if (!Array.isArray(out.homeUpcoming)) out.homeUpcoming = def.homeUpcoming;
+  if (!Array.isArray(out.homeProjects)) out.homeProjects = def.homeProjects;
+  if (!Array.isArray(out.wedding)) out.wedding = defaultWedding();
+  return out;
+}
+
+function findRichestLegacyLocalStorage() {
+  let best = null, bestKey = null, bestCount = 0;
+  for (const key of LEGACY_KEYS) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) continue;
+      const parsed = normalizeState(JSON.parse(raw));
+      const cnt = countSharedItems(parsed.shared);
+      if (cnt > bestCount) { best = parsed; bestKey = key; bestCount = cnt; }
+    } catch (e) {}
+  }
+  return best ? { state: best, key: bestKey, count: bestCount } : null;
+}
+
+function restoreExcelAndSync() {
+  state = mergeExcelIntoState(state);
+  autoRestoredUnsynced = false;
+  localBackupCandidate = null;
+  saveState();
+  pushToSupabase();
+  updateRecoveryBanner();
+  renderAll();
+}
+
+function applyLocalBackupAndSync() {
+  if (!localBackupCandidate) return;
+  const keepWedding = state.wedding;
+  state = normalizeState(localBackupCandidate.state);
+  if ((!state.wedding || !state.wedding.length) && keepWedding?.length) state.wedding = keepWedding;
+  autoRestoredUnsynced = false;
+  localBackupCandidate = null;
+  saveState();
+  pushToSupabase();
+  updateRecoveryBanner();
+  renderAll();
+}
+
+function saveRestoredToCloud() {
+  autoRestoredUnsynced = false;
+  saveState();
+  pushToSupabase();
+  updateRecoveryBanner();
+}
+
+function updateRecoveryBanner() {
+  const banner = document.getElementById('recoveryBanner');
+  const txt = document.getElementById('recoveryText');
+  const act = document.getElementById('recoveryActions');
+  if (!banner || !txt || !act) return;
+  const cnt = countSharedItems(state.shared);
+
+  if (localBackupCandidate && localBackupCandidate.count > cnt) {
+    banner.classList.add('show');
+    txt.innerHTML = `⚠️ Βρέθηκαν <strong>${localBackupCandidate.count}</strong> παλαιότερες καταχωρήσεις στην τοπική μνήμη (<code>${localBackupCandidate.key}</code>), περισσότερες από τις τρέχουσες (${cnt}).`;
+    act.innerHTML = `<button class="btn btn-primary btn-sm" onclick="applyLocalBackupAndSync()">🔄 Ανάκτηση (${localBackupCandidate.count} εγγραφές)</button>`;
+  } else if (autoRestoredUnsynced) {
+    banner.classList.add('show');
+    txt.innerHTML = `✅ Επαναφέρθηκαν προσωρινά και οι <strong>16 μήνες (${cnt} καταχωρήσεις)</strong> από το αρχικό Excel (Σεπ 2025 – Δεκ 2026) χωρίς να χαθούν οι ρυθμίσεις σου. Πάτα αποθήκευση για να συγχρονιστούν σε κινητό &amp; laptop.`;
+    act.innerHTML = `<button class="btn btn-primary btn-sm" onclick="saveRestoredToCloud()">☁️ Αποθήκευση στο Cloud</button>`;
+  } else if (cnt < 20) {
+    banner.classList.add('show');
+    txt.innerHTML = `⚠️ Εμφανίζονται μόνο <strong>${cnt}</strong> κοινά έξοδα. Μπορείς να επαναφέρεις/συγχωνεύσεις όλους τους 16 μήνες από το Excel (358 καταχωρήσεις) διατηρώντας τυχόν νέα έξοδα.`;
+    act.innerHTML = `<button class="btn btn-amber btn-sm" onclick="restoreExcelAndSync()">🔄 Επαναφορά 16 μηνών Excel</button>`;
+  } else {
+    banner.classList.remove('show');
+  }
 }
 
 // ==================== HELPERS ====================
 const fmt = n => (Number(n) || 0).toLocaleString('el-GR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
 const fmtPlain = n => (Number(n) || 0).toLocaleString('el-GR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const ymKey = (y, m) => `${y}-${String(m).padStart(2, '0')}`;
-const todayISO = () => new Date().toISOString().slice(0, 10);
+function todayISO() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
 function fmtDateGR(iso) {
   if (!iso) return '—';
-  const parts = iso.split('-');
+  const parts = String(iso).split('-');
   return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : iso;
+}
+function esc(v) {
+  return String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 }
 function uid() { return 'id_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 
@@ -517,10 +698,12 @@ async function pushToSupabase() {
         'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}`,
         'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates'
       },
-      body: JSON.stringify({ id: 'main', payload: state, updated_at: new Date().toISOString() })
+      body: JSON.stringify({ id: activeSupabaseRowId, payload: state, updated_at: new Date().toISOString() })
     });
     if (!res.ok) throw new Error(await res.text());
-    setSyncStatus('ok', 'Συγχρονισμένο με Supabase');
+    autoRestoredUnsynced = false;
+    updateRecoveryBanner();
+    setSyncStatus('ok', `Συγχρονισμένο με Supabase (${activeSupabaseRowId})`);
   } catch (e) {
     console.error('Supabase push error:', e);
     setSyncStatus('warn', 'Σφάλμα: ' + (e.message || e));
@@ -529,21 +712,51 @@ async function pushToSupabase() {
 
 async function pullFromSupabase() {
   try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/spitaki_data?id=eq.main&select=payload`, {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/spitaki_data?select=*`, {
       headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` }
     });
     if (!res.ok) throw new Error(await res.text());
     const rows = await res.json();
-    if (rows && rows.length && rows[0].payload) {
-      isRemoteUpdate = true;
-      state = normalizeState(rows[0].payload);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      renderAll();
-      isRemoteUpdate = false;
-      setSyncStatus('ok', 'Συγχρονισμένο με Supabase');
-    } else {
-      await pushToSupabase();
+    if (!Array.isArray(rows) || rows.length === 0) {
+      setSyncStatus('warn', 'Δεν βρέθηκε εγγραφή στο Cloud — πάτα αποθήκευση για ανέβασμα');
+      updateRecoveryBanner();
+      return;
     }
+
+    // Επιλέγουμε αυτόματα τη γραμμή με τα περισσότερα κοινά έξοδα (προστασία αν υπήρχε άλλο id)
+    let bestRow = null, bestCnt = -1;
+    rows.forEach(r => {
+      if (!r || !r.payload) return;
+      const cnt = countSharedItems(extractSharedMap(r.payload));
+      if (cnt > bestCnt || (cnt === bestCnt && r.id === 'main')) {
+        bestRow = r; bestCnt = cnt;
+      }
+    });
+
+    if (!bestRow) return;
+    activeSupabaseRowId = bestRow.id;
+    const remoteState = normalizeState(bestRow.payload);
+    const localCnt = countSharedItems(state.shared);
+
+    // Αν το Cloud έχει το σπασμένο state των 3 εγγραφών, μην σβήσεις τα 358 που επαναφέραμε
+    if (isBroken3ItemState(remoteState.shared) && localCnt > 10) {
+      autoRestoredUnsynced = true;
+      setSyncStatus('warn', 'Το Cloud έχει μόνο 3 παλιές εγγραφές — πάτα «Αποθήκευση στο Cloud»');
+      updateRecoveryBanner();
+      return;
+    }
+
+    isRemoteUpdate = true;
+    state = remoteState;
+    if (isBroken3ItemState(state.shared)) {
+      state = mergeExcelIntoState(state);
+      autoRestoredUnsynced = true;
+    }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    updateRecoveryBanner();
+    renderAll();
+    isRemoteUpdate = false;
+    setSyncStatus(autoRestoredUnsynced ? 'warn' : 'ok', autoRestoredUnsynced ? 'Αναμονή αποθήκευσης στο Cloud' : `Συγχρονισμένο (${bestRow.id})`);
   } catch (e) {
     console.error('Supabase pull error:', e);
     setSyncStatus('warn', 'Σφάλμα: ' + (e.message || e));
@@ -555,11 +768,14 @@ function initRealtime() {
     if (window.supabase && window.supabase.createClient) {
       sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
       sbClient.channel('spitaki-live')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'spitaki_data', filter: 'id=eq.main' }, payload => {
-          if (payload.new && payload.new.payload) {
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'spitaki_data' }, payload => {
+          if (payload.new && payload.new.payload && payload.new.id === activeSupabaseRowId) {
+            const remote = normalizeState(payload.new.payload);
+            if (isBroken3ItemState(remote.shared) && countSharedItems(state.shared) > 10) return;
             isRemoteUpdate = true;
-            state = normalizeState(payload.new.payload);
+            state = remote;
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            updateRecoveryBanner();
             renderAll();
             isRemoteUpdate = false;
             setSyncStatus('ok', 'Ενημερώθηκε σε πραγματικό χρόνο');
@@ -591,7 +807,10 @@ function toggleTheme() {
 // ==================== 1. SHARED EXPENSES ====================
 function getSharedYears() {
   const ys = new Set([2025, 2026, new Date().getFullYear(), sharedYear, summaryYear]);
-  Object.keys(state.shared).forEach(k => ys.add(Number(k.split('-')[0])));
+  Object.keys(state.shared).forEach(k => {
+    const yr = Number(k.split('-')[0]);
+    if (!isNaN(yr) && yr > 2000) ys.add(yr);
+  });
   return Array.from(ys).sort((a, b) => a - b);
 }
 
@@ -618,7 +837,8 @@ function setRatio(val) {
 function setExpenseViewMode(mode) {
   expenseViewMode = mode;
   document.getElementById('viewMonthBtn').classList.toggle('active', mode === 'month');
-  document.getElementById('viewAllMonthsBtn').classList.toggle('active', mode === 'all');
+  document.getElementById('viewYearBtn').classList.toggle('active', mode === 'year');
+  document.getElementById('viewAllBtn').classList.toggle('active', mode === 'all');
   renderSharedList();
 }
 function toggleCustomCat() {
@@ -694,8 +914,8 @@ function renderShared() {
   document.getElementById('ratioLabel').textContent = `% / ${rP}%`;
 
   const mObj = ensureMonth(sharedYear, sharedMonth);
-  const total = mObj.items.reduce((s, x) => s + x.amount, 0);
-  const paidT = mObj.items.filter(x => x.payer === 'Θάνος').reduce((s, x) => s + x.amount, 0);
+  const total = mObj.items.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+  const paidT = mObj.items.filter(x => x.payer === 'Θάνος').reduce((s, x) => s + (Number(x.amount) || 0), 0);
   const paidP = total - paidT;
   const resT = Number(mObj.resT) || 0, resP = Number(mObj.resP) || 0;
   const rawOwesT = (rT / 100) * total - paidT - resT + resP;
@@ -733,7 +953,7 @@ function renderShared() {
   document.getElementById('sharedChartTitle').textContent = `Κατανομή Κατηγοριών (${MONTHS[sharedMonth-1]} ${sharedYear})`;
   if (!document.getElementById('expDate').value) document.getElementById('expDate').value = todayISO();
 
-  const catOpts = state.categories.map(c => `<option value="${c}">${c}</option>`).join('');
+  const catOpts = state.categories.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
   document.getElementById('expCat').innerHTML = catOpts + `<option value="__CUSTOM__">— Άλλο (χειροκίνητη εγγραφή) —</option>`;
   const prevFilter = document.getElementById('sharedFilterCat').value || 'ALL';
   document.getElementById('sharedFilterCat').innerHTML = `<option value="ALL">Όλες οι Κατηγορίες</option>` + catOpts;
@@ -744,17 +964,29 @@ function renderShared() {
   renderAnnualSummary();
 }
 
+function renderSharedRow(ym, x) {
+  return `<tr>
+    <td><input type="date" value="${esc(x.date || '')}" class="inline-input" style="width:136px;padding:4px 6px;" onchange="updateExpenseDate('${esc(ym)}','${esc(x.id)}',this.value)" /></td>
+    <td><strong>${esc(x.desc)}</strong> <span class="pill" style="margin-left:6px;">${esc(x.cat)}</span></td>
+    <td><span class="pill ${x.payer==='Θάνος'?'pill-thanos':'pill-par'}">${esc(x.payer)}</span></td>
+    <td class="num"><strong>${fmt(x.amount)}</strong></td>
+    <td><button class="btn btn-danger" onclick="deleteSharedExpense('${esc(ym)}','${esc(x.id)}')">✕</button></td>
+  </tr>`;
+}
+
 function renderSharedList() {
   const q = (document.getElementById('sharedSearch').value || '').trim().toLowerCase();
   const fp = document.getElementById('sharedFilterPayer').value;
   const fc = document.getElementById('sharedFilterCat').value;
   const tbody = document.getElementById('sharedListBody');
 
-  const filterFn = x => {
+  const filterFn = (x, ym) => {
     if (fp !== 'ALL' && x.payer !== fp) return false;
     if (fc !== 'ALL' && x.cat !== fc) return false;
     if (q) {
-      const hay = `${x.desc} ${x.cat} ${x.payer} ${x.date || ''} ${fmtDateGR(x.date)}`.toLowerCase();
+      const [yy, mm] = ym.split('-');
+      const mName = MONTHS[Number(mm) - 1] || '';
+      const hay = `${x.desc} ${x.cat} ${x.payer} ${x.date || ''} ${fmtDateGR(x.date)} ${mName} ${yy}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -765,36 +997,27 @@ function renderSharedList() {
 
   if (expenseViewMode === 'month') {
     const ym = ymKey(sharedYear, sharedMonth);
-    const items = (state.shared[ym]?.items || []).filter(filterFn);
+    const items = (state.shared[ym]?.items || []).filter(x => filterFn(x, ym));
     count = items.length;
     document.getElementById('sharedListTitle').textContent = `Αναλυτική Λίστα — ${MONTHS[sharedMonth-1]} ${sharedYear} (${count})`;
-    html = items.map(x => `
-      <tr>
-        <td><input type="date" value="${x.date || ''}" class="inline-input" style="width:132px;padding:4px 6px;" onchange="updateExpenseDate('${ym}','${x.id}',this.value)" /></td>
-        <td><strong>${x.desc}</strong> <span class="pill" style="margin-left:6px;">${x.cat}</span></td>
-        <td><span class="pill ${x.payer==='Θάνος'?'pill-thanos':'pill-par'}">${x.payer}</span></td>
-        <td class="num"><strong>${fmt(x.amount)}</strong></td>
-        <td><button class="btn btn-danger" onclick="deleteSharedExpense('${ym}','${x.id}')">✕</button></td>
-      </tr>`).join('');
+    html = items.map(x => renderSharedRow(ym, x)).join('');
   } else {
-    // Grouped by month for the selected year
-    for (let m = 12; m >= 1; m--) {
-      const ym = ymKey(sharedYear, m);
-      const items = (state.shared[ym]?.items || []).filter(filterFn);
-      if (!items.length) continue;
+    const keys = Object.keys(state.shared)
+      .filter(ym => expenseViewMode === 'all' || ym.startsWith(sharedYear + '-'))
+      .sort()
+      .reverse();
+    keys.forEach(ym => {
+      const items = (state.shared[ym]?.items || []).filter(x => filterFn(x, ym));
+      if (!items.length) return;
       count += items.length;
-      const mTotal = items.reduce((s, x) => s + x.amount, 0);
-      html += `<tr class="month-group-row"><td colspan="3">📅 ${MONTHS[m-1]} ${sharedYear} (${items.length} έξοδα)</td><td class="num">${fmt(mTotal)}</td><td></td></tr>`;
-      html += items.map(x => `
-        <tr>
-          <td><input type="date" value="${x.date || ''}" class="inline-input" style="width:132px;padding:4px 6px;" onchange="updateExpenseDate('${ym}','${x.id}',this.value)" /></td>
-          <td><strong>${x.desc}</strong> <span class="pill" style="margin-left:6px;">${x.cat}</span></td>
-          <td><span class="pill ${x.payer==='Θάνος'?'pill-thanos':'pill-par'}">${x.payer}</span></td>
-          <td class="num"><strong>${fmt(x.amount)}</strong></td>
-          <td><button class="btn btn-danger" onclick="deleteSharedExpense('${ym}','${x.id}')">✕</button></td>
-        </tr>`).join('');
-    }
-    document.getElementById('sharedListTitle').textContent = `Έξοδα Έτους ${sharedYear} ανά Μήνα (${count})`;
+      const [yy, mm] = ym.split('-');
+      const mTotal = items.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+      html += `<tr class="month-group-row"><td colspan="3">📅 ${MONTHS[Number(mm)-1]} ${yy} (${items.length} έξοδα)</td><td class="num">${fmt(mTotal)}</td><td></td></tr>`;
+      html += items.map(x => renderSharedRow(ym, x)).join('');
+    });
+    document.getElementById('sharedListTitle').textContent = expenseViewMode === 'all'
+      ? `Όλα τα Έξοδα ανά Μήνα — Όλα τα Έτη (${count})`
+      : `Έξοδα Έτους ${sharedYear} ανά Μήνα (${count})`;
   }
 
   tbody.innerHTML = html || `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">Δεν βρέθηκαν καταχωρήσεις.</td></tr>`;
@@ -803,14 +1026,14 @@ function renderSharedList() {
 function renderSharedChart(items) {
   try {
     const map = {};
-    items.forEach(x => { map[x.cat] = (map[x.cat] || 0) + x.amount; });
+    items.forEach(x => { map[x.cat] = (map[x.cat] || 0) + (Number(x.amount) || 0); });
     const labels = Object.keys(map), data = Object.values(map);
     if (charts.shared) charts.shared.destroy();
     const ctx = document.getElementById('sharedChart');
     if (!ctx) return;
     charts.shared = new Chart(ctx, {
       type: 'doughnut',
-      data: { labels: labels.length ? labels : ['Χωρίς δεδομένα'], datasets: [{ data: data.length ? data : [1], backgroundColor: ['#10b981','#38bdf8','#f59e0b','#a78bfa','#ec4899','#ef4444','#14b8a6','#6366f1'] }] },
+      data: { labels: labels.length ? labels : ['Χωρίς δεδομένα'], datasets: [{ data: data.length ? data : [1], backgroundColor: ['#10b981','#38bdf8','#f59e0b','#a78bfa','#ec4899','#ef4444','#14b8a6','#6366f1','#f97316','#84cc16'] }] },
       options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8', boxWidth: 12 } } } }
     });
   } catch (e) {}
@@ -835,8 +1058,8 @@ function renderAnnualSummary() {
     if (items.length > 0) activeMonths++;
     items.forEach(x => {
       if (!catMatrix[x.cat]) catMatrix[x.cat] = Array(12).fill(0);
-      catMatrix[x.cat][m] += x.amount;
-      monthTotals[m] += x.amount;
+      catMatrix[x.cat][m] += Number(x.amount) || 0;
+      monthTotals[m] += Number(x.amount) || 0;
     });
   }
   const grandTotal = monthTotals.reduce((a, b) => a + b, 0);
@@ -847,7 +1070,7 @@ function renderAnnualSummary() {
     const arr = catMatrix[c];
     const sum = arr.reduce((a, b) => a + b, 0);
     return `<tr>
-      <td><strong>${c}</strong></td>
+      <td><strong>${esc(c)}</strong></td>
       ${arr.map(v => `<td class="num">${v ? fmtPlain(v) : '—'}</td>`).join('')}
       <td class="num"><strong>${fmt(sum)}</strong></td>
       <td class="num text-green"><strong>${fmt(sum / div)}</strong></td>
@@ -869,9 +1092,11 @@ function getPersonalObj(who) {
   if (!state.personal[who]) state.personal[who] = {};
   if (!state.personal[who][y]) {
     const prevY = Object.keys(state.personal[who]).sort().pop();
-    const base = prevY ? JSON.parse(JSON.stringify(state.personal[who][prevY])) : { initialBank: 0, incomes: [], monthly: [], annual: [], extra: [], monthlyIncomes: Array.from({ length: 12 }, () => []) };
-    state.personal[who][y] = base;
+    state.personal[who][y] = prevY
+      ? JSON.parse(JSON.stringify(state.personal[who][prevY]))
+      : { initialBank: 0, incomes: [], monthly: [], annual: [], extra: [], monthlyIncomes: Array.from({ length: 12 }, () => []) };
   }
+  if (!Array.isArray(state.personal[who][y].monthlyIncomes)) state.personal[who][y].monthlyIncomes = Array.from({ length: 12 }, () => []);
   return state.personal[who][y];
 }
 
@@ -931,6 +1156,7 @@ function renderPersonal(who) {
 
     <div class="card">
       <div class="card-header"><div class="card-title">🏦 Μηνιαία Προβολή Τράπεζας (${y})</div></div>
+      <div class="chart-box" style="margin-bottom:16px;"><canvas id="bankChart_${who}"></canvas></div>
       <div class="table-wrap">
         <table>
           <thead><tr><th>Μήνας</th><th>Επιμέρους Έσοδα (αθροίζονται)</th><th class="num">Σύνολο Εσόδων</th><th class="num">Έξοδα</th><th class="num">Τράπεζα</th></tr></thead>
@@ -939,7 +1165,7 @@ function renderPersonal(who) {
               <tr>
                 <td><strong>${r.mn}</strong></td>
                 <td>
-                  ${r.entries.map((e, idx) => `<span class="income-chip">${e.label}: ${fmtPlain(e.amount)}€ <button onclick="delMonthIncome('${who}',${r.i},${idx})">×</button></span>`).join('')}
+                  ${r.entries.map((e, idx) => `<span class="income-chip">${esc(e.label)}: ${fmtPlain(e.amount)}€ <button onclick="delMonthIncome('${who}',${r.i},${idx})">×</button></span>`).join('')}
                   <button class="btn btn-sm" onclick="addMonthIncome('${who}',${r.i})">+ Έσοδο</button>
                 </td>
                 <td class="num text-green"><strong>${fmt(r.mInc)}</strong></td>
@@ -951,6 +1177,22 @@ function renderPersonal(who) {
       </div>
     </div>
   `;
+
+  try {
+    const key = 'bank_' + who;
+    if (charts[key]) charts[key].destroy();
+    const ctx = document.getElementById('bankChart_' + who);
+    if (ctx) {
+      charts[key] = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: MONTHS.map(m => m.slice(0, 3)),
+          datasets: [{ label: 'Υπόλοιπο Τράπεζας (€)', data: projRows.map(r => Math.round(r.bank * 100) / 100), borderColor: who === 'thanos' ? '#10b981' : '#38bdf8', backgroundColor: who === 'thanos' ? 'rgba(16,185,129,0.12)' : 'rgba(56,189,248,0.12)', fill: true, tension: 0.3 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#94a3b8' } } }, scales: { x: { ticks: { color: '#94a3b8' } }, y: { ticks: { color: '#94a3b8' } } } }
+      });
+    }
+  } catch (e) {}
 }
 
 function renderPersonalListCard(who, field, title, numKey, perMonthCol) {
@@ -967,7 +1209,7 @@ function renderPersonalListCard(who, field, title, numKey, perMonthCol) {
           <tbody>
             ${arr.map((it, idx) => `
               <tr>
-                <td><input type="text" value="${it.name}" class="inline-input" onchange="getPersonalObj('${who}').${field}[${idx}].name=this.value;saveState()" /></td>
+                <td><input type="text" value="${esc(it.name)}" class="inline-input" onchange="getPersonalObj('${who}').${field}[${idx}].name=this.value;saveState()" /></td>
                 <td class="num"><input type="number" step="0.01" value="${it[numKey]}" class="inline-num" onchange="getPersonalObj('${who}').${field}[${idx}].${numKey}=parseFloat(this.value)||0;saveState();renderPersonal('${who}')" /></td>
                 ${perMonthCol?`<td class="num text-blue">${fmt((Number(it[numKey])||0)/12)}</td>`:''}
                 <td><button class="btn btn-danger" onclick="getPersonalObj('${who}').${field}.splice(${idx},1);saveState();renderPersonal('${who}')">✕</button></td>
@@ -1017,27 +1259,27 @@ function renderHome() {
     <div class="grid-2">
       <div class="card">
         <div class="card-header"><div class="card-title">🛒 Προσεχή Έξοδα</div><button class="btn btn-sm" onclick="state.homeUpcoming.push({id:uid(),name:'Νέο',cost:0,done:false});saveState();renderHome()">+ Προσθήκη</button></div>
-        <table><thead><tr><th>✓</th><th>Περιγραφή</th><th class="num">Κόστος (€)</th><th></th></tr></thead><tbody>
+        <div class="table-wrap"><table><thead><tr><th>✓</th><th>Περιγραφή</th><th class="num">Κόστος (€)</th><th></th></tr></thead><tbody>
           ${up.map((x, i) => `<tr>
             <td><input type="checkbox" ${x.done?'checked':''} onchange="state.homeUpcoming[${i}].done=this.checked;saveState();renderHome()" /></td>
-            <td><input type="text" value="${x.name}" class="inline-input" onchange="state.homeUpcoming[${i}].name=this.value;saveState()" /></td>
+            <td><input type="text" value="${esc(x.name)}" class="inline-input" onchange="state.homeUpcoming[${i}].name=this.value;saveState()" /></td>
             <td class="num"><input type="number" value="${x.cost}" class="inline-num" onchange="state.homeUpcoming[${i}].cost=parseFloat(this.value)||0;saveState();renderHome()" /></td>
             <td><button class="btn btn-danger" onclick="state.homeUpcoming.splice(${i},1);saveState();renderHome()">✕</button></td>
           </tr>`).join('')}
-        </tbody></table>
+        </tbody></table></div>
       </div>
 
       <div class="card">
         <div class="card-header"><div class="card-title">🔨 Εργασίες Σπιτιού</div><button class="btn btn-sm" onclick="state.homeProjects.push({id:uid(),priority:state.homeProjects.length+1,name:'Νέα Εργασία',min:0,max:0,done:false});saveState();renderHome()">+ Προσθήκη</button></div>
-        <table><thead><tr><th>✓</th><th>Περιγραφή</th><th class="num">Min (€)</th><th class="num">Max (€)</th><th></th></tr></thead><tbody>
+        <div class="table-wrap"><table><thead><tr><th>✓</th><th>Περιγραφή</th><th class="num">Min (€)</th><th class="num">Max (€)</th><th></th></tr></thead><tbody>
           ${pr.map((x, i) => `<tr>
             <td><input type="checkbox" ${x.done?'checked':''} onchange="state.homeProjects[${i}].done=this.checked;saveState();renderHome()" /></td>
-            <td><input type="text" value="${x.name}" class="inline-input" onchange="state.homeProjects[${i}].name=this.value;saveState()" /></td>
+            <td><input type="text" value="${esc(x.name)}" class="inline-input" onchange="state.homeProjects[${i}].name=this.value;saveState()" /></td>
             <td class="num"><input type="number" value="${x.min}" class="inline-num" onchange="state.homeProjects[${i}].min=parseFloat(this.value)||0;saveState();renderHome()" /></td>
             <td class="num"><input type="number" value="${x.max}" class="inline-num" onchange="state.homeProjects[${i}].max=parseFloat(this.value)||0;saveState();renderHome()" /></td>
             <td><button class="btn btn-danger" onclick="state.homeProjects.splice(${i},1);saveState();renderHome()">✕</button></td>
           </tr>`).join('')}
-        </tbody></table>
+        </tbody></table></div>
       </div>
     </div>`;
 }
@@ -1088,13 +1330,13 @@ function renderWedding() {
     const paid = (Number(x.thanos) || 0) + (Number(x.paraskevi) || 0);
     const rem = (Number(x.budget) || 0) - paid;
     return `<tr>
-      <td><input type="text" value="${x.category}" class="inline-input" onchange="updateWeddingField(${i},'category',this.value)" /></td>
+      <td><input type="text" value="${esc(x.category)}" class="inline-input" onchange="updateWeddingField(${i},'category',this.value)" /></td>
       <td class="num"><input type="number" step="0.01" value="${x.budget}" class="inline-num" onchange="updateWeddingField(${i},'budget',this.value)" /></td>
       <td class="num"><input type="number" step="0.01" value="${x.thanos}" class="inline-num" onchange="updateWeddingField(${i},'thanos',this.value)" /></td>
       <td class="num"><input type="number" step="0.01" value="${x.paraskevi}" class="inline-num" onchange="updateWeddingField(${i},'paraskevi',this.value)" /></td>
       <td class="num"><strong>${fmt(paid)}</strong></td>
       <td class="num ${rem>0?'text-amber':'text-green'}"><strong>${fmt(rem)}</strong></td>
-      <td><input type="text" value="${x.notes || ''}" class="inline-input" placeholder="Σημείωση..." onchange="updateWeddingField(${i},'notes',this.value)" /></td>
+      <td><input type="text" value="${esc(x.notes || '')}" class="inline-input" placeholder="Σημείωση..." onchange="updateWeddingField(${i},'notes',this.value)" /></td>
       <td><button class="btn btn-danger" onclick="deleteWeddingItem(${i})">✕</button></td>
     </tr>`;
   }).join('');
@@ -1123,6 +1365,23 @@ function exportExcel() {
   });
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sharedRows), 'Κοινά Έξοδα');
 
+  ['thanos', 'paraskevi'].forEach(who => {
+    const p = getPersonalObj(who);
+    const rows = [
+      ...p.incomes.map(x => ({ Τύπος: 'Ετήσιο Έσοδο', Περιγραφή: x.name, Ποσό: x.annual, Μηνιαίο: +(x.annual / 12).toFixed(2) })),
+      ...p.monthly.map(x => ({ Τύπος: 'Μηνιαίο Έξοδο', Περιγραφή: x.name, Ποσό: x.amount, Μηνιαίο: x.amount })),
+      ...p.annual.map(x => ({ Τύπος: 'Ετήσιο Έξοδο', Περιγραφή: x.name, Ποσό: x.amount, Μηνιαίο: +(x.amount / 12).toFixed(2) })),
+      ...p.extra.map(x => ({ Τύπος: 'Έκτακτο Έξοδο', Περιγραφή: x.name, Ποσό: x.amount, Μηνιαίο: +(x.amount / 12).toFixed(2) }))
+    ];
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), who === 'thanos' ? 'Ατομικά Θάνου' : 'Ατομικά Παρασκευής');
+  });
+
+  const homeRows = [
+    ...(state.homeUpcoming || []).map(x => ({ Κατηγορία: 'Προσεχές', Περιγραφή: x.name, Min: x.cost, Max: x.cost, Ολοκληρώθηκε: x.done ? 'ΝΑΙ' : 'ΟΧΙ' })),
+    ...(state.homeProjects || []).map(x => ({ Κατηγορία: 'Εργασία', Περιγραφή: x.name, Min: x.min, Max: x.max, Ολοκληρώθηκε: x.done ? 'ΝΑΙ' : 'ΟΧΙ' }))
+  ];
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(homeRows), 'Εργασίες Σπιτιού');
+
   const wedRows = (state.wedding || []).map(x => {
     const paid = (Number(x.thanos) || 0) + (Number(x.paraskevi) || 0);
     return { Κατηγορία: x.category, Εκτίμηση: x.budget, Θάνος: x.thanos, Παρασκευή: x.paraskevi, Σύνολο_Δοθέντων: paid, Υπόλοιπο: (Number(x.budget)||0) - paid, Σημειώσεις: x.notes || '' };
@@ -1149,7 +1408,18 @@ document.addEventListener('DOMContentLoaded', () => {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     state = raw ? normalizeState(JSON.parse(raw)) : getDefaultState();
-  } catch (e) { state = getDefaultState(); }
+    if (isBroken3ItemState(state.shared)) {
+      state = mergeExcelIntoState(state);
+      autoRestoredUnsynced = true;
+    }
+  } catch (e) {
+    state = getDefaultState();
+  }
+  const legacy = findRichestLegacyLocalStorage();
+  if (legacy && legacy.count > countSharedItems(state.shared)) {
+    localBackupCandidate = legacy;
+  }
+  updateRecoveryBanner();
   renderAll();
   pullFromSupabase();
   initRealtime();
